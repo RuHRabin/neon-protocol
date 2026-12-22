@@ -1,0 +1,170 @@
+{
+  "blender": "5.3.1",
+  "samples": 384,
+  "scale": 1.0,
+  "lightmaps": {
+    "Static_dc_entry": {
+      "res": 512,
+      "seconds": 157.1,
+      "denoised": true,
+      "mean": 0.2603,
+      "peak": 14.6963,
+      "clipped_fraction": 0.0077
+    },
+    "Static_dc_hall": {
+      "res": 1024,
+      "seconds": 639.7,
+      "denoised": true,
+      "mean": 0.284,
+      "peak": 15.607,
+      "clipped_fraction": 0.0117
+    },
+    "Static_dc_hall_racks": {
+      "res": 1024,
+      "seconds": 373.5,
+      "denoised": true,
+      "mean": 0.3149,
+      "peak": 5.385,
+      "clipped_fraction": 0.0077
+    },
+    "Static_dc_noc": {
+      "res": 512,
+      "seconds": 134.0,
+      "denoised": true,
+      "mean": 0.2021,
+      "peak": 14.2003,
+      "clipped_fraction": 0.0113
+    },
+    "Static_dc_cool": {
+      "res": 512,
+      "seconds": 99.3,
+      "denoised": true,
+      "mean": 0.1729,
+      "peak": 14.1784,
+      "clipped_fraction": 0.0024
+    },
+    "Static_dc_tape": {
+      "res": 512,
+      "seconds": 106.9,
+      "denoised": true,
+      "mean": 0.1649,
+      "peak": 14.5208,
+      "clipped_fraction": 0.0013
+    },
+    "Static_dc_vault": {
+      "res": 512,
+      "seconds": 148.9,
+      "denoised": true,
+      "mean": 0.1435,
+      "peak": 7.7016,
+      "clipped_fraction": 0.0079
+    },
+    "Static_dc_hall:restored": {
+      "res": 1024,
+      "seconds": 768.8,
+      "denoised": true,
+      "mean": 0.5683,
+      "peak": 25.1228,
+      "clipped_fraction": 0.0717
+    },
+    "Static_dc_hall_racks:restored": {
+      "res": 1024,
+      "seconds": 568.4,
+      "denoised": true,
+      "mean": 0.6496,
+      "peak": 9.5038,
+      "clipped_fraction": 0.0816
+    },
+    "Static_dc_vault:restored": {
+      "res": 512,
+      "seconds": 166.4,
+      "denoised": true,
+      "mean": 0.1548,
+      "peak": 2.6264,
+      "clipped_fraction": 0.0005
+    },
+    "Door_dc_entry": {
+      "res": 128,
+      "seconds": 11.9,
+      "denoised": true,
+      "mean": 0.6624,
+      "peak": 1.9397,
+      "clipped_fraction": 0.0
+    },
+    "Door_dc_noc": {
+      "res": 128,
+      "seconds": 9.1,
+      "denoised": true,
+      "mean": 0.4076,
+      "peak": 2.7094,
+      "clipped_fraction": 0.0093
+    },
+    "Door_dc_cool": {
+      "res": 128,
+      "seconds": 10.3,
+      "denoised": true,
+      "mean": 0.5526,
+      "peak": 2.726,
+      "clipped_fraction": 0.032
+    }
+  },
+  "uv": {
+    "Static_dc_entry": {
+      "loops": 3780,
+      "coverage": 0.843,
+      "hidden_faces_removed": 101
+    },
+    "Static_dc_hall": {
+      "loops": 9112,
+      "coverage": 0.829,
+      "hidden_faces_removed": 152
+    },
+    "Static_dc_hall_racks": {
+      "loops": 5036,
+      "coverage": 0.725,
+      "hidden_faces_removed": 0
+    },
+    "Static_dc_noc": {
+      "loops": 9960,
+      "coverage": 0.834,
+      "hidden_faces_removed": 100
+    },
+    "Static_dc_cool": {
+      "loops": 4476,
+      "coverage": 0.823,
+      "hidden_faces_removed": 85
+    },
+    "Static_dc_tape": {
+      "loops": 3128,
+      "coverage": 0.866,
+      "hidden_faces_removed": 24
+    },
+    "Static_dc_vault": {
+      "loops": 1816,
+      "coverage": 0.873,
+      "hidden_faces_removed": 40
+    },
+    "Door_dc_entry": {
+      "loops": 648,
+      "coverage": 0.914
+    },
+    "Door_dc_noc": {
+      "loops": 456,
+      "coverage": 0.89
+    },
+    "Door_dc_cool": {
+      "loops": 456,
+      "coverage": 0.924
+    }
+  },
+  "triangles": {
+    "static": 18876,
+    "doors": 780,
+    "dynamic": 6264
+  },
+  "colliders": 91,
+  "interactables": 23,
+  "zones": 6,
+  "glb_bytes": 2030032,
+  "total_seconds": 1728.3
+}

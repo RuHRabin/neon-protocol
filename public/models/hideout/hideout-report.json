@@ -1,0 +1,153 @@
+{
+  "blender": "5.3.1",
+  "samples": 1024,
+  "scale": 1.0,
+  "clamp_indirect": 0.0,
+  "lightmaps": {
+    "Static_ops": {
+      "res": 1024,
+      "seconds": 799.0,
+      "denoised": true,
+      "mean": 0.1787,
+      "peak": 81.6346,
+      "clipped_fraction": 0.0112
+    },
+    "Static_stair": {
+      "res": 512,
+      "seconds": 113.6,
+      "denoised": true,
+      "mean": 0.0869,
+      "peak": 4.5962,
+      "clipped_fraction": 0.0021
+    },
+    "Static_gen": {
+      "res": 512,
+      "seconds": 114.5,
+      "denoised": true,
+      "mean": 0.0594,
+      "peak": 190.2677,
+      "clipped_fraction": 0.0046
+    },
+    "Static_work": {
+      "res": 512,
+      "seconds": 217.1,
+      "denoised": true,
+      "mean": 0.1492,
+      "peak": 50.1824,
+      "clipped_fraction": 0.0132
+    },
+    "Static_bunk": {
+      "res": 512,
+      "seconds": 186.6,
+      "denoised": true,
+      "mean": 0.1548,
+      "peak": 25.699,
+      "clipped_fraction": 0.0021
+    },
+    "Static_hatch": {
+      "res": 512,
+      "seconds": 197.2,
+      "denoised": true,
+      "mean": 0.1382,
+      "peak": 31.4697,
+      "clipped_fraction": 0.0043
+    },
+    "Static_beyond": {
+      "res": 256,
+      "seconds": 31.2,
+      "denoised": true,
+      "mean": 0.1934,
+      "peak": 5.4401,
+      "clipped_fraction": 0.0255
+    },
+    "Static_gen:powered": {
+      "res": 512,
+      "seconds": 337.3,
+      "denoised": true
+    },
+    "Static_hatch:open": {
+      "res": 512,
+      "seconds": 190.2,
+      "denoised": true
+    },
+    "Door_gen": {
+      "res": 128,
+      "seconds": 13.8,
+      "denoised": true
+    },
+    "Door_bunk": {
+      "res": 128,
+      "seconds": 8.1,
+      "denoised": true
+    },
+    "Door_hatch": {
+      "res": 128,
+      "seconds": 9.9,
+      "denoised": true
+    },
+    "Door_hatch:open": {
+      "res": 128,
+      "seconds": 6.7,
+      "denoised": true
+    }
+  },
+  "uv": {
+    "Static_ops": {
+      "loops": 13324,
+      "coverage": 0.64,
+      "hidden_faces_removed": 212
+    },
+    "Static_stair": {
+      "loops": 3164,
+      "coverage": 0.795,
+      "hidden_faces_removed": 164
+    },
+    "Static_gen": {
+      "loops": 4932,
+      "coverage": 0.839,
+      "hidden_faces_removed": 14
+    },
+    "Static_work": {
+      "loops": 4700,
+      "coverage": 0.792,
+      "hidden_faces_removed": 32
+    },
+    "Static_bunk": {
+      "loops": 1856,
+      "coverage": 0.871,
+      "hidden_faces_removed": 22
+    },
+    "Static_hatch": {
+      "loops": 900,
+      "coverage": 0.856,
+      "hidden_faces_removed": 51
+    },
+    "Static_beyond": {
+      "loops": 924,
+      "coverage": 0.892,
+      "hidden_faces_removed": 45
+    },
+    "Door_gen": {
+      "loops": 456,
+      "coverage": 0.95
+    },
+    "Door_bunk": {
+      "loops": 240,
+      "coverage": 0.963
+    },
+    "Door_hatch": {
+      "loops": 1296,
+      "coverage": 0.879
+    }
+  },
+  "triangles": {
+    "static": 15190,
+    "doors": 996,
+    "dynamic": 4792
+  },
+  "colliders": 68,
+  "interactables": 20,
+  "zones": 7,
+  "glb_bytes": 1667176,
+  "total_seconds": 2278.8
+}

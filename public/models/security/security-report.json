@@ -1,0 +1,205 @@
+{
+  "blender": "5.3.1",
+  "samples": 384,
+  "scale": 1.0,
+  "lightmaps": {
+    "Static_sf_gate": {
+      "res": 512,
+      "seconds": 292.6,
+      "denoised": true,
+      "mean": 0.465,
+      "peak": 12.5764,
+      "clipped_fraction": 0.0259
+    },
+    "Static_sf_check": {
+      "res": 1024,
+      "seconds": 831.8,
+      "denoised": true,
+      "mean": 0.3447,
+      "peak": 22.8028,
+      "clipped_fraction": 0.0259
+    },
+    "Static_sf_watch": {
+      "res": 512,
+      "seconds": 159.6,
+      "denoised": true,
+      "mean": 0.2271,
+      "peak": 12.6308,
+      "clipped_fraction": 0.0118
+    },
+    "Static_sf_records": {
+      "res": 512,
+      "seconds": 173.8,
+      "denoised": true,
+      "mean": 0.2826,
+      "peak": 12.7078,
+      "clipped_fraction": 0.0077
+    },
+    "Static_sf_cells": {
+      "res": 1024,
+      "seconds": 672.6,
+      "denoised": true,
+      "mean": 0.2281,
+      "peak": 12.6886,
+      "clipped_fraction": 0.0083
+    },
+    "Static_sf_auth": {
+      "res": 512,
+      "seconds": 168.4,
+      "denoised": true,
+      "mean": 0.2441,
+      "peak": 12.8237,
+      "clipped_fraction": 0.0033
+    },
+    "Static_sf_gate:calm": {
+      "res": 512,
+      "seconds": 307.7,
+      "denoised": true,
+      "mean": 0.4132,
+      "peak": 12.6672,
+      "clipped_fraction": 0.0095
+    },
+    "Static_sf_check:calm": {
+      "res": 1024,
+      "seconds": 1165.6,
+      "denoised": true,
+      "mean": 0.2914,
+      "peak": 12.5786,
+      "clipped_fraction": 0.0074
+    },
+    "Static_sf_watch:calm": {
+      "res": 512,
+      "seconds": 222.5,
+      "denoised": true,
+      "mean": 0.2061,
+      "peak": 12.6171,
+      "clipped_fraction": 0.0041
+    },
+    "Static_sf_records:calm": {
+      "res": 512,
+      "seconds": 241.3,
+      "denoised": true,
+      "mean": 0.2703,
+      "peak": 12.8506,
+      "clipped_fraction": 0.0057
+    },
+    "Static_sf_cells:calm": {
+      "res": 1024,
+      "seconds": 976.9,
+      "denoised": true,
+      "mean": 0.2185,
+      "peak": 12.7972,
+      "clipped_fraction": 0.0055
+    },
+    "Static_sf_auth:calm": {
+      "res": 512,
+      "seconds": 248.6,
+      "denoised": true,
+      "mean": 0.213,
+      "peak": 12.9877,
+      "clipped_fraction": 0.0029
+    },
+    "Door_sf_gate": {
+      "res": 128,
+      "seconds": 14.8,
+      "denoised": true,
+      "mean": 0.457,
+      "peak": 2.0365,
+      "clipped_fraction": 0.0001
+    },
+    "Door_sf_watch": {
+      "res": 128,
+      "seconds": 12.4,
+      "denoised": true,
+      "mean": 0.203,
+      "peak": 0.5646,
+      "clipped_fraction": 0.0
+    },
+    "Door_sf_records": {
+      "res": 128,
+      "seconds": 13.3,
+      "denoised": true,
+      "mean": 0.2993,
+      "peak": 0.7485,
+      "clipped_fraction": 0.0
+    },
+    "Door_sf_cells": {
+      "res": 128,
+      "seconds": 12.4,
+      "denoised": true,
+      "mean": 0.3866,
+      "peak": 1.2568,
+      "clipped_fraction": 0.0
+    },
+    "Door_sf_key": {
+      "res": 128,
+      "seconds": 5.0,
+      "denoised": true,
+      "mean": 0.2884,
+      "peak": 0.719,
+      "clipped_fraction": 0.0
+    }
+  },
+  "uv": {
+    "Static_sf_gate": {
+      "loops": 2800,
+      "coverage": 0.832,
+      "hidden_faces_removed": 76
+    },
+    "Static_sf_check": {
+      "loops": 12802,
+      "coverage": 0.769,
+      "hidden_faces_removed": 240
+    },
+    "Static_sf_watch": {
+      "loops": 6604,
+      "coverage": 0.84,
+      "hidden_faces_removed": 55
+    },
+    "Static_sf_records": {
+      "loops": 2736,
+      "coverage": 0.888,
+      "hidden_faces_removed": 60
+    },
+    "Static_sf_cells": {
+      "loops": 12400,
+      "coverage": 0.754,
+      "hidden_faces_removed": 263
+    },
+    "Static_sf_auth": {
+      "loops": 1960,
+      "coverage": 0.876,
+      "hidden_faces_removed": 26
+    },
+    "Door_sf_gate": {
+      "loops": 456,
+      "coverage": 0.898
+    },
+    "Door_sf_watch": {
+      "loops": 456,
+      "coverage": 0.886
+    },
+    "Door_sf_records": {
+      "loops": 456,
+      "coverage": 0.886
+    },
+    "Door_sf_cells": {
+      "loops": 456,
+      "coverage": 0.902
+    },
+    "Door_sf_key": {
+      "loops": 264,
+      "coverage": 0.916
+    }
+  },
+  "triangles": {
+    "static": 19712,
+    "doors": 1044,
+    "dynamic": 1506
+  },
+  "colliders": 101,
+  "interactables": 28,
+  "zones": 6,
+  "glb_bytes": 2005984,
+  "total_seconds": 2395.4
+}

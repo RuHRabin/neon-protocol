@@ -1,0 +1,5 @@
+{
+  "_about": "Which files the Data Center loads. The game reads this first; hosts that can't serve .glb files point 'scene' at an embedded-glTF .json copy instead (tools/gltf-embed.mjs). Lightmap file names are listed in the meta file.",
+  "scene": "datacenter.glb",
+  "meta": "datacenter-meta.json"
+}
