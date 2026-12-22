@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#06080d" />
+    <meta name="description" content="NEON PROTOCOL — a cyberpunk 3D Linux learning adventure." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="NEON PROTOCOL" />
+    <meta property="og:description" content="A cyberpunk 3D adventure in your browser that teaches Linux." />
+    <title>NEON PROTOCOL</title>
+    <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+    <style>
+      /* Shown only until the script boots, so a blank white page never flashes. */
+      html, body { background: #06080d; margin: 0; }
+      noscript p { color: #d7e3f0; font: 15px monospace; padding: 2rem; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript><p>NEON PROTOCOL needs JavaScript enabled.</p></noscript>
+    <script>
+      // Load watchdog: a plain script still runs when the game's modules are blocked
+      // (opened from file://, missing files, or a host without CORS headers).
+      // On a website a slow connection may need longer: the message then waits, and goes away
+      // by itself if the game does start.
+      var fromDisk = location.protocol === 'file:';
+      setTimeout(function () {
+        if (window.__NEON__) return;
+        var d = document.createElement('div');
+        d.setAttribute('role', 'alert');
+        d.style.cssText = 'position:fixed;inset:0;display:grid;place-items:center;padding:2rem;color:#d7e3f0;font:15px/1.6 monospace;text-align:center;background:#06080d';
+        d.innerHTML = '<div><div style="color:#ff2e88;letter-spacing:.2em;font-weight:bold">' + (fromDisk ? 'NO LINK TO GAME FILES' : 'STILL LOADING') + '</div>' +
+          (fromDisk
+            ? '<p>Browsers block games opened straight from disk. Serve the folder instead:<br>' +
+              '<code style="color:#22e3ff">python3 -m http.server 8080</code> then open http://localhost:8080</p></div>'
+            : '<p>The game files are taking a long time to arrive.<br>If nothing happens in a minute, reload the page.</p></div>');
+        document.body.appendChild(d);
+        var t = setInterval(function () {
+          if (!window.__NEON__) return;
+          clearInterval(t);
+          d.remove();
+        }, 250);
+      }, fromDisk ? 3000 : 20000);
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

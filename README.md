@@ -1,0 +1,256 @@
+# NEON PROTOCOL
+
+### ▶ [Play it in your browser](https://neon.ruhrbin.site)
+
+**A cyberpunk 3D adventure that teaches Linux.** Sector 9, 2089. NEXUS's security AI, WARDEN, has
+locked the district down. You are the newest operator of Null Sector, an unregistered crew hiding
+under the city, and the only way back up is through the terminal.
+
+You walk a first-person, fully lit underground hideout, the dead data center beyond it and NEXUS's own security facility, and every mission is a real problem on a
+simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
+the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
+
+> **Status: v0.0.17.** Three of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
+> Data Center** and the **NEXUS Security Facility**, fifteen operations from `pwd` to `sudo`. The Network District is next: its commands
+> are ready to try in the codex sandbox. See [the roadmap](docs/ROADMAP.md).
+
+---
+
+## Contents
+
+- [Play it](#play-it)
+- [What's in the game](#whats-in-the-game)
+- [Controls](#controls)
+- [System requirements](#system-requirements)
+- [Safety: the terminal is simulated](#safety-the-terminal-is-simulated)
+- [Work on the source](#work-on-the-source)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Credits and licence](#credits-and-licence)
+
+---
+
+## Play it
+
+Open **https://neon.ruhrbin.site** in Chrome on a computer. Nothing to install, no account.
+
+To run it from the source (needs Node.js 20.19 or newer):
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173
+```
+
+The finished game is a folder of static files. `npm run build` writes it to `dist/`; any web server can serve it, for example
+`python3 -m http.server 8080` inside that folder. Opening `index.html` straight from disk doesn't work: browsers block game modules there.
+
+Press any key at the boot log. The Hideout loads behind it and the title screen appears over a
+live view of it. Choose **New game**.
+
+New to Linux? That's who the game is for. Read the [Player guide](docs/PLAYER_GUIDE.md). Stuck on a
+mission? The game has three hints for every step, and there is a full
+[Walkthrough](docs/WALKTHROUGH.md) (spoilers). Something not working? See
+[Troubleshooting](docs/TROUBLESHOOTING.md).
+
+### URL options
+
+| Option | What it does |
+| --- | --- |
+| `?scene=title` | skip the boot log, open the title screen |
+| `?scene=hideout` | skip the title, continue the last save, wherever it is (`&new`: new game, `&intro`: play the intro first) |
+| `?scene=datacenter` | visit the Data Center without finishing the first act: nothing you do there is saved, and your saves aren't touched |
+| `?scene=security` | the same for the Security Facility |
+| `?scene=terminal` | only the terminal: no 3D, works without WebGL (a practice machine, not saved) |
+| `?scene=opsfloor` | a fixed view of the ops floor (**1/2/3** views, **B** benchmark, **T** terminal) |
+| `?quality=low\|medium\|high` | force a quality preset |
+| `?perf` | open the performance overlay at start (or press **F3**) |
+| `?bench=<seconds>` | shorter or longer benchmark (default 30) |
+| `?debug` | expose the scene and review helpers to the browser's developer tools |
+
+---
+
+## What's in the game
+
+**The Underground Hideout (Act 1)**: six rooms and a corridor, modelled and light-baked in
+Blender, explorable in first person: the stairwell, the ops floor, the generator bay, the
+workshop, the bunks and kitchen, the blast hatch.
+
+**The Abandoned Data Center (Act 2)**: a service entrance, a hall of eighty server racks
+(nine still running), the operations room, the cooling plant and the tape archive; and, behind
+armoured glass, the relay WARDEN keeps alive. It has its own light, sound and score, two machines to
+log into, and things to read. It changes as you play: racks wake, screens come back, and at the end so do the lights.
+
+**The NEXUS Security Facility (Act 3)**: a staff gate, a checkpoint under silent red alarm lamps, the watch
+room with its camera wall, a ransacked records room, six holding cells, and the key room at the end. Two more machines,
+and people's rights to find your way around.
+
+**Fifteen operations**, from "where am I?" to borrowing somebody else's rights:
+
+| # | Operation | You learn | The world changes |
+| --- | --- | --- | --- |
+| 1 | Cold Boot | `pwd`, `ls`, `cd`, `cat` | ECHO, the crew's AI, wakes up |
+| 2 | Lights Out | absolute paths, `ls -l`, `man` | the power comes back, room by room |
+| 3 | Dead Drop | hidden files, `ls -a`, `history` | the crew's live channel opens |
+| 4 | Signal | `mkdir -p`, `touch`, `echo > file`, `rmdir` | the relay mast rises, the city map lights up |
+| 5 | Way Out | reading and following logs | the blast hatch opens towards the Data Center |
+| 6 | Night Shift | `find` by name and by type | the first dark racks wake up |
+| 7 | Make Room | wildcards, `rm`, `rm -r`, `mv` | half the server hall comes back |
+| 8 | Two Copies | `cp`, `cp -r` | the evidence leaves on a tape, in your pocket |
+| 9 | No Badge | `grep`, pipes, `grep -r` | the video wall shows every door in the building |
+| 10 | Cold Loop | all of it together | WARDEN loses its relay, and the hall its darkness |
+| 11 | Nobody in Particular | `whoami`, `id`, owners and groups in `ls -l` | the gate takes you for staff |
+| 12 | Eyes Down | `chmod`, `chgrp`, running a script | the cameras look at the floor |
+| 13 | The Closed Folder | rights on folders, shared folders | the camera wall plays a recording |
+| 14 | Borrowed Rights | `sudo -l`, `sudo -u`, `chown` | the cell locks let go |
+| 15 | The Ring | all of it together | the alarm stops, and the red leaves the building |
+
+**NeonOS**: a simulated Linux system written for the game: files, owners and permissions, a
+bash-style shell (quotes, variables, wildcards, pipes, redirection, `&&` `||` `;`), Tab completion,
+history, small scripts, and 24 commands with manual pages (12 in the Hideout, five more in the Data Center, seven for permissions in the Security Facility).
+Its output was checked against real bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11 and sudo 1.9 (783 of 783
+recorded cases identical). The differences that remain are listed in
+[COMMANDS.md](docs/COMMANDS.md).
+
+**Missions check what you did, never what you typed.** Any correct method passes. You cannot fail:
+hints cost a little bonus XP, nothing else. Delete something a mission needs, and ECHO puts it back.
+
+**ECHO teaches as you go.** A side panel in the terminal shows the current objective, a teaching
+card with examples you can click, plain-words explanations after common mistakes, and three levels
+of hint.
+
+**The codex** keeps every command you've met (with its manual and your mastery), the story so
+far, your record, and a sandbox terminal for practice.
+
+**Everything is made in code**: every sound and the music is synthesized while you play, and every
+texture and screen is drawn in code. Third-party parts are three.js and two open fonts.
+
+**Saves**: automatic after every objective, three slots, export and import as a file.
+
+---
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| **Click** the view | capture the mouse to look around (if the browser blocks it: hold the left button and drag) |
+| **W A S D** / arrows | move |
+| **Shift** | sprint |
+| **C** / Ctrl | crouch |
+| **E** | use, read, open a door, throw a breaker; **hold E** to force a heavy door |
+| **F** | flashlight on / off |
+| **Esc** | pause menu (save & load, codex, settings, benchmark, quit to title); closes notes; leaves the terminal |
+| **F3** | performance overlay |
+| **M** | mute |
+
+**In the terminal:** **Enter** run · **↑/↓** history · **Tab** complete (twice lists choices) ·
+**Ctrl+C** cancel the line · **Ctrl+L** clear · **Ctrl+U** delete to the start · **Ctrl+D** or `exit` log out · **Esc** leave.
+
+**In menus:** **↑/↓** choose · **Enter** select · **Esc** back.
+
+---
+
+## System requirements
+
+- **Browser:** a current Chrome or Chromium (tested). Firefox should work but is not tested yet.
+  WebGL 2 is used when available; WebGL 1 works.
+- **Target PC (what it's designed for):** 4 GB RAM, integrated graphics, Intel Core i5, Linux.
+  The Low preset is built for it. Reports from real computers are welcome: pause menu → **Run benchmark** → **Copy report**.
+- **Quality presets** (pause menu → Settings, or System check on the title):
+
+| | Low | Medium | High |
+| --- | --- | --- | --- |
+| Resolution | 75 % | 100 % | 100 %, up to 1.5× on dense screens |
+| Antialiasing | off | on | on |
+| Bloom glow | off | off | on |
+| Lightmaps and textures | half size | full | full |
+| Particles · animated screens · sound voices | 200 · 4 · 16 | 600 · 8 · 24 | 1500 · 12 · 32 |
+
+The look of the lighting is the same on every preset: it is baked.
+
+---
+
+## Safety: the terminal is simulated
+
+The Linux terminal in the game is **NeonOS** (`src/sim/`), a simulation that runs entirely inside
+the page. **It cannot run commands on your computer, read your files or reach the network.** A
+lint rule and a unit test check this on every build. The game makes no requests outside its own
+folder, and saves stay in your browser. Details: [SECURITY.md](SECURITY.md).
+
+---
+
+## Work on the source
+
+Needs **Node.js 20.19 or newer**. Everything else installs with npm.
+
+```bash
+npm ci              # install the exact dependency versions
+npm run dev         # development server at http://localhost:5173
+npm run check       # type check, lint, unit tests, production build, browser smoke test
+```
+
+| Script | What it does |
+| --- | --- |
+| `npm run typecheck` | TypeScript, strict, app and tests |
+| `npm run lint` | ESLint, including the NeonOS isolation rules |
+| `npm test` | unit tests (Vitest) |
+| `npm run build` | type check + production build into `dist/` |
+| `npm run smoke` | drives `dist/` in a real Chrome: checks + screenshots in `tests/smoke/output/` (set `CHROME_PATH` if Chrome isn't at `/usr/bin/google-chrome`) |
+| `npm run bake:hideout` | rebuild and rebake the Hideout in Blender (needs `pip install bpy`; about 38 min on 2 cores) |
+| `npm run bake:datacenter` | the same for the Data Center (384 samples) |
+| `npm run bake:security` | the same for the Security Facility (384 samples) |
+| `npm run audio:review` | render every game sound offline to WAV and measure it (`tests/audio-output/`) |
+| `npm run review:reactions` | before/after screenshots of the world reactions |
+| `npm run fixtures` | re-record real bash/coreutils output for the NeonOS tests (Linux only) |
+| `npm run fixtures:permissions`, `npm run fixtures:network` | the same for permissions and for the network tools (need root) |
+
+How the code is organised, how to add a mission or a command, and how a release is checked:
+the [Developer guide](docs/DEVELOPMENT.md).
+
+**Tests:** 1473 unit tests and 299 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+
+---
+
+## Documentation
+
+| For players | |
+| --- | --- |
+| [Player guide](docs/PLAYER_GUIDE.md) | how to play, the terminal basics, the codex, saves, settings and comfort options |
+| [Walkthrough](docs/WALKTHROUGH.md) | every operation solved, with alternatives (spoilers) |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | black screen, slow, no mouse look, no sound, saves |
+| [Commands](docs/COMMANDS.md) | what NeonOS supports, and where it differs from real Linux |
+
+| For development | |
+| --- | --- |
+| [Developer guide](docs/DEVELOPMENT.md) | setup, structure, adding content, testing, releases |
+| [Architecture](docs/ARCHITECTURE.md) | layers, rules, how the systems fit together |
+| [Missions](docs/MISSIONS.md) | the full design of every operation |
+| [Art bible](docs/ART_BIBLE.md) | the look: palette, type, lighting, UI style guide |
+
+| Project | |
+| --- | --- |
+| [Roadmap](docs/ROADMAP.md) | what is done and what comes next |
+| [Changelog](docs/CHANGELOG.md) | what changed in each version |
+| [Known issues](docs/KNOWN_ISSUES.md) | honest limits of the current build |
+| [Publishing](docs/DEPLOY.md) | GitHub Pages and the domain |
+| [Credits](docs/CREDITS.md) | third-party parts and licences |
+| [Security](SECURITY.md) | the safety model |
+
+---
+
+## Contributing
+
+Bug reports, benchmark numbers from slow computers, clearer wording, new NeonOS options and code are all welcome. [CONTRIBUTING](CONTRIBUTING.md) says how,
+and everyone follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+---
+
+## Credits and licence
+
+Made for this project: the game code, NeonOS, the Hideout, the Data Center and the Security Facility (modelled and baked by script), all
+sound and music (synthesized), all textures and screens (drawn in code).
+
+Third-party: **three.js** (MIT), **Chakra Petch** and **JetBrains Mono** (SIL Open Font License
+1.1). Licence texts ship in `licenses/` inside every build. Only CC0, CC-BY, OFL and MIT-style
+licences are allowed; see [CREDITS.md](docs/CREDITS.md).
+
+**NEON PROTOCOL itself is open source under the [MIT licence](LICENSE):** use, change and share it, and keep the copyright notice.
