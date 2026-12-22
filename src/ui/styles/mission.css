@@ -1,0 +1,576 @@
+/* Briefing, debrief, ECHO's terminal panel, objective tracker, toasts, save slots.
+   Tokens from tokens.css; components per ART_BIBLE section 12. */
+
+/* ---- shared overlay entrance ---- */
+.brief,
+.deb {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -47%);
+  opacity: 0;
+  z-index: 45;
+  background: rgba(8, 11, 18, 0.95);
+
+  color: var(--np-text);
+  font-family: var(--np-font-mono);
+  transition: opacity 360ms var(--np-ease), transform 360ms var(--np-ease);
+}
+.brief.is-on,
+.deb.is-on {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* a dark backdrop behind briefings and debriefs (over the terminal or the world) */
+.np-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(2, 4, 8, 0.62);
+  animation: np-fade 300ms var(--np-ease);
+}
+@keyframes np-fade {
+  from { opacity: 0; }
+}
+
+/* ---- briefing: Kestrel's transmission ---- */
+.brief {
+  width: min(860px, 94vw);
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 28px;
+  padding: 28px 30px 22px;
+}
+.brief__tx {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 18px 14px;
+  border: 1px solid rgba(34, 227, 255, 0.3);
+  background:
+    repeating-linear-gradient(0deg, rgba(34, 227, 255, 0.06) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 40%, rgba(34, 227, 255, 0.16), transparent 70%);
+}
+.tx-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 92px;
+}
+.tx-wave span {
+  width: 6px;
+  height: 20%;
+  background: var(--np-cyan);
+  box-shadow: 0 0 8px rgba(34, 227, 255, 0.7);
+  animation: tx-wave 1.1s ease-in-out infinite;
+}
+.tx-wave span:nth-child(2n) { animation-delay: -0.3s; }
+.tx-wave span:nth-child(3n) { animation-delay: -0.55s; }
+.tx-wave span:nth-child(4n) { animation-delay: -0.8s; }
+@keyframes tx-wave {
+  0%, 100% { height: 18%; }
+  50% { height: 85%; }
+}
+.brief.is-done .tx-wave span { animation-duration: 2.4s; opacity: 0.6; }
+.brief__from {
+  text-align: center;
+  font-family: var(--np-font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.32em;
+  color: var(--np-cyan);
+}
+.brief__chan {
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--np-text-dim);
+}
+.brief__live {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--np-cyan);
+}
+.brief__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--np-cyan);
+  box-shadow: 0 0 8px var(--np-cyan);
+  animation: brief-live 1.6s ease-in-out infinite;
+}
+@keyframes brief-live {
+  50% { opacity: 0.35; }
+}
+.np-reduced .brief__dot {
+  animation: none;
+}
+.brief__act,
+.deb__act {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--np-amber);
+}
+.brief__title,
+.deb__title {
+  margin: 4px 0 14px;
+  font-family: var(--np-font-display);
+  font-weight: 700;
+  font-size: 34px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.brief__lines {
+  min-height: 150px;
+}
+.brief__line {
+  margin: 0 0 9px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.brief__line.is-typing::after {
+  content: '▍';
+  color: var(--np-cyan);
+}
+.brief__objhead,
+.deb__h {
+  margin-top: 12px;
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--np-text-dim);
+}
+.brief__objs {
+  margin: 8px 0 18px;
+  padding-left: 22px;
+}
+.brief__obj {
+  margin: 4px 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 260ms, transform 260ms;
+}
+.brief__obj.is-on {
+  opacity: 1;
+  transform: none;
+}
+.brief__obj::marker {
+  color: var(--np-amber);
+}
+.brief__actions,
+.deb__actions {
+  display: flex;
+  gap: 10px;
+  opacity: 0.4;
+  transition: opacity 300ms;
+}
+.brief.is-done .brief__actions,
+.deb .deb__actions {
+  opacity: 1;
+}
+.brief__skip {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--np-text-faint);
+}
+.brief.is-done .brief__skip { visibility: hidden; }
+
+/* ---- debrief ---- */
+.deb {
+  width: min(780px, 94vw);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 26px 30px 22px;
+}
+.deb__tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--np-green);
+  color: var(--np-green);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.deb__from p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.deb__sig {
+  color: var(--np-text-dim);
+}
+.deb__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 24px;
+  margin: 8px 0 6px;
+}
+.deb__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--np-line);
+  font-size: 14px;
+}
+.deb__row b {
+  color: var(--np-cyan);
+}
+.deb__row--total b {
+  color: #fff;
+  font-size: 16px;
+}
+.deb__rank {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--np-amber);
+}
+.deb__bar {
+  height: 4px;
+  margin-top: 6px;
+  background: var(--np-line);
+}
+.deb__bar span {
+  display: block;
+  height: 100%;
+  background: var(--np-amber);
+  box-shadow: 0 0 8px rgba(255, 176, 32, 0.6);
+}
+.deb__cmd {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--np-line);
+}
+.deb__cmd code {
+  color: var(--np-cyan);
+}
+.deb__world p {
+  margin: 6px 0 16px;
+  line-height: 1.55;
+}
+
+/* ---- terminal with ECHO's side panel ---- */
+.term--aside {
+  grid-template-columns: 1fr minmax(280px, 330px);
+  grid-template-rows: auto 1fr;
+}
+.term--aside .term__bar {
+  grid-column: 1 / -1;
+}
+.term__line--notice {
+  color: var(--np-green);
+  opacity: 0.9;
+}
+.echo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+  padding: 16px 16px 20px;
+  border-left: 1px solid var(--np-line);
+  background: rgba(8, 12, 19, 0.92);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.echo__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.echo__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(34, 227, 255, 0.6);
+}
+.echo.is-awake .echo__head {
+  color: var(--np-cyan);
+}
+.echo__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(34, 227, 255, 0.4);
+  animation: echo-pulse 3.2s ease-in-out infinite;
+}
+.echo__dot.is-awake {
+  background: var(--np-cyan);
+  box-shadow: 0 0 8px var(--np-cyan);
+  animation-duration: 1.6s;
+}
+@keyframes echo-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.echo__act {
+  line-height: 1.2;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--np-amber);
+}
+.echo__title {
+  font-family: var(--np-font-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.echo__mhead {
+  display: grid;
+  gap: 3px;
+}
+.echo__objs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.echo__obj {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 6px;
+  color: var(--np-text-faint);
+}
+.echo__obj.is-current {
+  color: var(--np-text);
+}
+.echo__obj.is-done {
+  color: var(--np-text-dim);
+  text-decoration: line-through;
+  text-decoration-color: rgba(77, 255, 166, 0.5);
+}
+.echo__mark {
+  color: var(--np-amber);
+}
+.echo__obj.is-done .echo__mark {
+  color: var(--np-green);
+}
+.echo__card {
+  padding: 12px;
+  border: 1px solid rgba(34, 227, 255, 0.22);
+  background: rgba(34, 227, 255, 0.04);
+}
+.echo__cardtitle {
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  color: var(--np-cyan);
+  letter-spacing: 0.06em;
+}
+.echo__card p {
+  margin: 6px 0 10px;
+  color: var(--np-text-dim);
+}
+.echo:not(.is-awake) .echo__card p {
+  font-style: italic;
+}
+.echo__ex {
+  display: flex;
+  flex-wrap: wrap; /* a long command takes its own line, its note goes under it */
+  align-items: baseline;
+  gap: 2px 10px;
+  width: 100%;
+  margin: 3px 0;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--np-text-dim);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.echo__ex:hover,
+.echo__ex:focus-visible {
+  border-color: rgba(34, 227, 255, 0.5);
+  color: var(--np-text);
+}
+.echo__ex code {
+  max-width: 100%;
+  color: var(--np-cyan);
+  overflow-wrap: anywhere;
+}
+.echo__ex > :not(code) {
+  flex: 1 1 110px;
+}
+.echo__hints {
+  display: grid;
+  gap: 8px;
+}
+.echo__hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 2px solid var(--np-amber);
+  background: rgba(255, 176, 32, 0.06);
+}
+.echo__hint b {
+  color: var(--np-amber);
+  font-weight: 500;
+}
+.echo__hintbtn {
+  position: sticky; /* in view even when the panel is taller than the window */
+  bottom: -20px;
+  background-color: #07121a;
+  justify-content: center;
+  font-size: 11px;
+}
+.echo__idle p {
+  margin: 0 0 8px;
+  color: var(--np-text-dim);
+}
+.echo__tip {
+  display: none;
+  padding: 9px 10px;
+  border-left: 2px solid var(--np-cyan);
+  background: rgba(34, 227, 255, 0.07);
+  color: var(--np-text);
+}
+.echo__tip.is-on {
+  display: block;
+}
+.echo__toast {
+  display: none;
+  padding: 7px 10px;
+  border: 1px solid rgba(77, 255, 166, 0.5);
+  color: var(--np-green);
+}
+.echo__toast.is-on {
+  display: block;
+  animation: echo-toast 4s forwards;
+}
+@keyframes echo-toast {
+  0% { opacity: 0; }
+  8%, 80% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+
+/* ---- HUD: objective tracker and toasts ---- */
+.hud-objective {
+  position: fixed;
+  left: 32px;
+  top: 30px;
+  max-width: min(420px, 70vw);
+  padding: 10px 14px 11px;
+  border-left: 2px solid var(--np-amber);
+  background: linear-gradient(90deg, rgba(6, 8, 13, 0.82), rgba(6, 8, 13, 0.4));
+  opacity: 0;
+  transition: opacity var(--np-med);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.hud-objective.is-on {
+  opacity: 1;
+}
+.hud-objective.is-new .hud-objective__text {
+  animation: hud-objnew 900ms var(--np-ease);
+}
+@keyframes hud-objnew {
+  0% { opacity: 0; transform: translateX(-6px); }
+  100% { opacity: 1; transform: none; }
+}
+.hud-objective__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--np-amber);
+}
+.hud-objective__count {
+  margin-left: auto;
+  color: var(--np-text-dim);
+  letter-spacing: 0.1em;
+}
+.hud-objective__text {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hud-toast {
+  position: fixed;
+  left: 50%;
+  top: 30px;
+  transform: translate(-50%, -6px);
+  padding: 7px 14px;
+  border: 1px solid var(--np-line-strong);
+  background: rgba(6, 8, 13, 0.82);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity var(--np-med), transform var(--np-med);
+}
+.hud-toast[data-kind='good'] {
+  border-color: rgba(77, 255, 166, 0.6);
+  color: var(--np-green);
+}
+.hud-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---- pause menu: save slots ---- */
+.pm-slots {
+  display: grid;
+  gap: 8px;
+}
+.pm-slot {
+  padding: 10px 12px;
+  border: 1px solid var(--np-line);
+}
+.pm-slot.is-current {
+  border-color: rgba(34, 227, 255, 0.5);
+}
+.pm-slot__name {
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  font-size: 13px;
+}
+.pm-slot__desc {
+  margin: 3px 0 8px;
+  font-size: 12px;
+  color: var(--np-text-dim);
+}
+.pm-slot__btns {
+  display: flex;
+  gap: 6px;
+}
+.pm-slot__btns .np-btn {
+  padding: 6px 10px;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .brief { grid-template-columns: 1fr; }
+  .brief__tx { display: none; }
+  .deb__grid { grid-template-columns: 1fr; }
+  .term--aside { grid-template-columns: 1fr; }
+  .term--aside .echo { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tx-wave span, .echo__dot { animation: none; }
+  .brief, .deb { transition: none; }
+}
+.np-reduced .tx-wave span,
+.np-reduced .echo__dot { animation: none; }

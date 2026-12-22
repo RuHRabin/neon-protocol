@@ -1,0 +1,131 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--np-void);
+  color: var(--np-text);
+  font-family: var(--np-font-mono);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+/* Static screen treatment: vignette + fine scanlines. Static on purpose:
+   animated overlays above WebGL are expensive on integrated graphics. */
+.np-screenfx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+}
+/* In first-person play the scanlines read as noise on the lighting: keep the vignette, nearly drop the lines. */
+.np-screenfx.is-play {
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.45) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.04) 0 1px, transparent 1px 3px);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--np-cyan);
+  outline-offset: 3px;
+}
+
+.np-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Shared clipped-corner panel used by every menu and dialog. */
+.np-panel {
+  background: var(--np-panel);
+  border: 1px solid var(--np-line);
+  clip-path: polygon(0 0, calc(100% - var(--np-cut)) 0, 100% var(--np-cut), 100% 100%, var(--np-cut) 100%, 0 calc(100% - var(--np-cut)));
+  backdrop-filter: blur(6px);
+}
+
+.np-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(34, 227, 255, 0.06);
+  border: 1px solid rgba(34, 227, 255, 0.35);
+  color: var(--np-text);
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition: background var(--np-fast), border-color var(--np-fast), color var(--np-fast);
+}
+.np-btn:hover {
+  background: rgba(34, 227, 255, 0.16);
+  border-color: var(--np-cyan);
+  color: #fff;
+}
+.np-btn--primary {
+  background: rgba(34, 227, 255, 0.18);
+  border-color: var(--np-cyan);
+  color: #fff;
+}
+.np-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.np-btn:active {
+  transform: translateY(1px);
+}
+
+/* Performance overlay (F3). */
+.np-perf {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--np-green);
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(77, 255, 166, 0.25);
+  pointer-events: none;
+  white-space: pre;
+  z-index: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

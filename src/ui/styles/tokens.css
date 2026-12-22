@@ -1,0 +1,27 @@
+/* NEON PROTOCOL design tokens — single source for every UI surface. */
+:root {
+  --np-void: #06080d;
+  --np-base: #0a0d14;
+  --np-panel: rgba(10, 14, 22, 0.78);
+  --np-panel-solid: #0c111a;
+  --np-line: rgba(125, 160, 200, 0.18);
+  --np-line-strong: rgba(125, 160, 200, 0.34);
+
+  --np-cyan: #22e3ff;
+  --np-cyan-dim: rgba(34, 227, 255, 0.16);
+  --np-magenta: #ff2e88;
+  --np-amber: #ffb020;
+  --np-green: #4dffa6;
+
+  --np-text: #d7e3f0;
+  --np-text-dim: #7d8a9c;
+  --np-text-faint: #4b5666;
+
+  --np-font-display: 'Chakra Petch', 'Rajdhani', system-ui, sans-serif;
+  --np-font-mono: 'JetBrains Mono', ui-monospace, 'DejaVu Sans Mono', monospace;
+
+  --np-cut: 12px; /* clipped-corner size */
+  --np-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --np-fast: 140ms;
+  --np-med: 320ms;
+}

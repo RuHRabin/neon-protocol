@@ -1,0 +1,428 @@
+/* In-game HUD and pause menu. Tokens from tokens.css; ART_BIBLE section 10. */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--np-font-mono);
+  color: var(--np-text);
+  z-index: 5;
+}
+.hud.is-hidden {
+  display: none;
+}
+
+/* ---- crosshair: a small dot that opens into a ring on something usable ---- */
+.hud-cross {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: rgba(215, 227, 240, 0.75);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  transition: width var(--np-fast), height var(--np-fast), margin var(--np-fast), background var(--np-fast);
+}
+.hud-cross.is-target {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: transparent;
+  border: 1.5px solid var(--np-cyan);
+  box-shadow: 0 0 8px rgba(34, 227, 255, 0.5);
+}
+
+/* ---- [E] prompt ---- */
+.hud-prompt {
+  position: fixed;
+  left: 50%;
+  top: calc(50% + 34px);
+  transform: translate(-50%, 4px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transition: opacity var(--np-fast), transform var(--np-fast);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.hud-prompt.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.hud-prompt__keywrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+}
+.hud-prompt__ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--np-cyan);
+  stroke-width: 2.5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+}
+.hud-prompt.is-holding .hud-prompt__ring {
+  opacity: 1;
+}
+.hud-prompt__text {
+  display: grid;
+  gap: 2px;
+}
+.hud-prompt__verb {
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.hud-prompt__label {
+  font-size: 12px;
+  color: var(--np-text-dim);
+}
+
+.hud-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--np-cyan);
+  background: rgba(6, 8, 13, 0.75);
+  color: var(--np-cyan);
+  font-family: var(--np-font-display);
+  font-weight: 700;
+  font-size: 13px;
+}
+.hud-key--wide {
+  min-width: 74px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+/* ---- one-line notes ---- */
+.hud-note {
+  position: fixed;
+  left: 50%;
+  bottom: 14%;
+  transform: translateX(-50%);
+  max-width: min(640px, 86vw);
+  padding: 10px 16px;
+  background: rgba(6, 8, 13, 0.78);
+  border-left: 2px solid var(--np-amber);
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity var(--np-med);
+}
+.hud-note.is-on {
+  opacity: 1;
+}
+
+/* ---- zone name on entry ---- */
+.hud-zone {
+  position: fixed;
+  left: 48px;
+  bottom: 48px;
+  opacity: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+.hud-zone.is-on {
+  animation: hud-zone 3.2s var(--np-ease) forwards;
+}
+@keyframes hud-zone {
+  0% { opacity: 0; transform: translateY(6px); }
+  12%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+.hud-zone__over {
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--np-cyan);
+}
+.hud-zone__name {
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: 0.06em;
+}
+
+/* ---- hint (click to look) ---- */
+.hud-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 24%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border: 1px solid var(--np-line-strong);
+  background: rgba(6, 8, 13, 0.7);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transition: opacity var(--np-med);
+}
+.hud-hint.is-on {
+  opacity: 1;
+}
+
+/* ---- controls card ---- */
+.hud-controls {
+  position: fixed;
+  right: 32px;
+  top: 32px;
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  font-size: 13px;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity var(--np-med), transform var(--np-med);
+}
+.hud-controls.is-on {
+  opacity: 1;
+  transform: none;
+}
+.hud-controls__title {
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--np-cyan);
+  margin-bottom: 4px;
+}
+.hud-controls__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---- reading panel ---- */
+.hud-reader {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -48%);
+  width: min(560px, 90vw);
+  max-height: 76vh;
+  overflow: auto;
+  padding: 24px 28px 18px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--np-med), transform var(--np-med), visibility 0s var(--np-med);
+  background: rgba(10, 13, 20, 0.92);
+}
+.hud-reader.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+  transition: opacity var(--np-med), transform var(--np-med);
+}
+.hud-reader__title {
+  margin: 0 0 14px;
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 0.2em;
+  color: var(--np-amber);
+}
+.hud-reader__body p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.hud-reader__close {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--np-text-dim);
+}
+
+/* ---- pause menu ---- */
+.pm {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: rgba(3, 5, 9, 0.62);
+  z-index: 30;
+  font-family: var(--np-font-mono);
+  color: var(--np-text);
+}
+.pm.is-on {
+  display: grid;
+}
+.pm-panel {
+  width: min(480px, 92vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 26px 28px;
+  background: rgba(10, 13, 20, 0.94);
+}
+.pm-title {
+  margin: 0 0 18px;
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--np-cyan);
+}
+.pm-col {
+  display: grid;
+  gap: 10px;
+}
+/* `hidden` must win over the display rules above (sub-pages, the apply button). */
+.pm [hidden] {
+  display: none !important;
+}
+.pm-col > .np-btn {
+  justify-content: center;
+}
+.pm-h {
+  margin: 12px 0 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--np-text-dim);
+}
+.pm-row {
+  display: grid;
+  grid-template-columns: 1fr 160px 56px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.pm-row--check {
+  grid-template-columns: 1fr auto;
+}
+.pm-row select {
+  grid-column: 2 / 4;
+  background: var(--np-panel-solid);
+  color: var(--np-text);
+  border: 1px solid var(--np-line-strong);
+  padding: 6px;
+  font: inherit;
+}
+.pm-row input[type='range'] {
+  accent-color: var(--np-cyan);
+  width: 100%;
+}
+.pm-row input[type='checkbox'] {
+  accent-color: var(--np-cyan);
+  width: 18px;
+  height: 18px;
+}
+.pm-value {
+  text-align: right;
+  color: var(--np-cyan);
+}
+.pm-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--np-text-dim);
+}
+.pm-note:empty {
+  display: none;
+}
+.pm-keyrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+.pm-keyrow .hud-key--wide {
+  min-width: 140px;
+}
+.pm :focus-visible {
+  outline: 2px solid var(--np-amber);
+  outline-offset: 2px;
+}
+
+/* Reduced motion: the zone name fades but does not slide. */
+@keyframes hud-zone-still {
+  0%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hud-zone.is-on {
+    animation-name: hud-zone-still;
+  }
+}
+.np-reduced .hud-zone.is-on {
+  animation-name: hud-zone-still;
+}
+
+/* ---- benchmark result (in-game) ---- */
+.bench-panel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(760px, 94vw);
+  padding: 24px 26px;
+  background: rgba(10, 13, 20, 0.95);
+  z-index: 25;
+  font-family: var(--np-font-mono);
+  color: var(--np-text);
+}
+.bench-panel__report {
+  margin: 0 0 16px;
+  padding: 12px;
+  max-height: 50vh;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  user-select: text;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--np-line);
+}
+.bench-panel__actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+/* ---- details ---- */
+/* The world dims behind the terminal and the pause menu. */
+#scene {
+  transition: filter 320ms var(--np-ease);
+}
+#scene.is-dimmed {
+  filter: brightness(0.38) saturate(0.7);
+}
+/* Using something: the key presses in, the crosshair ring pulses once. */
+.hud-prompt.is-pressed .hud-key {
+  transform: scale(0.86);
+  background: rgba(34, 227, 255, 0.35);
+  color: #fff;
+}
+.hud-key {
+  transition: transform 90ms, background 90ms, color 90ms;
+}
+.hud-cross.is-pulse {
+  animation: hud-pulse 320ms var(--np-ease);
+}
+@keyframes hud-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34, 227, 255, 0.7); }
+  100% { box-shadow: 0 0 0 14px rgba(34, 227, 255, 0); }
+}
+/* The hold ring brightens as the door is about to give. */
+.hud-prompt.is-holding .hud-prompt__ring {
+  filter: drop-shadow(0 0 4px rgba(34, 227, 255, 0.8));
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene { transition: none; }
+  .hud-cross.is-pulse { animation: none; }
+}
+.np-reduced #scene { transition: none; }
+.np-reduced .hud-cross.is-pulse { animation: none; }
