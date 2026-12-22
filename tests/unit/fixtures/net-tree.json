@@ -1,0 +1,350 @@
+{
+ "_about": "The machines of the test network: built for real by tools/fixtures/gen-network.mjs, and in NeonOS by neonos-network.test.ts.",
+ "users": [
+  {
+   "uid": 1000,
+   "name": "op",
+   "gid": 1000,
+   "home": "/home/op"
+  },
+  {
+   "uid": 1001,
+   "name": "guard",
+   "gid": 1001,
+   "home": "/home/guard"
+  }
+ ],
+ "groups": [
+  {
+   "gid": 1000,
+   "name": "op",
+   "members": []
+  },
+  {
+   "gid": 1001,
+   "name": "guard",
+   "members": []
+  }
+ ],
+ "hosts": [
+  {
+   "name": "lab",
+   "hostsFile": "127.0.0.1 localhost\n10.9.0.1 gate gw\n10.9.0.10 lab\n10.9.0.30 quiet   # no ssh here\n10.20.0.7 far far.sector9 junction\n10.20.0.9 deaf\n10.9.0.99 ghost\n172.16.4.4 lost\n",
+   "sshd": false,
+   "interfaces": [
+    {
+     "name": "eth0",
+     "mac": "02:00:0a:09:00:0a",
+     "segment": "street",
+     "addr": "10.9.0.10/24",
+     "up": true
+    },
+    {
+     "name": "eth1",
+     "mac": "02:00:c0:a8:32:0a",
+     "segment": "yard",
+     "addr": "192.168.50.10/24",
+     "up": false
+    }
+   ],
+   "routes": [
+    {
+     "to": "default",
+     "via": "10.9.0.1",
+     "dev": "eth0"
+    }
+   ],
+   "entries": [
+    {
+     "path": "/home",
+     "type": "dir",
+     "owner": "root",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op",
+     "type": "dir",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/.ssh",
+     "type": "dir",
+     "owner": "op",
+     "mode": "700"
+    },
+    {
+     "path": "/home/guard",
+     "type": "dir",
+     "owner": "guard",
+     "mode": "700"
+    },
+    {
+     "path": "/home/op/notes.txt",
+     "type": "file",
+     "content": "three lines\nof text\nfor far\n",
+     "owner": "op",
+     "mode": "644"
+    },
+    {
+     "path": "/home/op/plan.sh",
+     "type": "file",
+     "content": "#!/bin/bash\necho run\n",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/box",
+     "type": "dir",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/box/a.txt",
+     "type": "file",
+     "content": "a\n",
+     "owner": "op",
+     "mode": "644"
+    },
+    {
+     "path": "/home/op/box/deep",
+     "type": "dir",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/box/deep/b.txt",
+     "type": "file",
+     "content": "b\n",
+     "owner": "op",
+     "mode": "644"
+    },
+    {
+     "path": "/home/op/secret.txt",
+     "type": "file",
+     "content": "no\n",
+     "owner": "guard",
+     "mode": "600"
+    }
+   ]
+  },
+  {
+   "name": "gate",
+   "hostsFile": "127.0.0.1 localhost\n10.9.0.1 gate gw\n10.9.0.10 lab\n10.9.0.30 quiet   # no ssh here\n10.20.0.7 far far.sector9 junction\n10.20.0.9 deaf\n10.9.0.99 ghost\n172.16.4.4 lost\n",
+   "sshd": true,
+   "forwarding": true,
+   "interfaces": [
+    {
+     "name": "eth0",
+     "mac": "02:00:0a:09:00:01",
+     "segment": "street",
+     "addr": "10.9.0.1/24",
+     "up": true
+    },
+    {
+     "name": "eth1",
+     "mac": "02:00:0a:14:00:01",
+     "segment": "tower",
+     "addr": "10.20.0.1/24",
+     "up": true
+    }
+   ],
+   "routes": [],
+   "entries": [
+    {
+     "path": "/home",
+     "type": "dir",
+     "owner": "root",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op",
+     "type": "dir",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/.ssh",
+     "type": "dir",
+     "owner": "op",
+     "mode": "700"
+    },
+    {
+     "path": "/home/guard",
+     "type": "dir",
+     "owner": "guard",
+     "mode": "700"
+    }
+   ]
+  },
+  {
+   "name": "far",
+   "hostsFile": "127.0.0.1 localhost\n10.9.0.1 gate gw\n10.9.0.10 lab\n10.9.0.30 quiet   # no ssh here\n10.20.0.7 far far.sector9 junction\n10.20.0.9 deaf\n10.9.0.99 ghost\n172.16.4.4 lost\n",
+   "sshd": true,
+   "interfaces": [
+    {
+     "name": "eth0",
+     "mac": "02:00:0a:14:00:07",
+     "segment": "tower",
+     "addr": "10.20.0.7/24",
+     "up": true
+    }
+   ],
+   "routes": [
+    {
+     "to": "default",
+     "via": "10.20.0.1",
+     "dev": "eth0"
+    }
+   ],
+   "entries": [
+    {
+     "path": "/home",
+     "type": "dir",
+     "owner": "root",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op",
+     "type": "dir",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/.ssh",
+     "type": "dir",
+     "owner": "op",
+     "mode": "700"
+    },
+    {
+     "path": "/home/guard",
+     "type": "dir",
+     "owner": "guard",
+     "mode": "700"
+    },
+    {
+     "path": "/home/op/report.txt",
+     "type": "file",
+     "content": "far report\n",
+     "owner": "op",
+     "mode": "644"
+    },
+    {
+     "path": "/home/op/logs",
+     "type": "dir",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/logs/door.log",
+     "type": "file",
+     "content": "door open\ndoor shut\n",
+     "owner": "op",
+     "mode": "644"
+    },
+    {
+     "path": "/home/op/logs/wind.log",
+     "type": "file",
+     "content": "wind\n",
+     "owner": "op",
+     "mode": "644"
+    },
+    {
+     "path": "/srv",
+     "type": "dir",
+     "owner": "root",
+     "mode": "755"
+    },
+    {
+     "path": "/srv/locked.txt",
+     "type": "file",
+     "content": "root only\n",
+     "owner": "root",
+     "mode": "600"
+    }
+   ]
+  },
+  {
+   "name": "quiet",
+   "hostsFile": "127.0.0.1 localhost\n10.9.0.1 gate gw\n10.9.0.10 lab\n10.9.0.30 quiet   # no ssh here\n10.20.0.7 far far.sector9 junction\n10.20.0.9 deaf\n10.9.0.99 ghost\n172.16.4.4 lost\n",
+   "sshd": false,
+   "interfaces": [
+    {
+     "name": "eth0",
+     "mac": "02:00:0a:09:00:1e",
+     "segment": "street",
+     "addr": "10.9.0.30/24",
+     "up": true
+    }
+   ],
+   "routes": [],
+   "entries": [
+    {
+     "path": "/home",
+     "type": "dir",
+     "owner": "root",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op",
+     "type": "dir",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/.ssh",
+     "type": "dir",
+     "owner": "op",
+     "mode": "700"
+    },
+    {
+     "path": "/home/guard",
+     "type": "dir",
+     "owner": "guard",
+     "mode": "700"
+    }
+   ]
+  },
+  {
+   "name": "deaf",
+   "hostsFile": "127.0.0.1 localhost\n10.9.0.1 gate gw\n10.9.0.10 lab\n10.9.0.30 quiet   # no ssh here\n10.20.0.7 far far.sector9 junction\n10.20.0.9 deaf\n10.9.0.99 ghost\n172.16.4.4 lost\n",
+   "sshd": true,
+   "interfaces": [
+    {
+     "name": "eth0",
+     "mac": "02:00:0a:14:00:09",
+     "segment": "tower",
+     "addr": "10.20.0.9/24",
+     "up": true
+    }
+   ],
+   "routes": [],
+   "entries": [
+    {
+     "path": "/home",
+     "type": "dir",
+     "owner": "root",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op",
+     "type": "dir",
+     "owner": "op",
+     "mode": "755"
+    },
+    {
+     "path": "/home/op/.ssh",
+     "type": "dir",
+     "owner": "op",
+     "mode": "700"
+    },
+    {
+     "path": "/home/guard",
+     "type": "dir",
+     "owner": "guard",
+     "mode": "700"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,299 @@
+{
+ "_about": "File tree shared by tools/fixtures/gen-coreutils.mjs (built for real on disk) and tests/unit/neonos-fixtures.test.ts (built in NeonOS). Ages are seconds before 'now'.",
+ "entries": [
+  {
+   "path": "/home",
+   "type": "dir",
+   "age": 2592000
+  },
+  {
+   "path": "/home/op",
+   "type": "dir",
+   "age": 3600
+  },
+  {
+   "path": "/home/op/notes.txt",
+   "type": "file",
+   "content": "Kestrel says: check the relay before the sweep.\n",
+   "age": 7200
+  },
+  {
+   "path": "/home/op/.kestrel",
+   "type": "file",
+   "content": "the hatch code is in the cascade log\n",
+   "age": 7300
+  },
+  {
+   "path": "/home/op/relay.cfg",
+   "type": "file",
+   "content": "",
+   "age": 600
+  },
+  {
+   "path": "/home/op/Zeta.md",
+   "type": "file",
+   "content": "# Zeta\n",
+   "age": 900
+  },
+  {
+   "path": "/home/op/alpha",
+   "type": "file",
+   "content": "a\n",
+   "age": 950
+  },
+  {
+   "path": "/home/op/Ops",
+   "type": "dir",
+   "age": 5000
+  },
+  {
+   "path": "/home/op/ops",
+   "type": "dir",
+   "age": 5100
+  },
+  {
+   "path": "/home/op/logs",
+   "type": "dir",
+   "age": 2000
+  },
+  {
+   "path": "/home/op/logs/cascade.log",
+   "type": "file",
+   "content": "2089-11-02 00:00:00 relay[100] packet window ok, sweep in 60 min\n2089-11-02 00:01:00 relay[100] packet window ok, sweep in 59 min\n2089-11-02 00:02:00 relay[100] packet window ok, sweep in 58 min\n2089-11-02 00:03:00 relay[100] packet window ok, sweep in 57 min\n2089-11-02 00:04:00 relay[100] packet window ok, sweep in 56 min\n2089-11-02 00:05:00 relay[100] packet window ok, sweep in 55 min\n2089-11-02 00:06:00 relay[100] packet window ok, sweep in 54 min\n2089-11-02 00:07:00 relay[100] packet window ok, sweep in 53 min\n2089-11-02 00:08:00 relay[100] packet window ok, sweep in 52 min\n2089-11-02 00:09:00 relay[100] packet window ok, sweep in 51 min\n2089-11-02 00:10:00 relay[100] packet window ok, sweep in 50 min\n2089-11-02 00:11:00 relay[100] packet window ok, sweep in 49 min\n2089-11-02 00:12:00 relay[100] packet window ok, sweep in 48 min\n2089-11-02 00:13:00 relay[100] packet window ok, sweep in 47 min\n2089-11-02 00:14:00 relay[100] packet window ok, sweep in 46 min\n2089-11-02 00:15:00 relay[100] packet window ok, sweep in 45 min\n2089-11-02 00:16:00 relay[100] packet window ok, sweep in 44 min\n2089-11-02 00:17:00 relay[100] packet window ok, sweep in 43 min\n2089-11-02 00:18:00 relay[100] packet window ok, sweep in 42 min\n2089-11-02 00:19:00 relay[100] packet window ok, sweep in 41 min\n2089-11-02 00:20:00 relay[100] packet window ok, sweep in 40 min\n2089-11-02 00:21:00 relay[100] packet window ok, sweep in 39 min\n2089-11-02 00:22:00 relay[100] packet window ok, sweep in 38 min\n2089-11-02 00:23:00 relay[100] packet window ok, sweep in 37 min\n2089-11-02 00:24:00 relay[100] packet window ok, sweep in 36 min\n2089-11-02 00:25:00 relay[100] packet window ok, sweep in 35 min\n2089-11-02 00:26:00 relay[100] packet window ok, sweep in 34 min\n2089-11-02 00:27:00 relay[100] packet window ok, sweep in 33 min\n2089-11-02 00:28:00 relay[100] packet window ok, sweep in 32 min\n2089-11-02 00:29:00 relay[100] packet window ok, sweep in 31 min\n2089-11-02 00:30:00 relay[100] packet window ok, sweep in 30 min\n2089-11-02 00:31:00 relay[100] packet window ok, sweep in 29 min\n2089-11-02 00:32:00 relay[100] packet window ok, sweep in 28 min\n2089-11-02 00:33:00 relay[100] packet window ok, sweep in 27 min\n2089-11-02 00:34:00 relay[100] packet window ok, sweep in 26 min\n2089-11-02 00:35:00 relay[100] packet window ok, sweep in 25 min\n2089-11-02 00:36:00 relay[100] packet window ok, sweep in 24 min\n2089-11-02 00:37:00 relay[100] packet window ok, sweep in 23 min\n2089-11-02 00:38:00 relay[100] packet window ok, sweep in 22 min\n2089-11-02 00:39:00 relay[100] packet window ok, sweep in 21 min\n2089-11-02 00:40:00 relay[100] packet window ok, sweep in 20 min\n2089-11-02 00:41:00 relay[100] packet window ok, sweep in 19 min\n2089-11-02 00:42:00 relay[100] packet window ok, sweep in 18 min\n2089-11-02 00:43:00 relay[100] packet window ok, sweep in 17 min\n2089-11-02 00:44:00 relay[100] packet window ok, sweep in 16 min\n2089-11-02 00:45:00 relay[100] packet window ok, sweep in 15 min\n2089-11-02 00:46:00 relay[100] packet window ok, sweep in 14 min\n2089-11-02 00:47:00 relay[100] packet window ok, sweep in 13 min\n2089-11-02 00:48:00 relay[100] packet window ok, sweep in 12 min\n2089-11-02 00:49:00 relay[100] packet window ok, sweep in 11 min\n2089-11-02 00:50:00 relay[100] packet window ok, sweep in 10 min\n2089-11-02 00:51:00 relay[100] packet window ok, sweep in 9 min\n2089-11-02 00:52:00 relay[100] packet window ok, sweep in 8 min\n2089-11-02 00:53:00 relay[100] packet window ok, sweep in 7 min\n2089-11-02 00:54:00 relay[100] packet window ok, sweep in 6 min\n2089-11-02 00:55:00 relay[100] packet window ok, sweep in 5 min\n2089-11-02 00:56:00 relay[100] packet window ok, sweep in 4 min\n2089-11-02 00:57:00 relay[100] packet window ok, sweep in 3 min\n2089-11-02 00:58:00 relay[100] packet window ok, sweep in 2 min\n2089-11-02 00:59:00 relay[100] packet window ok, sweep in 1 min\n2089-11-02 01:00:00 relay[101] packet window ok, sweep in 60 min\n2089-11-02 01:01:00 relay[101] packet window ok, sweep in 59 min\n2089-11-02 01:02:00 relay[101] packet window ok, sweep in 58 min\n2089-11-02 01:03:00 relay[101] packet window ok, sweep in 57 min\n2089-11-02 01:04:00 relay[101] packet window ok, sweep in 56 min\n2089-11-02 01:05:00 relay[101] packet window ok, sweep in 55 min\n2089-11-02 01:06:00 relay[101] packet window ok, sweep in 54 min\n2089-11-02 01:07:00 relay[101] packet window ok, sweep in 53 min\n2089-11-02 01:08:00 relay[101] packet window ok, sweep in 52 min\n2089-11-02 01:09:00 relay[101] packet window ok, sweep in 51 min\n2089-11-02 01:10:00 relay[101] packet window ok, sweep in 50 min\n2089-11-02 01:11:00 relay[101] packet window ok, sweep in 49 min\n2089-11-02 01:12:00 relay[101] packet window ok, sweep in 48 min\n2089-11-02 01:13:00 relay[101] packet window ok, sweep in 47 min\n2089-11-02 01:14:00 relay[101] packet window ok, sweep in 46 min\n2089-11-02 01:15:00 relay[101] packet window ok, sweep in 45 min\n2089-11-02 01:16:00 relay[101] packet window ok, sweep in 44 min\n2089-11-02 01:17:00 relay[101] packet window ok, sweep in 43 min\n2089-11-02 01:18:00 relay[101] packet window ok, sweep in 42 min\n2089-11-02 01:19:00 relay[101] packet window ok, sweep in 41 min\n2089-11-02 01:20:00 relay[101] packet window ok, sweep in 40 min\n2089-11-02 01:21:00 relay[101] packet window ok, sweep in 39 min\n2089-11-02 01:22:00 relay[101] packet window ok, sweep in 38 min\n2089-11-02 01:23:00 relay[101] packet window ok, sweep in 37 min\n2089-11-02 01:24:00 relay[101] packet window ok, sweep in 36 min\n2089-11-02 01:25:00 relay[101] packet window ok, sweep in 35 min\n2089-11-02 01:26:00 relay[101] packet window ok, sweep in 34 min\n2089-11-02 01:27:00 relay[101] packet window ok, sweep in 33 min\n2089-11-02 01:28:00 relay[101] packet window ok, sweep in 32 min\n2089-11-02 01:29:00 relay[101] packet window ok, sweep in 31 min\n2089-11-02 01:30:00 relay[101] packet window ok, sweep in 30 min\n2089-11-02 01:31:00 relay[101] packet window ok, sweep in 29 min\n2089-11-02 01:32:00 relay[101] packet window ok, sweep in 28 min\n2089-11-02 01:33:00 relay[101] packet window ok, sweep in 27 min\n2089-11-02 01:34:00 relay[101] packet window ok, sweep in 26 min\n2089-11-02 01:35:00 relay[101] packet window ok, sweep in 25 min\n2089-11-02 01:36:00 relay[101] packet window ok, sweep in 24 min\n2089-11-02 01:37:00 relay[101] packet window ok, sweep in 23 min\n2089-11-02 01:38:00 relay[101] packet window ok, sweep in 22 min\n2089-11-02 01:39:00 relay[101] packet window ok, sweep in 21 min\n2089-11-02 01:40:00 relay[101] packet window ok, sweep in 20 min\n2089-11-02 01:41:00 relay[101] packet window ok, sweep in 19 min\n2089-11-02 01:42:00 relay[101] packet window ok, sweep in 18 min\n2089-11-02 01:43:00 relay[101] packet window ok, sweep in 17 min\n2089-11-02 01:44:00 relay[101] packet window ok, sweep in 16 min\n2089-11-02 01:45:00 relay[101] packet window ok, sweep in 15 min\n2089-11-02 01:46:00 relay[101] packet window ok, sweep in 14 min\n2089-11-02 01:47:00 relay[101] packet window ok, sweep in 13 min\n2089-11-02 01:48:00 relay[101] packet window ok, sweep in 12 min\n2089-11-02 01:49:00 relay[101] packet window ok, sweep in 11 min\n2089-11-02 01:50:00 relay[101] packet window ok, sweep in 10 min\n2089-11-02 01:51:00 relay[101] packet window ok, sweep in 9 min\n2089-11-02 01:52:00 relay[101] packet window ok, sweep in 8 min\n2089-11-02 01:53:00 relay[101] packet window ok, sweep in 7 min\n2089-11-02 01:54:00 relay[101] packet window ok, sweep in 6 min\n2089-11-02 01:55:00 relay[101] packet window ok, sweep in 5 min\n2089-11-02 01:56:00 relay[101] packet window ok, sweep in 4 min\n2089-11-02 01:57:00 relay[101] packet window ok, sweep in 3 min\n2089-11-02 01:58:00 relay[101] packet window ok, sweep in 2 min\n2089-11-02 01:59:00 relay[101] packet window ok, sweep in 1 min\n2089-11-02 02:00:00 relay[102] packet window ok, sweep in 60 min\n2089-11-02 02:01:00 relay[102] packet window ok, sweep in 59 min\n2089-11-02 02:02:00 relay[102] packet window ok, sweep in 58 min\n2089-11-02 02:03:00 relay[102] packet window ok, sweep in 57 min\n2089-11-02 02:04:00 relay[102] packet window ok, sweep in 56 min\n2089-11-02 02:05:00 relay[102] packet window ok, sweep in 55 min\n2089-11-02 02:06:00 relay[102] packet window ok, sweep in 54 min\n2089-11-02 02:07:00 relay[102] packet window ok, sweep in 53 min\n2089-11-02 02:08:00 relay[102] packet window ok, sweep in 52 min\n2089-11-02 02:09:00 relay[102] packet window ok, sweep in 51 min\n2089-11-02 02:10:00 relay[102] packet window ok, sweep in 50 min\n2089-11-02 02:11:00 relay[102] packet window ok, sweep in 49 min\n2089-11-02 02:12:00 relay[102] packet window ok, sweep in 48 min\n2089-11-02 02:13:00 relay[102] packet window ok, sweep in 47 min\n2089-11-02 02:14:00 relay[102] packet window ok, sweep in 46 min\n2089-11-02 02:15:00 relay[102] packet window ok, sweep in 45 min\n2089-11-02 02:16:00 relay[102] packet window ok, sweep in 44 min\n2089-11-02 02:17:00 relay[102] packet window ok, sweep in 43 min\n2089-11-02 02:18:00 relay[102] packet window ok, sweep in 42 min\n2089-11-02 02:19:00 relay[102] packet window ok, sweep in 41 min\n2089-11-02 02:20:00 relay[102] packet window ok, sweep in 40 min\n2089-11-02 02:21:00 relay[102] packet window ok, sweep in 39 min\n2089-11-02 02:22:00 relay[102] packet window ok, sweep in 38 min\n2089-11-02 02:23:00 relay[102] packet window ok, sweep in 37 min\n2089-11-02 02:24:00 relay[102] packet window ok, sweep in 36 min\n2089-11-02 02:25:00 relay[102] packet window ok, sweep in 35 min\n2089-11-02 02:26:00 relay[102] packet window ok, sweep in 34 min\n2089-11-02 02:27:00 relay[102] packet window ok, sweep in 33 min\n2089-11-02 02:28:00 relay[102] packet window ok, sweep in 32 min\n2089-11-02 02:29:00 relay[102] packet window ok, sweep in 31 min\n2089-11-02 02:30:00 relay[102] packet window ok, sweep in 30 min\n2089-11-02 02:31:00 relay[102] packet window ok, sweep in 29 min\n2089-11-02 02:32:00 relay[102] packet window ok, sweep in 28 min\n2089-11-02 02:33:00 relay[102] packet window ok, sweep in 27 min\n2089-11-02 02:34:00 relay[102] packet window ok, sweep in 26 min\n2089-11-02 02:35:00 relay[102] packet window ok, sweep in 25 min\n2089-11-02 02:36:00 relay[102] packet window ok, sweep in 24 min\n2089-11-02 02:37:00 relay[102] packet window ok, sweep in 23 min\n2089-11-02 02:38:00 relay[102] packet window ok, sweep in 22 min\n2089-11-02 02:39:00 relay[102] packet window ok, sweep in 21 min\n2089-11-02 02:40:00 relay[102] packet window ok, sweep in 20 min\n2089-11-02 02:41:00 relay[102] packet window ok, sweep in 19 min\n2089-11-02 02:42:00 relay[102] packet window ok, sweep in 18 min\n2089-11-02 02:43:00 relay[102] packet window ok, sweep in 17 min\n2089-11-02 02:44:00 relay[102] packet window ok, sweep in 16 min\n2089-11-02 02:45:00 relay[102] packet window ok, sweep in 15 min\n2089-11-02 02:46:00 relay[102] packet window ok, sweep in 14 min\n2089-11-02 02:47:00 relay[102] packet window ok, sweep in 13 min\n2089-11-02 02:48:00 relay[102] packet window ok, sweep in 12 min\n2089-11-02 02:49:00 relay[102] packet window ok, sweep in 11 min\n2089-11-02 02:50:00 relay[102] packet window ok, sweep in 10 min\n2089-11-02 02:51:00 relay[102] packet window ok, sweep in 9 min\n2089-11-02 02:52:00 relay[102] packet window ok, sweep in 8 min\n2089-11-02 02:53:00 relay[102] packet window ok, sweep in 7 min\n2089-11-02 02:54:00 relay[102] packet window ok, sweep in 6 min\n2089-11-02 02:55:00 relay[102] packet window ok, sweep in 5 min\n2089-11-02 02:56:00 relay[102] packet window ok, sweep in 4 min\n2089-11-02 02:57:00 relay[102] packet window ok, sweep in 3 min\n2089-11-02 02:58:00 relay[102] packet window ok, sweep in 2 min\n2089-11-02 02:59:00 relay[102] packet window ok, sweep in 1 min\n2089-11-02 03:00:00 relay[103] packet window ok, sweep in 60 min\n2089-11-02 03:01:00 relay[103] packet window ok, sweep in 59 min\n2089-11-02 03:02:00 relay[103] packet window ok, sweep in 58 min\n2089-11-02 03:03:00 relay[103] packet window ok, sweep in 57 min\n2089-11-02 03:04:00 relay[103] packet window ok, sweep in 56 min\n2089-11-02 03:05:00 relay[103] packet window ok, sweep in 55 min\n2089-11-02 03:06:00 relay[103] packet window ok, sweep in 54 min\n2089-11-02 03:07:00 relay[103] packet window ok, sweep in 53 min\n2089-11-02 03:08:00 relay[103] packet window ok, sweep in 52 min\n2089-11-02 03:09:00 relay[103] packet window ok, sweep in 51 min\n2089-11-02 03:10:00 relay[103] packet window ok, sweep in 50 min\n2089-11-02 03:11:00 relay[103] packet window ok, sweep in 49 min\n2089-11-02 03:12:00 relay[103] packet window ok, sweep in 48 min\n2089-11-02 03:13:00 relay[103] packet window ok, sweep in 47 min\n2089-11-02 03:14:00 relay[103] packet window ok, sweep in 46 min\n2089-11-02 03:15:00 relay[103] packet window ok, sweep in 45 min\n2089-11-02 03:16:00 relay[103] packet window ok, sweep in 44 min\n2089-11-02 03:17:00 relay[103] packet window ok, sweep in 43 min\n2089-11-02 03:18:00 relay[103] packet window ok, sweep in 42 min\n2089-11-02 03:19:00 relay[103] packet window ok, sweep in 41 min\n2089-11-02 03:20:00 relay[103] packet window ok, sweep in 40 min\n2089-11-02 03:21:00 relay[103] packet window ok, sweep in 39 min\n2089-11-02 03:22:00 relay[103] packet window ok, sweep in 38 min\n2089-11-02 03:23:00 relay[103] packet window ok, sweep in 37 min\n2089-11-02 03:24:00 relay[103] packet window ok, sweep in 36 min\n2089-11-02 03:25:00 relay[103] packet window ok, sweep in 35 min\n2089-11-02 03:26:00 relay[103] packet window ok, sweep in 34 min\n2089-11-02 03:27:00 relay[103] packet window ok, sweep in 33 min\n2089-11-02 03:28:00 relay[103] packet window ok, sweep in 32 min\n2089-11-02 03:29:00 relay[103] packet window ok, sweep in 31 min\n2089-11-02 03:30:00 relay[103] packet window ok, sweep in 30 min\n2089-11-02 03:31:00 relay[103] packet window ok, sweep in 29 min\n2089-11-02 03:32:00 relay[103] packet window ok, sweep in 28 min\n2089-11-02 03:33:00 relay[103] packet window ok, sweep in 27 min\n2089-11-02 03:34:00 relay[103] packet window ok, sweep in 26 min\n2089-11-02 03:35:00 relay[103] packet window ok, sweep in 25 min\n2089-11-02 03:36:00 relay[103] packet window ok, sweep in 24 min\n2089-11-02 03:37:00 relay[103] packet window ok, sweep in 23 min\n2089-11-02 03:38:00 relay[103] packet window ok, sweep in 22 min\n2089-11-02 03:39:00 relay[103] packet window ok, sweep in 21 min\n2089-11-02 03:40:00 relay[103] packet window ok, sweep in 20 min\n2089-11-02 03:41:00 relay[103] packet window ok, sweep in 19 min\n2089-11-02 03:42:00 relay[103] packet window ok, sweep in 18 min\n2089-11-02 03:43:00 relay[103] packet window ok, sweep in 17 min\n2089-11-02 03:44:00 relay[103] packet window ok, sweep in 16 min\n2089-11-02 03:45:00 relay[103] packet window ok, sweep in 15 min\n2089-11-02 03:46:00 relay[103] packet window ok, sweep in 14 min\n2089-11-02 03:47:00 relay[103] packet window ok, sweep in 13 min\n2089-11-02 03:48:00 relay[103] packet window ok, sweep in 12 min\n2089-11-02 03:49:00 relay[103] packet window ok, sweep in 11 min\n2089-11-02 03:50:00 relay[103] packet window ok, sweep in 10 min\n2089-11-02 03:51:00 relay[103] packet window ok, sweep in 9 min\n2089-11-02 03:52:00 relay[103] packet window ok, sweep in 8 min\n2089-11-02 03:53:00 relay[103] packet window ok, sweep in 7 min\n2089-11-02 03:54:00 relay[103] packet window ok, sweep in 6 min\n2089-11-02 03:55:00 relay[103] packet window ok, sweep in 5 min\n2089-11-02 03:56:00 relay[103] packet window ok, sweep in 4 min\n2089-11-02 03:57:00 relay[103] packet window ok, sweep in 3 min\n2089-11-02 03:58:00 relay[103] packet window ok, sweep in 2 min\n2089-11-02 03:59:00 relay[103] packet window ok, sweep in 1 min\n",
+   "age": 2100
+  },
+  {
+   "path": "/home/op/logs/empty.log",
+   "type": "file",
+   "content": "",
+   "age": 2200
+  },
+  {
+   "path": "/home/op/archive",
+   "type": "dir",
+   "age": 34560000
+  },
+  {
+   "path": "/home/op/archive/2087",
+   "type": "dir",
+   "age": 60480000
+  },
+  {
+   "path": "/home/op/archive/2087/old.txt",
+   "type": "file",
+   "content": "from before the Cascade\n",
+   "age": 62208000
+  },
+  {
+   "path": "/home/op/many",
+   "type": "dir",
+   "age": 4000
+  },
+  {
+   "path": "/home/op/many/a",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/bb",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/ccc",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/dddd",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/relay-01.log",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/relay-02.log",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/relay-03.log",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/sweep_schedule.txt",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/x",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/yy",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/zebra",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/Alpha",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/BETA",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/gamma.cfg",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/delta",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/epsilon-long-name.dat",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/k",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/lm",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/nop",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/qrst",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/uvwxy",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/z1",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/z22",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/z333",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/many/final",
+   "type": "file",
+   "content": "",
+   "age": 4100
+  },
+  {
+   "path": "/home/op/racks",
+   "type": "dir",
+   "age": 1800
+  },
+  {
+   "path": "/home/op/racks/README",
+   "type": "file",
+   "age": 5000,
+   "content": "Racks of Sector 9 data hall.\nError: rack 03 missing\nerror counts reset at 00:00\nracks are cold since the Cascade\nback-rack cabling: unknown\n"
+  },
+  {
+   "path": "/home/op/racks/manifest.csv",
+   "type": "file",
+   "age": 4000,
+   "content": "id,rack,state\n1,r01,OFFLINE\n2,r02,online\n3,r03,missing\n"
+  },
+  {
+   "path": "/home/op/racks/.warden.log",
+   "type": "file",
+   "age": 3000,
+   "content": "warden heartbeat 02:14\nWARDEN: sector sealed\n"
+  },
+  {
+   "path": "/home/op/racks/r01",
+   "type": "dir",
+   "age": 2000
+  },
+  {
+   "path": "/home/op/racks/r01/status.txt",
+   "type": "file",
+   "age": 2500,
+   "content": "rack 01: OFFLINE\nfans: 0 rpm\nWARDEN seal: active\n"
+  },
+  {
+   "path": "/home/op/racks/r02",
+   "type": "dir",
+   "age": 2100
+  },
+  {
+   "path": "/home/op/racks/r02/status.txt",
+   "type": "file",
+   "age": 400,
+   "content": "rack 02: online\nfans: 1200 rpm\n"
+  },
+  {
+   "path": "/home/op/racks/r02/core.dump",
+   "type": "file",
+   "age": 2200,
+   "content": ""
+  },
+  {
+   "path": "/home/op/racks/r03",
+   "type": "dir",
+   "age": 2300
+  }
+ ]
+}

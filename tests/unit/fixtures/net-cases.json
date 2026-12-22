@@ -1,0 +1,960 @@
+{
+ "_about": "Command lines for the network tools. \"as\": which user types it on the machine \"lab\" (default op).",
+ "cases": [
+  {
+   "cmd": "hostname"
+  },
+  {
+   "cmd": "hostname -s"
+  },
+  {
+   "cmd": "hostname -I"
+  },
+  {
+   "cmd": "hostname -i"
+  },
+  {
+   "cmd": "hostname -z"
+  },
+  {
+   "cmd": "hostname new-name"
+  },
+  {
+   "cmd": "ip addr"
+  },
+  {
+   "cmd": "ip a"
+  },
+  {
+   "cmd": "ip address show"
+  },
+  {
+   "cmd": "ip addr show eth0"
+  },
+  {
+   "cmd": "ip addr show dev eth1"
+  },
+  {
+   "cmd": "ip a s eth0"
+  },
+  {
+   "cmd": "ip addr show eth9"
+  },
+  {
+   "cmd": "ip -br a"
+  },
+  {
+   "cmd": "ip -br addr show eth0"
+  },
+  {
+   "cmd": "ip -brief link"
+  },
+  {
+   "cmd": "ip -4 addr"
+  },
+  {
+   "cmd": "ip -4 a show eth0"
+  },
+  {
+   "cmd": "ip addr show up"
+  },
+  {
+   "cmd": "ip addr list"
+  },
+  {
+   "cmd": "ip a | grep inet"
+  },
+  {
+   "cmd": "ip link"
+  },
+  {
+   "cmd": "ip l"
+  },
+  {
+   "cmd": "ip link show eth1"
+  },
+  {
+   "cmd": "ip link show up"
+  },
+  {
+   "cmd": "ip link show dev eth0"
+  },
+  {
+   "cmd": "ip link show eth9"
+  },
+  {
+   "cmd": "ip route"
+  },
+  {
+   "cmd": "ip r"
+  },
+  {
+   "cmd": "ip route show"
+  },
+  {
+   "cmd": "ip route list"
+  },
+  {
+   "cmd": "ip route get 10.9.0.30"
+  },
+  {
+   "cmd": "ip route get 10.20.0.7"
+  },
+  {
+   "cmd": "ip route get 172.16.4.4"
+  },
+  {
+   "cmd": "ip route get 127.0.0.1"
+  },
+  {
+   "cmd": "ip route get 10.9.0.10"
+  },
+  {
+   "cmd": "ip route get 999.1.1.1"
+  },
+  {
+   "cmd": "ip route show dev eth0"
+  },
+  {
+   "cmd": "ip route show default"
+  },
+  {
+   "cmd": "ip r | grep default"
+  },
+  {
+   "cmd": "ip foo"
+  },
+  {
+   "cmd": "ip addr foo"
+  },
+  {
+   "cmd": "ip link foo"
+  },
+  {
+   "cmd": "ip route foo"
+  },
+  {
+   "cmd": "ip -z addr"
+  },
+  {
+   "cmd": "ip addr show dev"
+  },
+  {
+   "cmd": "ip route get"
+  },
+  {
+   "cmd": "ip addr eth0"
+  },
+  {
+   "cmd": "ip link set"
+  },
+  {
+   "cmd": "ip link set eth1"
+  },
+  {
+   "cmd": "ip addr add"
+  },
+  {
+   "cmd": "ip route add"
+  },
+  {
+   "cmd": "ip link set eth1 up"
+  },
+  {
+   "cmd": "ip addr add 10.9.0.11/24 dev eth0"
+  },
+  {
+   "cmd": "ip route del default"
+  },
+  {
+   "cmd": "ip link set eth9 up"
+  },
+  {
+   "cmd": "ip addr del 10.9.0.10/24 dev eth0"
+  },
+  {
+   "cmd": "ip route add 172.16.0.0/16 via 10.9.0.30"
+  },
+  {
+   "cmd": "ip link set eth1 up; ip -br a",
+   "as": "root"
+  },
+  {
+   "cmd": "ip link set eth1 up; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip link set dev eth1 up && ip link show eth1",
+   "as": "root"
+  },
+  {
+   "cmd": "ip link set eth0 down; ip -br a; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip link set eth0 down; ping -c 1 -W 1 far",
+   "as": "root"
+  },
+  {
+   "cmd": "ip link set eth0 down; ip link set eth0 up; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip link set eth9 up",
+   "as": "root"
+  },
+  {
+   "cmd": "ip link set eth1 sideways",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr add 10.9.0.11/24 dev eth0; ip addr show eth0",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr add 10.9.0.11/24 dev eth0; ip addr add 10.9.0.11/24 dev eth0",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr add 10.44.0.5/16 dev eth1; ip link set eth1 up; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr add 10.9.0.11 dev eth0; ip -br a show eth0",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr add 10.9.0.11/24",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr add 300.1.1.1/24 dev eth0",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr add 10.9.0.11/24 dev eth9",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr del 10.9.0.10/24 dev eth0; ip -br a; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip addr del 10.9.0.77/24 dev eth0",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route del default; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route del default; ping -c 1 far",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route del default; ip route get 10.20.0.7",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route del default; ip route del default",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route del default; ip route add default via 10.9.0.1; ping -c 1 -q far",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route add default via 10.9.0.1",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route add default via 10.55.0.1",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route add 172.16.0.0/16 via 10.9.0.30; ip route; ip route get 172.16.4.4",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route add 172.16.0.0/16 dev eth0; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route del 172.16.0.0/16",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route del default; ip route add 10.20.0.0/24 via 10.9.0.1; ping -c 1 -q 10.20.0.7; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route add 10.20.0.5/24 via 10.9.0.1",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route replace default via 10.9.0.30; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route add default via 10.9.0.1 dev eth9",
+   "as": "root"
+  },
+  {
+   "cmd": "ip route add 10.77.0.0/16 via 10.9.0.1 metric 50; ip route",
+   "as": "root"
+  },
+  {
+   "cmd": "ping -c 1 far"
+  },
+  {
+   "cmd": "ping -c 3 10.20.0.7"
+  },
+  {
+   "cmd": "ping -c1 gate"
+  },
+  {
+   "cmd": "ping -c 1 gw"
+  },
+  {
+   "cmd": "ping -c 2 -q far"
+  },
+  {
+   "cmd": "ping -c 1 localhost"
+  },
+  {
+   "cmd": "ping -c 1 lab"
+  },
+  {
+   "cmd": "ping -c 1 10.9.0.10"
+  },
+  {
+   "cmd": "ping -n -c 1 far"
+  },
+  {
+   "cmd": "ping -c 1 far.sector9"
+  },
+  {
+   "cmd": "ping -c 1 junction"
+  },
+  {
+   "cmd": "ping -c 1 -s 100 far"
+  },
+  {
+   "cmd": "ping -c 1 -t 1 far"
+  },
+  {
+   "cmd": "ping -c 1 -t 5 far"
+  },
+  {
+   "cmd": "ping -c 2 -W 1 ghost"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 deaf"
+  },
+  {
+   "cmd": "ping -c 3 -W 1 -i 0.3 deaf"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 lost"
+  },
+  {
+   "cmd": "ping -c 2 -W 1 lost"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 192.168.50.20"
+  },
+  {
+   "cmd": "ping -c 1 quiet"
+  },
+  {
+   "cmd": "ping -c 1 nosuchhost"
+  },
+  {
+   "cmd": "ping -c 1 10.9.0.300"
+  },
+  {
+   "cmd": "ping"
+  },
+  {
+   "cmd": "ping -c"
+  },
+  {
+   "cmd": "ping -c 0 far"
+  },
+  {
+   "cmd": "ping -c x far"
+  },
+  {
+   "cmd": "ping -z far"
+  },
+  {
+   "cmd": "ping -c 1 far && echo yes"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 deaf || echo no"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 nosuchhost || echo no"
+  },
+  {
+   "cmd": "ping -c 2 -q ghost -W 1"
+  },
+  {
+   "cmd": "ping -c 1 far | grep \"packet loss\""
+  },
+  {
+   "cmd": "ping -c 1 far > out.txt; grep -c ttl out.txt"
+  },
+  {
+   "cmd": "ping -c 1 9.9"
+  },
+  {
+   "cmd": "ssh far hostname"
+  },
+  {
+   "cmd": "ssh op@far hostname"
+  },
+  {
+   "cmd": "ssh far pwd"
+  },
+  {
+   "cmd": "ssh far ls"
+  },
+  {
+   "cmd": "ssh far \"ls logs\""
+  },
+  {
+   "cmd": "ssh far ls logs"
+  },
+  {
+   "cmd": "ssh far cat logs/door.log"
+  },
+  {
+   "cmd": "ssh far \"cat logs/*.log\""
+  },
+  {
+   "cmd": "ssh far \"cat logs/*.log\" | grep -c door"
+  },
+  {
+   "cmd": "ssh far \"cat logs/door.log | grep shut\""
+  },
+  {
+   "cmd": "ssh far cat /srv/locked.txt"
+  },
+  {
+   "cmd": "ssh far nosuch"
+  },
+  {
+   "cmd": "ssh far \"exit 4\"; echo $?"
+  },
+  {
+   "cmd": "ssh far \"cd logs; pwd\"; pwd"
+  },
+  {
+   "cmd": "ssh far \"echo hi > new.txt; cat new.txt\""
+  },
+  {
+   "cmd": "echo hello | ssh far \"cat > got.txt; cat got.txt\""
+  },
+  {
+   "cmd": "ssh far echo $HOME"
+  },
+  {
+   "cmd": "ssh far 'echo $USER'"
+  },
+  {
+   "cmd": "ssh far whoami"
+  },
+  {
+   "cmd": "ssh -l op far whoami"
+  },
+  {
+   "cmd": "ssh gate hostname"
+  },
+  {
+   "cmd": "ssh 10.20.0.7 hostname"
+  },
+  {
+   "cmd": "ssh far.sector9 hostname"
+  },
+  {
+   "cmd": "ssh far \"ssh gate hostname\""
+  },
+  {
+   "cmd": "ssh guard@far whoami"
+  },
+  {
+   "cmd": "ssh nobody@far whoami"
+  },
+  {
+   "cmd": "ssh quiet hostname"
+  },
+  {
+   "cmd": "ssh ghost hostname"
+  },
+  {
+   "cmd": "ssh -o ConnectTimeout=2 deaf hostname"
+  },
+  {
+   "cmd": "ssh nosuchhost hostname"
+  },
+  {
+   "cmd": "ssh lost hostname"
+  },
+  {
+   "cmd": "ssh -p 2222 far hostname"
+  },
+  {
+   "cmd": "ssh"
+  },
+  {
+   "cmd": "ssh -Z far"
+  },
+  {
+   "cmd": "ssh -i nokey far hostname"
+  },
+  {
+   "cmd": "ssh far hostname; ssh far hostname"
+  },
+  {
+   "cmd": "ssh -q far hostname"
+  },
+  {
+   "cmd": "ssh lab hostname"
+  },
+  {
+   "cmd": "ssh far hostname 2>/dev/null; cut -d\" \" -f1,2 .ssh/known_hosts 2>/dev/null; cat .ssh/known_hosts | grep -c far"
+  },
+  {
+   "cmd": "chmod 644 .ssh/id_ed25519; ssh far hostname"
+  },
+  {
+   "cmd": "chmod 640 .ssh/id_ed25519; ssh far hostname"
+  },
+  {
+   "cmd": "chmod 400 .ssh/id_ed25519; ssh far hostname"
+  },
+  {
+   "cmd": "mv .ssh/id_ed25519 key; ssh far hostname"
+  },
+  {
+   "cmd": "mv .ssh/id_ed25519 key; ssh -i key far hostname"
+  },
+  {
+   "cmd": "chmod 644 .ssh/id_ed25519; mv .ssh/id_ed25519 key; ssh -i key far hostname"
+  },
+  {
+   "cmd": "ssh far \"rm .ssh/authorized_keys\"; ssh far hostname"
+  },
+  {
+   "cmd": "ssh far \"chmod 666 .ssh/authorized_keys\"; ssh far hostname"
+  },
+  {
+   "cmd": "ssh gate hostname 2>/dev/null; sed \"s/gate/far/\" .ssh/known_hosts > k; mv k .ssh/known_hosts; ssh far hostname"
+  },
+  {
+   "cmd": "scp notes.txt far:"
+  },
+  {
+   "cmd": "scp notes.txt far:; ssh far ls"
+  },
+  {
+   "cmd": "scp notes.txt op@far:/home/op/logs/; ssh far ls logs"
+  },
+  {
+   "cmd": "scp notes.txt far:logs/renamed.txt; ssh far cat logs/renamed.txt"
+  },
+  {
+   "cmd": "scp far:report.txt .; cat report.txt"
+  },
+  {
+   "cmd": "scp far:report.txt copy.txt; ls"
+  },
+  {
+   "cmd": "scp far:/home/op/logs/door.log box; ls box"
+  },
+  {
+   "cmd": "scp far:\"logs/*.log\" .; ls"
+  },
+  {
+   "cmd": "scp -r box far:; ssh far \"find box | sort\""
+  },
+  {
+   "cmd": "scp -r far:logs here; ls here"
+  },
+  {
+   "cmd": "scp -r far:logs .; ls logs"
+  },
+  {
+   "cmd": "scp -r far:logs box; ls box/logs"
+  },
+  {
+   "cmd": "scp box far:"
+  },
+  {
+   "cmd": "scp far:logs ."
+  },
+  {
+   "cmd": "scp nope far:"
+  },
+  {
+   "cmd": "scp far:nope ."
+  },
+  {
+   "cmd": "scp notes.txt nope far:; ssh far ls"
+  },
+  {
+   "cmd": "scp notes.txt far:/srv/"
+  },
+  {
+   "cmd": "scp notes.txt far:/nope/x"
+  },
+  {
+   "cmd": "scp far:/srv/locked.txt ."
+  },
+  {
+   "cmd": "scp secret.txt far:"
+  },
+  {
+   "cmd": "scp plan.sh far:; ssh far \"ls -l plan.sh\" | cut -c1-10"
+  },
+  {
+   "cmd": "scp notes.txt plan.sh far:; ssh far ls"
+  },
+  {
+   "cmd": "scp notes.txt plan.sh far:nodir"
+  },
+  {
+   "cmd": "scp notes.txt"
+  },
+  {
+   "cmd": "scp"
+  },
+  {
+   "cmd": "scp notes.txt ghost:"
+  },
+  {
+   "cmd": "scp notes.txt quiet:"
+  },
+  {
+   "cmd": "scp notes.txt nosuchhost:"
+  },
+  {
+   "cmd": "scp notes.txt guard@far:"
+  },
+  {
+   "cmd": "scp far:report.txt gate:; ssh gate ls"
+  },
+  {
+   "cmd": "scp notes.txt copy.txt; cat copy.txt"
+  },
+  {
+   "cmd": "scp -q notes.txt far:; ssh far cat notes.txt"
+  },
+  {
+   "cmd": "scp -i nokey notes.txt far:"
+  },
+  {
+   "cmd": "scp -P 2222 notes.txt far:"
+  },
+  {
+   "cmd": "scp far:report.txt nodir/x"
+  },
+  {
+   "cmd": "ping -c 1 ghost"
+  },
+  {
+   "cmd": "ping -c 4 ghost"
+  },
+  {
+   "cmd": "ping -c 1 -q -W 1 lost"
+  },
+  {
+   "cmd": "ping -c 1 -i 0.001 far"
+  },
+  {
+   "cmd": "ping -c 1 -t 300 far"
+  },
+  {
+   "cmd": "ping -c 1 far lab"
+  },
+  {
+   "cmd": "ssh -i nokey nosuchhost hostname"
+  },
+  {
+   "cmd": "ssh far \"grep nothing report.txt\""
+  },
+  {
+   "cmd": "ssh far false; echo $?"
+  },
+  {
+   "cmd": "ssh -T far hostname"
+  },
+  {
+   "cmd": "echo \"hostname\" | ssh far"
+  },
+  {
+   "cmd": "echo \"cd logs; ls\" | ssh far"
+  },
+  {
+   "cmd": "ssh far \"cat nope\" 2>/dev/null; echo $?"
+  },
+  {
+   "cmd": "ssh far \"cat\" < notes.txt"
+  },
+  {
+   "cmd": "ssh OP@far whoami"
+  },
+  {
+   "cmd": "ssh FAR hostname"
+  },
+  {
+   "cmd": "ssh far \"hostname; ssh gate hostname; hostname\" 2>/dev/null"
+  },
+  {
+   "cmd": "rm -r .ssh; ssh far hostname"
+  },
+  {
+   "cmd": "ssh far \"chmod 777 .ssh\"; ssh far hostname"
+  },
+  {
+   "cmd": "ssh far \"chmod 777 .\"; ssh far hostname"
+  },
+  {
+   "cmd": "ssh far true; ls -l .ssh/known_hosts | cut -c1-10"
+  },
+  {
+   "cmd": "ssh guard@far whoami; ssh far \"echo ok\""
+  },
+  {
+   "cmd": "ssh gate hostname 2>/dev/null; sed \"s/gate/far/\" .ssh/known_hosts > k; mv k .ssh/known_hosts; ssh-keygen -f \"/home/op/.ssh/known_hosts\" -R \"far\"; ssh far hostname"
+  },
+  {
+   "cmd": "ssh far true 2>/dev/null; ssh-keygen -R far"
+  },
+  {
+   "cmd": "ssh far true 2>/dev/null; ssh-keygen -R ghost"
+  },
+  {
+   "cmd": "ssh-keygen -R far"
+  },
+  {
+   "cmd": "ssh-keygen -l -f .ssh/id_ed25519.pub"
+  },
+  {
+   "cmd": "ssh-keygen -lf .ssh/id_ed25519"
+  },
+  {
+   "cmd": "ssh far true 2>/dev/null; ssh-keygen -lf .ssh/known_hosts"
+  },
+  {
+   "cmd": "ssh-keygen -lf nope"
+  },
+  {
+   "cmd": "ssh-keygen -lf notes.txt"
+  },
+  {
+   "cmd": "scp nope notes.txt far:; echo $?; ssh far ls"
+  },
+  {
+   "cmd": "scp notes.txt nope far:; echo $?"
+  },
+  {
+   "cmd": "scp \"far:nofile*\" ."
+  },
+  {
+   "cmd": "scp far:/home/op/logs ."
+  },
+  {
+   "cmd": "scp -r nope far:"
+  },
+  {
+   "cmd": "scp notes.txt notes.txt"
+  },
+  {
+   "cmd": "scp notes.txt nodir/x"
+  },
+  {
+   "cmd": "scp nope copy.txt"
+  },
+  {
+   "cmd": "scp box copy"
+  },
+  {
+   "cmd": "scp far:report.txt far:copy.txt; ssh far ls"
+  },
+  {
+   "cmd": "scp -r far:logs gate:; ssh gate ls logs"
+  },
+  {
+   "cmd": "scp notes.txt far:; scp notes.txt far:; echo $?"
+  },
+  {
+   "cmd": "scp far:report.txt /srv/x"
+  },
+  {
+   "cmd": "scp notes.txt far:logs; ssh far ls logs"
+  },
+  {
+   "cmd": "scp -p plan.sh far:"
+  },
+  {
+   "cmd": "scp -Z a far:"
+  },
+  {
+   "cmd": "scp far: ."
+  },
+  {
+   "cmd": "scp notes.txt op@far:new/dir/x"
+  },
+  {
+   "cmd": "scp far:report.txt box/deep/c.txt; cat box/deep/c.txt"
+  },
+  {
+   "cmd": "scp -r box far:logs; ssh far ls logs"
+  },
+  {
+   "cmd": "scp -r far:logs far:report.txt box; ls box"
+  },
+  {
+   "cmd": "scp far:report.txt .; ls -l report.txt | cut -c1-10"
+  },
+  {
+   "cmd": "ssh far \"chmod 600 report.txt\"; scp far:report.txt .; ls -l report.txt | cut -c1-10"
+  },
+  {
+   "cmd": "scp notes.txt far:",
+   "pty": true
+  },
+  {
+   "cmd": "scp -r far:logs .",
+   "pty": true
+  },
+  {
+   "cmd": "scp notes.txt copy.txt",
+   "pty": true
+  },
+  {
+   "cmd": "scp notes.txt plan.sh far:",
+   "pty": true
+  },
+  {
+   "cmd": "scp far:report.txt .",
+   "pty": true
+  },
+  {
+   "cmd": "ssh far hostname",
+   "pty": true
+  },
+  {
+   "cmd": "ssh far ls",
+   "pty": true
+  },
+  {
+   "cmd": "ssh far",
+   "pty": true,
+   "input": "hostname\npwd\nexit 3\n"
+  },
+  {
+   "cmd": "ssh far; echo \"back: $?\"",
+   "pty": true,
+   "input": "cat nope\nexit\n"
+  },
+  {
+   "cmd": "exit x"
+  },
+  {
+   "cmd": "exit 1 2; echo $?"
+  },
+  {
+   "cmd": "exit 3 | cat; echo still"
+  },
+  {
+   "cmd": "echo a; exit 5; echo b"
+  },
+  {
+   "cmd": "false; exit"
+  },
+  {
+   "cmd": "true && exit 7"
+  },
+  {
+   "cmd": "exit 300"
+  },
+  {
+   "cmd": "scp -r box far:nodir/x"
+  },
+  {
+   "cmd": "scp -r far:logs nodir/x"
+  },
+  {
+   "cmd": "scp far:report.txt far:logs/door.log nodir; cat nodir"
+  },
+  {
+   "cmd": "scp far:report.txt far:nope .; echo $?; ls"
+  },
+  {
+   "cmd": "scp far:nope far:report.txt .; echo $?"
+  },
+  {
+   "cmd": "scp far:report.txt notes.txt; cat notes.txt"
+  },
+  {
+   "cmd": "scp -r secret.txt box far:; echo $?; ssh far ls"
+  },
+  {
+   "cmd": "ssh far \"chmod 000 logs/door.log\"; scp -r far:logs .; echo $?; ls logs"
+  },
+  {
+   "cmd": "ssh far \"chmod 000 logs\"; scp -r far:logs .; echo $?; ls -A logs"
+  },
+  {
+   "cmd": "ssh far \"chmod 000 logs\"; scp far:logs/door.log ."
+  },
+  {
+   "cmd": "scp notes.txt far:nope/"
+  },
+  {
+   "cmd": "scp notes.txt far:report.txt/"
+  },
+  {
+   "cmd": "scp far:logs/ ."
+  },
+  {
+   "cmd": "scp -r far:logs/ here; ls here"
+  },
+  {
+   "cmd": "scp -r box/ far:; ssh far \"find .\"  | grep box/a"
+  },
+  {
+   "cmd": "scp -r box far:report.txt"
+  },
+  {
+   "cmd": "scp -r far:logs notes.txt"
+  },
+  {
+   "cmd": "ssh -t far hostname"
+  },
+  {
+   "cmd": "chmod 000 .ssh/id_ed25519; ssh far hostname"
+  },
+  {
+   "cmd": "ssh -i .ssh/id_ed25519.pub far hostname"
+  },
+  {
+   "cmd": "ssh -i notes.txt far hostname"
+  },
+  {
+   "cmd": "ssh far"
+  },
+  {
+   "cmd": "ssh -t far hostname",
+   "pty": true
+  },
+  {
+   "cmd": "ssh far && echo fine || echo bad",
+   "pty": true,
+   "input": "true && exit 6\n"
+  }
+ ]
+}

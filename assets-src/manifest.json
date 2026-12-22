@@ -1,0 +1,16 @@
+{
+  "_about": "Every external asset (model, texture, sound, music) used by NEON PROTOCOL. One entry per source file. Allowed licences: CC0-1.0, CC-BY-3.0, CC-BY-4.0. Raw downloads live in assets-src/ (not shipped); processed results go to public/.",
+  "_entryFormat": {
+    "id": "short-unique-id",
+    "file": "assets-src/path/to/original",
+    "title": "Asset title as published",
+    "author": "Author name",
+    "licence": "CC0-1.0 | CC-BY-4.0 | CC-BY-3.0",
+    "sourceUrl": "https://page-where-it-was-downloaded",
+    "downloaded": "YYYY-MM-DD",
+    "changes": "What we did to it (recoloured, resized, combined, baked)",
+    "usedIn": ["public/path/of/processed/output"],
+    "creditRequired": false
+  },
+  "assets": []
+}

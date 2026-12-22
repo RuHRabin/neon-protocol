@@ -1,0 +1,434 @@
+{
+ "_about": "Files, users and sudo rules for the permission fixtures (M7a). Built for real in a private root by tools/fixtures/gen-permissions.mjs, and in NeonOS by tests/unit/neonos-permissions.test.ts. Ages are seconds before 'now'.",
+ "hostname": "fixture",
+ "users": [
+  {
+   "name": "op",
+   "uid": 1000,
+   "gid": 1000,
+   "home": "/home/op"
+  },
+  {
+   "name": "guard",
+   "uid": 1001,
+   "gid": 1001,
+   "home": "/home/guard"
+  },
+  {
+   "name": "chief",
+   "uid": 1002,
+   "gid": 1002,
+   "home": "/home/chief"
+  }
+ ],
+ "groups": [
+  {
+   "name": "staff",
+   "gid": 50,
+   "members": [
+    "op",
+    "guard"
+   ]
+  },
+  {
+   "name": "op",
+   "gid": 1000,
+   "members": []
+  },
+  {
+   "name": "guard",
+   "gid": 1001,
+   "members": []
+  },
+  {
+   "name": "chief",
+   "gid": 1002,
+   "members": []
+  },
+  {
+   "name": "crew",
+   "gid": 1100,
+   "members": [
+    "op"
+   ]
+  },
+  {
+   "name": "vault",
+   "gid": 1200,
+   "members": [
+    "chief"
+   ]
+  }
+ ],
+ "sudoers": [
+  "Defaults env_reset",
+  "Defaults !lecture",
+  "root ALL=(ALL:ALL) ALL",
+  "op ALL=(root) NOPASSWD: /usr/bin/cat /srv/logs/*, /usr/bin/chown op /srv/drop/*, /usr/bin/id, /srv/tools/open.sh",
+  "op ALL=(guard) NOPASSWD: /usr/bin/ls, /usr/bin/cat",
+  "chief ALL=(ALL:ALL) NOPASSWD: ALL"
+ ],
+ "entries": [
+  {
+   "path": "/home",
+   "type": "dir",
+   "mode": "755",
+   "owner": "root",
+   "group": "root",
+   "age": 7200
+  },
+  {
+   "path": "/home/op",
+   "type": "dir",
+   "mode": "755",
+   "owner": "op",
+   "group": "op",
+   "age": 7200
+  },
+  {
+   "path": "/home/guard",
+   "type": "dir",
+   "mode": "700",
+   "owner": "guard",
+   "group": "guard",
+   "age": 7200
+  },
+  {
+   "path": "/home/chief",
+   "type": "dir",
+   "mode": "755",
+   "owner": "chief",
+   "group": "chief",
+   "age": 7200
+  },
+  {
+   "path": "/home/op/notes.txt",
+   "type": "file",
+   "mode": "644",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "rounds at two\n"
+  },
+  {
+   "path": "/home/op/run.sh",
+   "type": "file",
+   "mode": "644",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "echo running\npwd\n"
+  },
+  {
+   "path": "/home/op/greet.sh",
+   "type": "file",
+   "mode": "755",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "#!/bin/bash\n# says hello\necho \"hello $1\"\nls nope\necho $?\n"
+  },
+  {
+   "path": "/home/op/hidden.sh",
+   "type": "file",
+   "mode": "111",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "echo never\n"
+  },
+  {
+   "path": "/home/op/half.sh",
+   "type": "file",
+   "mode": "744",
+   "owner": "guard",
+   "group": "guard",
+   "age": 7200,
+   "content": "echo half\n"
+  },
+  {
+   "path": "/home/op/box",
+   "type": "dir",
+   "mode": "755",
+   "owner": "op",
+   "group": "op",
+   "age": 7200
+  },
+  {
+   "path": "/home/op/box/a.txt",
+   "type": "file",
+   "mode": "644",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "a\n"
+  },
+  {
+   "path": "/home/op/box/deep",
+   "type": "dir",
+   "mode": "755",
+   "owner": "op",
+   "group": "op",
+   "age": 7200
+  },
+  {
+   "path": "/home/op/box/deep/b.txt",
+   "type": "file",
+   "mode": "600",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "bb\n"
+  },
+  {
+   "path": "/home/op/box/tool",
+   "type": "file",
+   "mode": "755",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "echo tool\n"
+  },
+  {
+   "path": "/home/op/private",
+   "type": "dir",
+   "mode": "700",
+   "owner": "op",
+   "group": "op",
+   "age": 7200
+  },
+  {
+   "path": "/home/op/private/diary",
+   "type": "file",
+   "mode": "600",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "dear diary\n"
+  },
+  {
+   "path": "/srv",
+   "type": "dir",
+   "mode": "755",
+   "owner": "root",
+   "group": "root",
+   "age": 7200
+  },
+  {
+   "path": "/srv/plans",
+   "type": "dir",
+   "mode": "750",
+   "owner": "root",
+   "group": "staff",
+   "age": 7200
+  },
+  {
+   "path": "/srv/plans/plan.txt",
+   "type": "file",
+   "mode": "640",
+   "owner": "root",
+   "group": "staff",
+   "age": 7200,
+   "content": "the plan\n"
+  },
+  {
+   "path": "/srv/plans/draft.txt",
+   "type": "file",
+   "mode": "664",
+   "owner": "op",
+   "group": "staff",
+   "age": 7200,
+   "content": "draft\n"
+  },
+  {
+   "path": "/srv/keys",
+   "type": "dir",
+   "mode": "755",
+   "owner": "guard",
+   "group": "guard",
+   "age": 7200
+  },
+  {
+   "path": "/srv/keys/master.key",
+   "type": "file",
+   "mode": "600",
+   "owner": "guard",
+   "group": "guard",
+   "age": 7200,
+   "content": "1111\n"
+  },
+  {
+   "path": "/srv/keys/door.key",
+   "type": "file",
+   "mode": "640",
+   "owner": "guard",
+   "group": "staff",
+   "age": 7200,
+   "content": "2222\n"
+  },
+  {
+   "path": "/srv/keys/vault.key",
+   "type": "file",
+   "mode": "640",
+   "owner": "root",
+   "group": "vault",
+   "age": 7200,
+   "content": "3333\n"
+  },
+  {
+   "path": "/srv/keys/old.key",
+   "type": "file",
+   "mode": "666",
+   "owner": "guard",
+   "group": "guard",
+   "age": 7200,
+   "content": "0000\n"
+  },
+  {
+   "path": "/srv/drop",
+   "type": "dir",
+   "mode": "1777",
+   "owner": "root",
+   "group": "root",
+   "age": 7200
+  },
+  {
+   "path": "/srv/drop/mine.txt",
+   "type": "file",
+   "mode": "644",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "mine\n"
+  },
+  {
+   "path": "/srv/drop/theirs.txt",
+   "type": "file",
+   "mode": "644",
+   "owner": "guard",
+   "group": "guard",
+   "age": 7200,
+   "content": "theirs\n"
+  },
+  {
+   "path": "/srv/shared",
+   "type": "dir",
+   "mode": "2775",
+   "owner": "root",
+   "group": "staff",
+   "age": 7200
+  },
+  {
+   "path": "/srv/shared/list",
+   "type": "file",
+   "mode": "664",
+   "owner": "guard",
+   "group": "staff",
+   "age": 7200,
+   "content": "one\n"
+  },
+  {
+   "path": "/srv/logs",
+   "type": "dir",
+   "mode": "755",
+   "owner": "root",
+   "group": "root",
+   "age": 7200
+  },
+  {
+   "path": "/srv/logs/door.log",
+   "type": "file",
+   "mode": "600",
+   "owner": "root",
+   "group": "root",
+   "age": 7200,
+   "content": "door opened\n"
+  },
+  {
+   "path": "/srv/logs/public.log",
+   "type": "file",
+   "mode": "644",
+   "owner": "root",
+   "group": "root",
+   "age": 7200,
+   "content": "all quiet\n"
+  },
+  {
+   "path": "/srv/look",
+   "type": "dir",
+   "mode": "744",
+   "owner": "root",
+   "group": "root",
+   "age": 7200
+  },
+  {
+   "path": "/srv/look/seen",
+   "type": "file",
+   "mode": "644",
+   "owner": "root",
+   "group": "root",
+   "age": 7200,
+   "content": "x\n"
+  },
+  {
+   "path": "/srv/blind",
+   "type": "dir",
+   "mode": "711",
+   "owner": "root",
+   "group": "root",
+   "age": 7200
+  },
+  {
+   "path": "/srv/blind/known",
+   "type": "file",
+   "mode": "644",
+   "owner": "root",
+   "group": "root",
+   "age": 7200,
+   "content": "you knew the name\n"
+  },
+  {
+   "path": "/srv/tools",
+   "type": "dir",
+   "mode": "755",
+   "owner": "root",
+   "group": "root",
+   "age": 7200
+  },
+  {
+   "path": "/srv/tools/open.sh",
+   "type": "file",
+   "mode": "750",
+   "owner": "root",
+   "group": "root",
+   "age": 7200,
+   "content": "whoami\necho opening\n"
+  },
+  {
+   "path": "/srv/tools/reset.sh",
+   "type": "file",
+   "mode": "754",
+   "owner": "root",
+   "group": "staff",
+   "age": 7200,
+   "content": "echo reset by staff\n"
+  },
+  {
+   "path": "/srv/locked",
+   "type": "dir",
+   "mode": "600",
+   "owner": "op",
+   "group": "op",
+   "age": 7200
+  },
+  {
+   "path": "/srv/locked/in",
+   "type": "file",
+   "mode": "644",
+   "owner": "op",
+   "group": "op",
+   "age": 7200,
+   "content": "in\n"
+  }
+ ]
+}

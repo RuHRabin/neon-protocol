@@ -1,0 +1,1288 @@
+{
+"_about": "Cases for gen-permissions.mjs. cmd: what the player types; as: which user (default op).",
+"cases": [
+{
+"cmd": "whoami"
+},
+{
+"cmd": "whoami x"
+},
+{
+"cmd": "id"
+},
+{
+"cmd": "id guard"
+},
+{
+"cmd": "id nobody9"
+},
+{
+"cmd": "id -u"
+},
+{
+"cmd": "id -g"
+},
+{
+"cmd": "id -G"
+},
+{
+"cmd": "id -un"
+},
+{
+"cmd": "id -gn"
+},
+{
+"cmd": "id -Gn"
+},
+{
+"cmd": "id -n"
+},
+{
+"cmd": "id -u guard"
+},
+{
+"cmd": "id -Gn guard"
+},
+{
+"cmd": "id -un chief"
+},
+{
+"cmd": "id op guard"
+},
+{
+"cmd": "id -u -g"
+},
+{
+"cmd": "id -r"
+},
+{
+"cmd": "id -z"
+},
+{
+"cmd": "id 1001"
+},
+{
+"cmd": "groups"
+},
+{
+"cmd": "groups guard"
+},
+{
+"cmd": "groups op guard"
+},
+{
+"cmd": "groups nobody9"
+},
+{
+"cmd": "id -ur"
+},
+{
+"cmd": "whoami -x"
+},
+{
+"cmd": "whoami",
+"as": "guard"
+},
+{
+"cmd": "id",
+"as": "guard"
+},
+{
+"cmd": "groups",
+"as": "guard"
+},
+{
+"cmd": "whoami",
+"as": "chief"
+},
+{
+"cmd": "id -Gn",
+"as": "chief"
+},
+{
+"cmd": "ls -l"
+},
+{
+"cmd": "ls -ld /srv/drop /srv/shared /srv/plans"
+},
+{
+"cmd": "ls -l /srv/plans"
+},
+{
+"cmd": "ls /home/guard"
+},
+{
+"cmd": "ls -l /srv/look"
+},
+{
+"cmd": "ls /srv/look"
+},
+{
+"cmd": "ls -l /srv/blind"
+},
+{
+"cmd": "cat /srv/blind/known"
+},
+{
+"cmd": "cat /srv/look/seen"
+},
+{
+"cmd": "cat /srv/keys/master.key"
+},
+{
+"cmd": "cat /srv/keys/door.key"
+},
+{
+"cmd": "cat /srv/keys/vault.key"
+},
+{
+"cmd": "ls -l /srv/keys"
+},
+{
+"cmd": "cd /srv/look"
+},
+{
+"cmd": "cd /srv/locked"
+},
+{
+"cmd": "ls /srv/locked"
+},
+{
+"cmd": "cat /srv/locked/in"
+},
+{
+"cmd": "cat /srv/keys/*"
+},
+{
+"cmd": "ls -la /srv/look"
+},
+{
+"cmd": "ls -d /home/guard"
+},
+{
+"cmd": "ls -l /srv/locked"
+},
+{
+"cmd": "ls -R /srv/plans /home/guard"
+},
+{
+"cmd": "cat /srv/plans/plan.txt",
+"as": "chief"
+},
+{
+"cmd": "ls /srv/plans",
+"as": "chief"
+},
+{
+"cmd": "cat /srv/keys/vault.key",
+"as": "chief"
+},
+{
+"cmd": "chmod 600 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 755 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 0644 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 000 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 777 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 4755 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 2755 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 1644 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 6 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 07 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod +x notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u+x notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod g+w notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod o-r notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod a=r notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u=rwx,g=rx,o= notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod go= notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod ug+w,o-r notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u=rw,go=r notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod a+X notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod +X notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod = notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod +w notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u+s notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod g+s notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod +t notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u-w notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod o=u notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod g=o notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u+x+w notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u+rwx-w notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod uo+x notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod ugo-r notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod a-rwx notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u=g notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod -x notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod -r notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod -w notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod -rwx notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod o+rwx,o-w notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod +rw notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod =rw notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod u=,g= notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod"
+},
+{
+"cmd": "chmod 755"
+},
+{
+"cmd": "chmod 755 nope"
+},
+{
+"cmd": "chmod abc notes.txt"
+},
+{
+"cmd": "chmod 888 notes.txt"
+},
+{
+"cmd": "chmod u+q notes.txt"
+},
+{
+"cmd": "chmod 77777 notes.txt"
+},
+{
+"cmd": "chmod \"\" notes.txt"
+},
+{
+"cmd": "chmod u notes.txt"
+},
+{
+"cmd": "chmod u+x,"
+},
+{
+"cmd": "chmod u+x, notes.txt"
+},
+{
+"cmd": "chmod x+u notes.txt"
+},
+{
+"cmd": "chmod --bogus 1 x"
+},
+{
+"cmd": "chmod -z notes.txt"
+},
+{
+"cmd": "chmod 600 notes.txt run.sh && ls -l notes.txt run.sh"
+},
+{
+"cmd": "chmod 600 nope notes.txt; ls -l notes.txt"
+},
+{
+"cmd": "chmod -v 755 notes.txt"
+},
+{
+"cmd": "chmod -v 644 notes.txt"
+},
+{
+"cmd": "chmod -c 755 notes.txt"
+},
+{
+"cmd": "chmod -c 644 notes.txt"
+},
+{
+"cmd": "chmod -v u+x notes.txt nope"
+},
+{
+"cmd": "chmod --verbose go-r notes.txt"
+},
+{
+"cmd": "chmod --changes go-r notes.txt"
+},
+{
+"cmd": "chmod -f 600 /srv/logs/door.log; echo $?"
+},
+{
+"cmd": "chmod -v 600 /srv/logs/public.log"
+},
+{
+"cmd": "chmod 600 /srv/logs/public.log"
+},
+{
+"cmd": "chmod 777 /srv/keys/master.key"
+},
+{
+"cmd": "chmod u+x /srv/plans/plan.txt"
+},
+{
+"cmd": "chmod 755 /home/guard/x"
+},
+{
+"cmd": "chmod -R go-rwx box && ls -lR box"
+},
+{
+"cmd": "chmod -R u=rwX,go=rX box && ls -lR box"
+},
+{
+"cmd": "chmod -R 644 box",
+"unordered": true
+},
+{
+"cmd": "chmod -R 700 box; ls -lR box"
+},
+{
+"cmd": "chmod -R a+x box && ls -lR box"
+},
+{
+"cmd": "chmod --recursive 755 box && ls -lR box"
+},
+{
+"cmd": "chmod -Rv 750 box",
+"unordered": true
+},
+{
+"cmd": "chmod -Rc a+r box",
+"unordered": true
+},
+{
+"cmd": "chmod 755 box && ls -ld box"
+},
+{
+"cmd": "chmod 000 private && ls private"
+},
+{
+"cmd": "chmod 100 private && cat private/diary"
+},
+{
+"cmd": "chmod 400 private && ls private"
+},
+{
+"cmd": "chmod 400 private && cat private/diary"
+},
+{
+"cmd": "chmod 500 private && rm private/diary"
+},
+{
+"cmd": "chmod 000 notes.txt && cat notes.txt"
+},
+{
+"cmd": "chmod 200 notes.txt && echo more >> notes.txt && cat notes.txt"
+},
+{
+"cmd": "chmod 400 notes.txt && echo more >> notes.txt"
+},
+{
+"cmd": "chmod u-w notes.txt && echo x > notes.txt"
+},
+{
+"cmd": "chmod 400 notes.txt && rm -f notes.txt && ls"
+},
+{
+"cmd": "chmod u-x box && cd box"
+},
+{
+"cmd": "chmod 1777 box && ls -ld box"
+},
+{
+"cmd": "chmod 2755 box && ls -ld box && chmod 755 box && ls -ld box"
+},
+{
+"cmd": "chmod 2755 box && chmod 0755 box && ls -ld box"
+},
+{
+"cmd": "chmod 2755 box && chmod 00755 box && ls -ld box"
+},
+{
+"cmd": "chmod g+s box && chmod g-s box && ls -ld box"
+},
+{
+"cmd": "chmod u=rwx,go=rx box && ls -ld box"
+},
+{
+"cmd": "chmod 1755 box && chmod -t box && ls -ld box"
+},
+{
+"cmd": "chmod 640 -- notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chmod 640 notes.txt -v"
+},
+{
+"cmd": "chmod 640 /srv/keys/old.key && ls -l /srv/keys/old.key",
+"as": "guard"
+},
+{
+"cmd": "chmod o-r door.key",
+"as": "guard"
+},
+{
+"cmd": "chown"
+},
+{
+"cmd": "chown op"
+},
+{
+"cmd": "chown guard notes.txt"
+},
+{
+"cmd": "chown op notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chown op:crew notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chown :staff notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chown :vault notes.txt"
+},
+{
+"cmd": "chown nobody9 notes.txt"
+},
+{
+"cmd": "chown op:nogroup9 notes.txt"
+},
+{
+"cmd": "chown :nogroup9 notes.txt"
+},
+{
+"cmd": "chown op: notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chown guard:staff /srv/keys/master.key"
+},
+{
+"cmd": "chown op nope"
+},
+{
+"cmd": "chown -v op:crew notes.txt"
+},
+{
+"cmd": "chown -v op notes.txt"
+},
+{
+"cmd": "chown -v :op notes.txt"
+},
+{
+"cmd": "chown -c :crew notes.txt"
+},
+{
+"cmd": "chown -c :op notes.txt"
+},
+{
+"cmd": "chown -v guard notes.txt"
+},
+{
+"cmd": "chown -R op:crew box && ls -lR box"
+},
+{
+"cmd": "chown 1000:1100 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chown 4000 notes.txt"
+},
+{
+"cmd": "chown : notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chown \"\" notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chown -z x y"
+},
+{
+"cmd": "chown op /srv/logs/public.log"
+},
+{
+"cmd": "chown -f guard notes.txt; echo $?"
+},
+{
+"cmd": "chown -Rv op:crew box",
+"unordered": true
+},
+{
+"cmd": "chgrp"
+},
+{
+"cmd": "chgrp staff"
+},
+{
+"cmd": "chgrp staff notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chgrp vault notes.txt"
+},
+{
+"cmd": "chgrp nogroup9 notes.txt"
+},
+{
+"cmd": "chgrp crew nope"
+},
+{
+"cmd": "chgrp -v crew notes.txt"
+},
+{
+"cmd": "chgrp -v op notes.txt"
+},
+{
+"cmd": "chgrp -c crew notes.txt"
+},
+{
+"cmd": "chgrp -R crew box && ls -lR box"
+},
+{
+"cmd": "chgrp 1100 notes.txt && ls -l notes.txt"
+},
+{
+"cmd": "chgrp staff /srv/logs/public.log"
+},
+{
+"cmd": "chgrp -v staff /srv/keys/old.key"
+},
+{
+"cmd": "chmod 4755 run.sh && chgrp crew run.sh && ls -l run.sh"
+},
+{
+"cmd": "chmod 2755 run.sh && chown :crew run.sh && ls -l run.sh"
+},
+{
+"cmd": "chmod 4755 run.sh && echo x >> run.sh && ls -l run.sh"
+},
+{
+"cmd": "rm -f /srv/drop/theirs.txt"
+},
+{
+"cmd": "rm /srv/drop/mine.txt && ls /srv/drop"
+},
+{
+"cmd": "mv /srv/drop/theirs.txt /srv/drop/x"
+},
+{
+"cmd": "mv /srv/drop/theirs.txt ~"
+},
+{
+"cmd": "mv /srv/drop/mine.txt ~ && ls ~/mine.txt"
+},
+{
+"cmd": "echo x > /srv/drop/new && ls /srv/drop"
+},
+{
+"cmd": "mv notes.txt /srv/drop/theirs.txt"
+},
+{
+"cmd": "cp notes.txt /srv/drop/theirs.txt"
+},
+{
+"cmd": "echo hi > /srv/shared/new && ls -l /srv/shared/new"
+},
+{
+"cmd": "mkdir /srv/shared/d && ls -ld /srv/shared/d"
+},
+{
+"cmd": "echo two >> /srv/shared/list && cat /srv/shared/list"
+},
+{
+"cmd": "touch /srv/shared/list && echo ok"
+},
+{
+"cmd": "echo x > /srv/plans/new"
+},
+{
+"cmd": "echo x >> /srv/plans/draft.txt && cat /srv/plans/draft.txt"
+},
+{
+"cmd": "rm -f /srv/plans/draft.txt"
+},
+{
+"cmd": "echo x > /srv/keys/master.key"
+},
+{
+"cmd": "rm -f /srv/keys/old.key"
+},
+{
+"cmd": "echo 9 > /srv/keys/old.key && cat /srv/keys/old.key"
+},
+{
+"cmd": "cp /srv/keys/door.key . && ls -l door.key"
+},
+{
+"cmd": "cp /srv/tools/reset.sh . && ls -l reset.sh"
+},
+{
+"cmd": "cp -r /srv/plans p && ls -lR p"
+},
+{
+"cmd": "cp -r /srv/shared s && ls -ld s"
+},
+{
+"cmd": "find /srv/drop -name \"theirs*\" -delete"
+},
+{
+"cmd": "mkdir /srv/x"
+},
+{
+"cmd": "touch /srv/logs/public.log"
+},
+{
+"cmd": "mkdir /srv/drop/sub && ls -ld /srv/drop/sub"
+},
+{
+"cmd": "./run.sh"
+},
+{
+"cmd": "run.sh"
+},
+{
+"cmd": "./greet.sh Ada"
+},
+{
+"cmd": "./greet.sh"
+},
+{
+"cmd": "./hidden.sh"
+},
+{
+"cmd": "./half.sh"
+},
+{
+"cmd": "./nope.sh"
+},
+{
+"cmd": "./box"
+},
+{
+"cmd": "chmod +x run.sh && ./run.sh"
+},
+{
+"cmd": "chmod u+x run.sh && ls -l run.sh && ./run.sh"
+},
+{
+"cmd": "./greet.sh Ada > out.txt; cat out.txt"
+},
+{
+"cmd": "./greet.sh Ada | cat"
+},
+{
+"cmd": "/srv/tools/reset.sh"
+},
+{
+"cmd": "/srv/tools/open.sh"
+},
+{
+"cmd": "box/tool"
+},
+{
+"cmd": "./greet.sh \"two words\""
+},
+{
+"cmd": "cd box && ../run.sh"
+},
+{
+"cmd": "cd box && ./tool"
+},
+{
+"cmd": "chmod 000 greet.sh; ./greet.sh; echo $?"
+},
+{
+"cmd": "./greet.sh x 2> err.txt; cat err.txt"
+},
+{
+"cmd": "echo \"cd /srv\" > go.sh; chmod +x go.sh; ./go.sh; pwd"
+},
+{
+"cmd": "echo \"X=5; echo \\$X\" > v.sh; chmod +x v.sh; ./v.sh; echo \"[$X]\""
+},
+{
+"cmd": "echo \"echo \\$# \\$1 \\$2\" > a.sh; chmod +x a.sh; ./a.sh one two"
+},
+{
+"cmd": "echo \"echo \\$0\" > n.sh; chmod +x n.sh; ./n.sh"
+},
+{
+"cmd": "echo \"exit 3\" > e.sh; chmod +x e.sh; ./e.sh; echo $?"
+},
+{
+"cmd": "echo \"frob\" > f.sh; chmod +x f.sh; ./f.sh; echo $?"
+},
+{
+"cmd": "echo \"cat nope\" > f.sh; chmod +x f.sh; ./f.sh; echo $?"
+},
+{
+"cmd": "> empty.sh; chmod +x empty.sh; ./empty.sh; echo $?"
+},
+{
+"cmd": "echo \"echo a\necho b\" > z.sh"
+},
+{
+"cmd": "/usr/bin/whoami"
+},
+{
+"cmd": "/bin/ls box"
+},
+{
+"cmd": "/usr/bin/nothing"
+},
+{
+"cmd": "/srv/tools/reset.sh",
+"as": "guard"
+},
+{
+"cmd": "/srv/tools/open.sh",
+"as": "guard"
+},
+{
+"cmd": "sudo"
+},
+{
+"cmd": "sudo whoami"
+},
+{
+"cmd": "sudo id"
+},
+{
+"cmd": "sudo id -un"
+},
+{
+"cmd": "sudo cat /srv/logs/door.log"
+},
+{
+"cmd": "cat /srv/logs/door.log"
+},
+{
+"cmd": "sudo cat /srv/keys/vault.key"
+},
+{
+"cmd": "sudo cat /srv/logs/door.log /srv/keys/vault.key"
+},
+{
+"cmd": "sudo cat"
+},
+{
+"cmd": "sudo ls /home/guard"
+},
+{
+"cmd": "sudo -u guard ls /home/guard"
+},
+{
+"cmd": "sudo -u guard cat /srv/keys/master.key"
+},
+{
+"cmd": "sudo -u guard rm /srv/keys/master.key"
+},
+{
+"cmd": "sudo -u guard whoami"
+},
+{
+"cmd": "sudo -u nobody9 ls"
+},
+{
+"cmd": "sudo nothing9"
+},
+{
+"cmd": "sudo cd /srv"
+},
+{
+"cmd": "sudo -l"
+},
+{
+"cmd": "sudo chown op /srv/drop/theirs.txt && ls -l /srv/drop/theirs.txt"
+},
+{
+"cmd": "sudo chown op /srv/logs/door.log"
+},
+{
+"cmd": "sudo chown guard /srv/drop/theirs.txt"
+},
+{
+"cmd": "sudo /srv/tools/open.sh"
+},
+{
+"cmd": "sudo /usr/bin/id -u"
+},
+{
+"cmd": "sudo cat /srv/logs/door.log > out.txt; ls -l out.txt"
+},
+{
+"cmd": "sudo cat /srv/logs/door.log | cat -n"
+},
+{
+"cmd": "sudo cat /srv/logs/nope"
+},
+{
+"cmd": "sudo cat /srv/logs/*"
+},
+{
+"cmd": "sudo -u guard cat /srv/keys/door.key"
+},
+{
+"cmd": "sudo -u guard"
+},
+{
+"cmd": "sudo -z id"
+},
+{
+"cmd": "sudo -n id -u"
+},
+{
+"cmd": "sudo -u root id -u"
+},
+{
+"cmd": "sudo -l cat /srv/logs/x"
+},
+{
+"cmd": "sudo -l rm x"
+},
+{
+"cmd": "sudo cat /srv/logs/../keys/vault.key"
+},
+{
+"cmd": "sudo id > /srv/logs/x"
+},
+{
+"cmd": "sudo -k"
+},
+{
+"cmd": "sudo -- id -u"
+},
+{
+"cmd": "sudo -u \"#1001\" ls /home/guard"
+},
+{
+"cmd": "sudo ls",
+"as": "guard"
+},
+{
+"cmd": "sudo -l",
+"as": "guard"
+},
+{
+"cmd": "sudo whoami",
+"as": "guard"
+},
+{
+"cmd": "sudo whoami",
+"as": "chief"
+},
+{
+"cmd": "sudo cat /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo -l",
+"as": "chief"
+},
+{
+"cmd": "sudo -u op whoami",
+"as": "chief"
+},
+{
+"cmd": "sudo -u guard id",
+"as": "chief"
+},
+{
+"cmd": "sudo chmod 600 /srv/keys/old.key && ls -l /srv/keys/old.key",
+"as": "chief"
+},
+{
+"cmd": "sudo chown chief:vault /srv/logs/door.log && ls -l /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo rm /srv/keys/vault.key && ls /srv/keys",
+"as": "chief"
+},
+{
+"cmd": "sudo echo hi > /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo pwd",
+"as": "chief"
+},
+{
+"cmd": "sudo ls -l /srv/locked",
+"as": "chief"
+},
+{
+"cmd": "sudo touch /srv/logs/n && ls -l /srv/logs/n",
+"as": "chief"
+},
+{
+"cmd": "sudo mkdir /srv/new && ls -ld /srv/new",
+"as": "chief"
+},
+{
+"cmd": "sudo chown -v op /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo chown -v op:op /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo chown -v guard /srv/keys/old.key",
+"as": "chief"
+},
+{
+"cmd": "sudo chown guard: /srv/logs/door.log && ls -l /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo -g vault id",
+"as": "chief"
+},
+{
+"cmd": "sudo -u guard -g staff id -gn",
+"as": "chief"
+},
+{
+"cmd": "sudo chown op.crew /srv/logs/door.log && ls -l /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo cat < /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo chmod 4755 /srv/tools/open.sh && ls -l /srv/tools/open.sh && sudo chown op /srv/tools/open.sh && ls -l /srv/tools/open.sh",
+"as": "chief"
+},
+{
+"cmd": "sudo sudo whoami",
+"as": "chief"
+},
+{
+"cmd": "sudo /home/op/hidden.sh",
+"as": "chief"
+},
+{
+"cmd": "sudo /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo chown -R op:crew /srv/plans && ls -lR /srv/plans",
+"as": "chief"
+},
+{
+"cmd": "sudo cat nope",
+"as": "chief"
+},
+{
+"cmd": "sudo ls /home/guard /nope",
+"as": "chief"
+},
+{
+"cmd": "sudo find /srv -name \"*.key\" -user root",
+"as": "chief"
+},
+{
+"cmd": "sudo grep door /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo -u op cat /srv/logs/door.log",
+"as": "chief"
+},
+{
+"cmd": "sudo exit",
+"as": "chief"
+},
+{
+"cmd": "sudo help",
+"as": "chief"
+},
+{
+"cmd": "sudo clear9",
+"as": "chief"
+},
+{
+"cmd": "find /srv -user guard",
+"unordered": true
+},
+{
+"cmd": "find /srv -user op -type f",
+"unordered": true
+},
+{
+"cmd": "find /srv -group staff",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm 640",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm -o+w",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm -002 -type f",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm /022",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm -u+s",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm -2000",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm -1000",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm u=rw,g=r",
+"unordered": true
+},
+{
+"cmd": "find /srv -user nobody9",
+"unordered": true
+},
+{
+"cmd": "find /srv -group nobody9",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm zz",
+"unordered": true
+},
+{
+"cmd": "find /srv -user",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm",
+"unordered": true
+},
+{
+"cmd": "find . -perm 0",
+"unordered": true
+},
+{
+"cmd": "find . -perm /111 -type f",
+"unordered": true
+},
+{
+"cmd": "find . -perm +x",
+"unordered": true
+},
+{
+"cmd": "find . -perm /0 -name notes.txt",
+"unordered": true
+},
+{
+"cmd": "find /srv -user 1001",
+"unordered": true
+},
+{
+"cmd": "find /srv ! -user root -type f",
+"unordered": true
+},
+{
+"cmd": "find /srv -readable -type f",
+"unordered": true
+},
+{
+"cmd": "find /srv -writable -type f",
+"unordered": true
+},
+{
+"cmd": "find /srv -executable -type f",
+"unordered": true
+},
+{
+"cmd": "find /srv -group staff -perm -g+w",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm -644 -name \"*.log\"",
+"unordered": true
+},
+{
+"cmd": "find /srv -perm 1777",
+"unordered": true
+},
+{
+"cmd": "find /home -name diary",
+"unordered": true
+},
+{
+"cmd": "find . -perm -a+r -type f",
+"unordered": true
+},
+{
+"cmd": "find /srv/look",
+"unordered": true
+},
+{
+"cmd": "chmod 664 notes.txt && chmod -w notes.txt; ls -l notes.txt"
+},
+{
+"cmd": "chmod 666 notes.txt && chmod -r notes.txt; ls -l notes.txt"
+},
+{
+"cmd": "chmod -R u-r box",
+"unordered": true
+},
+{
+"cmd": "chmod -R a= box; ls -ld box",
+"unordered": true
+},
+{
+"cmd": "chown nobody9:staff notes.txt"
+},
+{
+"cmd": "chown op:nogroup9 nope"
+},
+{
+"cmd": "chmod 755 notes.txt nope run.sh"
+},
+{
+"cmd": "chown -R guard box/deep",
+"unordered": true
+},
+{
+"cmd": "sudo cat \"/srv/logs/a b\""
+},
+{
+"cmd": "cat /srv/logs/door.log || sudo cat /srv/logs/door.log"
+},
+{
+"cmd": "sudo -u guard cat /srv/keys/*"
+},
+{
+"cmd": "ls -l /srv/look /srv/logs"
+},
+{
+"cmd": "chmod u+x,g+x,o+x notes.txt && ./notes.txt"
+},
+{
+"cmd": "ls -l /srv/tools | grep open"
+},
+{
+"cmd": "find /srv/keys ! -perm -o+r",
+"unordered": true
+},
+{
+"cmd": "find /srv/keys -perm -o+r -o -perm -g+r",
+"unordered": true
+},
+{
+"cmd": "echo 'echo $HOME $USER $LOGNAME $SUDO_USER $SUDO_UID; pwd' > h.sh; chmod +x h.sh; ./h.sh; sudo ./h.sh; sudo -u op ./h.sh",
+"as": "chief"
+},
+{
+"cmd": "echo 'whoami; sudo -u op whoami' > h.sh; chmod +x h.sh; sudo ./h.sh",
+"as": "chief"
+},
+{
+"cmd": "sudo cat /srv/logs/door.log && echo $? || echo no",
+"as": "op"
+},
+{
+"cmd": "echo \"a\\$b $HOME \\\"q\\\" \\\\\"",
+"as": "op"
+},
+{
+"cmd": "echo \\$HOME",
+"as": "op"
+},
+{
+"cmd": "cat '/srv/logs/a b' '' \"it's\"",
+"as": "op"
+},
+{
+"cmd": "chmod 777 ''"
+},
+{
+"cmd": "chown op ''"
+},
+{
+"cmd": "ls ''"
+},
+{
+"cmd": "chmod -R 000 '' box; ls -ld ."
+}
+]
+}

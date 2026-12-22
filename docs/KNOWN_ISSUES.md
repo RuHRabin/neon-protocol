@@ -1,0 +1,45 @@
+# Known issues and limits
+
+## Performance
+
+- **There is no benchmark from a wide range of computers yet.** The Low preset is made for 4 GB of memory and integrated graphics. The busiest moment
+  of any place takes at most 143 draw calls and about 28,400 triangles on Medium.
+- **Low has no antialiasing** and renders at 75 %: thin edges shimmer a little.
+- **Changing the quality reloads the place.** Your position and open doors are kept.
+- **Walking to another place loads it again** (a few MB). Only one is kept in memory.
+
+## Browser
+
+- **Chrome and Chromium are tested.** Firefox should work and is not tested.
+- **Phones and tablets are not supported:** the game needs a keyboard and a mouse.
+- **No sound before the first click or key press.** Browsers forbid it.
+- **After walking to another place, the browser may want one click** before the mouse looks around again.
+- **Saves live in this browser.** Clearing site data deletes them; export a copy from the pause menu.
+- **Embedded in another page's sandboxed frame,** the game needs the header `Access-Control-Allow-Origin: *`, and looks around by dragging.
+
+## The world
+
+- **All light is baked.** Lamps that flicker or swell don't cast moving shadows; big changes of light are second bakes that are swapped in.
+- **Surface textures are drawn in code,** not photographed.
+- **Parts built while the game runs are unlit:** shutters, the relay mast, camera heads.
+- **After the third act the doors keep a slight red tint.**
+- **Characters appear as emblems and text.** There is no voice acting.
+- **No jumping.** Collision is a floor plan.
+
+## The terminal
+
+- **Not every option exists.** What does is checked against bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11, sudo 1.9,
+  iproute2 6.1 and OpenSSH 9.6; the differences are in
+  [COMMANDS](COMMANDS.md).
+- **No questions asked:** `cp -i`, `mv -i` and `rm -i` are refused with an explanation, and `rm` doesn't ask about write-protected files.
+- **Scripts are plain lists of commands.** `if`, loops and functions are not there yet, nor are background jobs and `$(…)`.
+- **sudo never asks for a password and gives no root shell.** Setuid is shown but has no effect.
+- **Sorting puts capitals first** (`C.UTF-8`), as on servers.
+
+- **The network commands are only in the codex sandbox so far.** `ping` shows its answers at once, `ssh` trusts new machines without asking and says
+  so, and `ssh-keygen` makes no keys yet.
+
+## Missions
+
+- **A finished operation can't be replayed on its own.** Start a new game in another slot.
+- **ECHO only puts back what the current operation needs.** Other files you delete stay deleted.
