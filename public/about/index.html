@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#06080d" />
+    <meta name="description" content="What NEON PROTOCOL teaches: ls, cd, grep, find, chmod, sudo and more, through missions in a cyberpunk 3D world. Free, open source, plays in the browser." />
+    <link rel="canonical" href="https://neon.ruhrbin.site/about/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NEON PROTOCOL" />
+    <meta property="og:url" content="https://neon.ruhrbin.site/about/" />
+    <meta property="og:title" content="Learn Linux commands with a game: about NEON PROTOCOL" />
+    <meta property="og:description" content="What NEON PROTOCOL teaches: ls, cd, grep, find, chmod, sudo and more, through missions in a cyberpunk 3D world. Free, open source, plays in the browser." />
+    <meta property="og:image" content="https://neon.ruhrbin.site/media/neon-protocol-link-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="NEON PROTOCOL: learn Linux by playing. A security checkpoint in red light." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Learn Linux commands with a game: about NEON PROTOCOL</title>
+    <link rel="icon" type="image/x-icon" href="../icons/favicon.ico" />
+    <script type="application/ld+json">
+      {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to know Linux already?", "acceptedAnswer": {"@type": "Answer", "text": "No. The game starts with “where am I?” (pwd) and explains each command when you need it. Every step has three hints."}}, {"@type": "Question", "name": "Is it safe? Does it touch my computer?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, it is safe. The terminal is a simulation inside the game. It never runs commands on your computer and cannot read your files."}}, {"@type": "Question", "name": "Are they real Linux commands?", "acceptedAnswer": {"@type": "Answer", "text": "They behave like the real ones. Output and error messages were compared with recordings of bash, GNU coreutils, findutils, grep and sudo. Differences that are meant are listed in the documentation."}}, {"@type": "Question", "name": "What does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing. There is no account, no advertising and no tracking, and the source code is open under the MIT licence."}}, {"@type": "Question", "name": "What do I need to play?", "acceptedAnswer": {"@type": "Answer", "text": "A computer with a keyboard and a mouse, and a current Chrome or Chromium. There are Low and Medium settings for computers with integrated graphics. Phones are not supported."}}, {"@type": "Question", "name": "Is the game finished?", "acceptedAnswer": {"@type": "Answer", "text": "Three of five acts are playable. The Network District is next."}}]}
+    </script>
+    <style>
+      body { margin: 0; background: #06080d; color: #d7e3f0; font: 17px/1.65 system-ui, sans-serif; }
+      main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+      h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.15; color: #fff; margin: 0 0 1rem; text-wrap: balance; }
+      h2 { font-size: 1.4rem; line-height: 1.3; color: #fff; margin: 2.75rem 0 0.75rem; }
+      h3 { font-size: 1.05rem; color: #fff; margin: 1.5rem 0 0.25rem; }
+      h3 + p { margin-top: 0; }
+      a { color: #22e3ff; }
+      a:focus-visible { outline: 2px solid #ffb340; outline-offset: 3px; }
+      .play { display: inline-block; margin: 0.75rem 0 1rem; padding: 0.75rem 1.5rem; background: #22e3ff; color: #06080d; font-weight: 700; text-decoration: none; border-radius: 4px; }
+      figure { margin: 1.75rem 0; }
+      img { display: block; width: 100%; height: auto; border-radius: 4px; }
+      figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: #9fb0c3; }
+      code { font: 0.92em ui-monospace, monospace; color: #7fe9ff; }
+      .wide { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 0.55rem 1rem 0.55rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid #1d2836; }
+      th { color: #fff; }
+      footer { margin-top: 3rem; font-size: 0.9rem; color: #9fb0c3; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>NEON PROTOCOL: learn Linux by playing a cyberpunk game</h1>
+      <p>NEON PROTOCOL is a free 3D adventure in your browser that teaches the Linux command line. The security AI of a megacorporation has locked down your district. You belong to a small crew hiding underground, and the way back up goes through its terminals.</p>
+      <a class="play" href="../">Play in your browser</a>
+      <figure><img src="../media/neon-protocol-linux-terminal.webp" width="1280" height="720" loading="lazy" alt="The game’s simulated Linux terminal with ls and cat commands, and a side panel with the current objective and a hint" /><figcaption>The terminal, with your objective and a teaching card beside it</figcaption></figure>
+
+      <h2>Which Linux commands you learn</h2>
+      <p>Each mission is a small problem on a machine: find a file, read a log, copy evidence, get past a permission. The game checks the result, so any correct way counts.</p>
+      <div class="wide"><table>
+        <thead><tr><th>Skill</th><th>Commands</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td>Finding your way</td><td><code>pwd</code> <code>ls</code> <code>cd</code> <code>cat</code> <code>man</code></td><td>The Underground Hideout</td></tr>
+          <tr><td>Making and removing</td><td><code>mkdir</code> <code>touch</code> <code>rmdir</code> <code>echo &gt; file</code></td><td>The Underground Hideout</td></tr>
+          <tr><td>Files in bulk</td><td><code>find</code> <code>cp</code> <code>mv</code> <code>rm</code>, wildcards</td><td>The Abandoned Data Center</td></tr>
+          <tr><td>Searching text</td><td><code>grep</code> and pipes</td><td>The Abandoned Data Center</td></tr>
+          <tr><td>Users and permissions</td><td><code>whoami</code> <code>id</code> <code>chmod</code> <code>chgrp</code> <code>chown</code></td><td>The Security Facility</td></tr>
+          <tr><td>Borrowed rights</td><td><code>sudo</code></td><td>The Security Facility</td></tr>
+          <tr><td>Networking</td><td><code>ip</code> <code>ping</code> <code>ssh</code> <code>scp</code></td><td>Practice sandbox for now</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2>The places</h2>
+      <figure><img src="../media/neon-protocol-hideout.webp" width="1280" height="720" loading="lazy" alt="A dark underground room with a glowing blue hologram map, screens and a cork board" /><figcaption>The Underground Hideout, where you start</figcaption></figure>
+      <figure><img src="../media/neon-protocol-data-center.webp" width="1280" height="720" loading="lazy" alt="A long aisle between tall server racks in an abandoned data center" /><figcaption>The Abandoned Data Center: racks wake up as you solve missions</figcaption></figure>
+      <figure><img src="../media/neon-protocol-security-facility.webp" width="1280" height="720" loading="lazy" alt="A security checkpoint with turnstiles and a desk, lit by red alarm lamps" /><figcaption>The NEXUS Security Facility, under a silent alarm</figcaption></figure>
+
+      <h2>Questions</h2>
+      <h3>Do I need to know Linux already?</h3>
+      <p>No. The game starts with “where am I?” (<code>pwd</code>) and explains each command when you need it. Every step has three hints.</p>
+      <h3>Is it safe? Does it touch my computer?</h3>
+      <p>Yes, it is safe. The terminal is a simulation inside the game. It never runs commands on your computer and cannot read your files.</p>
+      <h3>Are they real Linux commands?</h3>
+      <p>They behave like the real ones. Output and error messages were compared with recordings of bash, GNU coreutils, findutils, grep and sudo. Differences that are meant are listed in the documentation.</p>
+      <h3>What does it cost?</h3>
+      <p>Nothing. There is no account, no advertising and no tracking, and the source code is open under the MIT licence.</p>
+      <h3>What do I need to play?</h3>
+      <p>A computer with a keyboard and a mouse, and a current Chrome or Chromium. There are Low and Medium settings for computers with integrated graphics. Phones are not supported.</p>
+      <h3>Is the game finished?</h3>
+      <p>Three of five acts are playable. The Network District is next.</p>
+
+      <h2>Open source</h2>
+      <p>The game is built with Three.js and TypeScript. The <a href="https://github.com/RuHRabin/neon-protocol">source code is on GitHub</a>, and contributors are welcome.</p>
+      <a class="play" href="../">Play in your browser</a>
+      <footer>© 2026 <a href="https://ruhrbin.site">Rakib Ul Hasan Rabin</a> and contributors. MIT licence.</footer>
+    </main>
+  </body>
+</html>
