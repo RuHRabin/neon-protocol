@@ -35,6 +35,11 @@ tests, build, publish. If a test fails, the old version stays online.
 - **Actions → General → Fork pull request workflows:** keep the approval for first-time contributors.
 - Labels the issue forms use: `bug` and `enhancement` exist already; create `neonos`.
 
+## Search engines
+
+Title, description, link preview and structured data are in `index.html`; `public/about/index.html` is the page with text. `robots.txt` and `sitemap.xml` are in
+`public/`. They all name `neon.ruhrbin.site`: change them if the address changes.
+
 ## Notes on the domain
 
 A `CNAME` file is not needed: with a workflow, GitHub uses the domain from the settings.

@@ -1,6 +1,20 @@
-# NEON PROTOCOL
+# NEON PROTOCOL: learn Linux by playing a cyberpunk 3D browser game
 
 ### ▶ [Play it in your browser](https://neon.ruhrbin.site)
+
+[![NEON PROTOCOL, a 3D browser game that teaches Linux](public/media/neon-protocol-link-preview.png)](https://neon.ruhrbin.site)
+
+[![Publish](https://github.com/RuHRabin/neon-protocol/actions/workflows/deploy.yml/badge.svg)](https://github.com/RuHRabin/neon-protocol/actions/workflows/deploy.yml)
+
+**A free, open-source game for learning the Linux command line.** Practise `ls`, `cd`, `cat`, `find`, `grep`, `cp`, `mv`, `rm`, `chmod`, `chown` and `sudo` in a safe,
+simulated terminal, inside a first-person 3D story. It runs in the browser: nothing to install, no account.
+
+| | |
+| --- | --- |
+| ![Linux terminal in the game, with ls and cat, an objective and a hint](public/media/neon-protocol-linux-terminal.webp) | ![Server racks in the abandoned data center](public/media/neon-protocol-data-center.webp) |
+| ![Security checkpoint under red alarm lamps](public/media/neon-protocol-security-facility.webp) | ![A mission solved with grep and a pipe in the bash-style shell](public/media/neon-protocol-grep-mission.webp) |
+
+## The story
 
 **A cyberpunk 3D adventure that teaches Linux.** Sector 9, 2089. NEXUS's security AI, WARDEN, has
 locked the district down. You are the newest operator of Null Sector, an unregistered crew hiding
@@ -106,9 +120,9 @@ and people's rights to find your way around.
 
 **NeonOS**: a simulated Linux system written for the game: files, owners and permissions, a
 bash-style shell (quotes, variables, wildcards, pipes, redirection, `&&` `||` `;`), Tab completion,
-history, small scripts, and 24 commands with manual pages (12 in the Hideout, five more in the Data Center, seven for permissions in the Security Facility).
-Its output was checked against real bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11 and sudo 1.9 (783 of 783
-recorded cases identical). The differences that remain are listed in
+history, small scripts, and 31 commands with manual pages (12 in the Hideout, five more in the Data Center, seven for permissions in the Security Facility, seven for networking, most of them only in the practice sandbox so far).
+Its output was checked against real bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11, sudo 1.9,
+iproute2 6.1 and OpenSSH 9.6 (1,086 recorded cases). The differences that remain are listed in
 [COMMANDS.md](docs/COMMANDS.md).
 
 **Missions check what you did, never what you typed.** Any correct method passes. You cannot fail:

@@ -6,6 +6,7 @@
 - `ip`, `ping`, `ssh`, `scp`, `hostname` and `ssh-keygen` over a simulated network, checked against real machines, and a practice network in the codex
   sandbox. `exit` and Ctrl+D log out.
 - `/dev/null` works in redirections.
+- A page about the game at `/about/`, better previews for shared links, and a sitemap for search engines.
 - A calmer message while the game loads over a slow connection.
 
 ## 0.0.16
