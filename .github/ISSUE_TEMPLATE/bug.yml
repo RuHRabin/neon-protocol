@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in the game doesn't work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone else see it?
+      placeholder: |
+        1. Continue a game in the Data Center
+        2. Open the terminal and type …
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report from the game
+      description: "Title screen → System check → Copy report. It holds the version, the browser and the graphics card, nothing personal. If the game doesn't start: your browser and its version."
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Screenshot, or anything else

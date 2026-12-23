@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tests/smoke/output/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+tests/audio-output/
+tests/review-output/

@@ -1,0 +1,26 @@
+name: A command differs from real Linux
+description: NeonOS printed or did something a real terminal wouldn't
+labels: [neonos]
+body:
+  - type: textarea
+    id: typed
+    attributes:
+      label: What did you type?
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: neonos
+    attributes:
+      label: What did NeonOS print?
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: real
+    attributes:
+      label: What does a real terminal print?
+      description: Please include the tool's version (for example `ls --version`), and check the list of intended differences in docs/COMMANDS.md.
+      render: text
+    validations:
+      required: true

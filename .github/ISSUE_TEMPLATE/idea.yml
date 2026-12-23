@@ -1,0 +1,20 @@
+name: Idea
+description: A suggestion for the game, a mission or a command
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Who does it help, and how?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Your part
+      options:
+        - label: I would like to work on it myself
