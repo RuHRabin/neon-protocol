@@ -1,0 +1,274 @@
+/**
+ * One playthrough: which location the player is in, the ops terminal's machine, the operator's session on it, mission progress,
+ * XP, commands learned and world flags. Built fresh or from a save; turns itself back into one.
+ * No DOM and no three.js, so it is unit-tested directly.
+ */
+import { Session, Shell, runningClock, type Machine, type RunResult } from '../sim/index';
+import type { Clock } from '../sim/machine';
+import { buildMachine } from '../sim/image';
+import { HIDEOUT_START, NULL_OPS } from '../content/hideout/null-ops';
+import { ACTS, ALL_MISSIONS } from '../content/acts';
+import { ensureFiles } from '../game/missions/files';
+import { evaluate, newProgress, nextHint, parseProgress, repairMission, startMission } from '../game/missions/engine';
+import type { MissionDef, MissionEvent, MissionProgress } from '../game/missions/types';
+import { SAVE_VERSION, SaveError, type SaveData } from '../game/save';
+import { commandsIn } from '../game/codex';
+import { REGISTRY } from '../sim/index';
+
+import { STATIONS } from '../content/stations';
+import type { LocationId } from '../world/locations/location';
+import { BUILD_LABEL } from './version';
+
+const KNOWN_COMMANDS: ReadonlySet<string> = new Set(REGISTRY.keys());
+
+/** A machine outside the Hideout, with the operator's login on it. */
+export interface Station {
+  machine: Machine;
+  session: Session;
+  shell: Shell;
+}
+
+export interface PlayerPlace {
+  x: number;
+  z: number;
+  yaw: number;
+}
+
+export class GameSession {
+  readonly missions = new Map<string, MissionProgress>();
+  xp = 0;
+  readonly learned = new Set<string>();
+  readonly world = new Set<string>();
+  playMs = 0;
+  location: LocationId = 'hideout';
+  /** Machines outside the Hideout used so far, by host name. Built on first use; saved from then on. */
+  readonly stations = new Map<string, Station>();
+  /** Where the player stood when this session was loaded (null for a new game). */
+  place: PlayerPlace | null = null;
+  doors: string[] = [];
+  shell: Shell;
+  /** Codex: successful uses per command, and the things read in the world. */
+  readonly uses = new Map<string, number>();
+  readonly read = new Set<string>();
+
+  private constructor(
+    readonly machine: Machine,
+    readonly session: Session,
+    readonly defs: readonly MissionDef[] = ALL_MISSIONS,
+  ) {
+    this.shell = new Shell(session);
+    for (const d of defs) this.missions.set(d.id, newProgress(d));
+  }
+
+  static fresh(now: () => number = Date.now): GameSession {
+    const machine = buildMachine(NULL_OPS, runningClock(HIDEOUT_START, now));
+    return new GameSession(machine, new Session(machine, 1000));
+  }
+
+  /** Throws SaveError if any part is damaged; nothing half-loads. */
+  static fromSave(s: SaveData, now: () => number = Date.now): GameSession {
+    const ms = s.machines['null-ops'];
+    if (!ms) throw new SaveError('The save has no ops-terminal machine.');
+    const machine = buildMachine(NULL_OPS, runningClock(ms.simNow, now));
+    try {
+      machine.vfs.restore(ms.vfs);
+    } catch {
+      throw new SaveError('The save is damaged (the terminal’s filesystem).');
+    }
+    const session = new Session(machine, 1000);
+    session.restore(ms.session);
+    const g = new GameSession(machine, session);
+    for (const d of g.defs) if (s.missions[d.id]) g.missions.set(d.id, parseProgress(d, s.missions[d.id]));
+    g.xp = s.xp;
+    g.location = s.location ?? 'hideout';
+    for (const [host, m] of Object.entries(s.machines)) {
+      if (host === 'null-ops' || !STATIONS[host]) continue;
+      const st = g.buildStation(host, m.simNow, now);
+      try {
+        st.machine.vfs.restore(m.vfs);
+      } catch {
+        throw new SaveError(`The save is damaged (the filesystem of ${host}).`);
+      }
+      st.session.restore(m.session);
+      g.stations.set(host, st);
+    }
+    s.learned.forEach((c) => g.learned.add(c));
+    s.world.forEach((w) => g.world.add(w));
+    g.playMs = s.playMs;
+    g.place = s.player;
+    g.doors = s.doors;
+    for (const [k, v] of Object.entries(s.codex?.uses ?? {})) g.uses.set(k, v);
+    (s.codex?.read ?? []).forEach((r) => g.read.add(r));
+    return g;
+  }
+
+  toSave(player: PlayerPlace, doors: string[]): SaveData {
+    return {
+      v: SAVE_VERSION,
+      savedAt: new Date().toISOString(),
+      build: BUILD_LABEL,
+      playMs: Math.round(this.playMs),
+      location: this.location,
+      player: { x: round(player.x), z: round(player.z), yaw: round(player.yaw) },
+      doors,
+      xp: this.xp,
+      learned: [...this.learned],
+      world: [...this.world],
+      missions: Object.fromEntries(this.missions),
+      machines: Object.fromEntries(
+        [['null-ops', this] as const, ...this.stations].map(([host, m]) => [host, { simNow: m.machine.clock.now(), vfs: m.machine.vfs.snapshot(), session: m.session.snapshot() }]),
+      ),
+      codex: { uses: Object.fromEntries(this.uses), read: [...this.read] },
+    };
+  }
+
+  /** The machine `host`, switched on the first time it is used. */
+  station(host: string): Station {
+    let s = this.stations.get(host);
+    if (!s) {
+      s = this.buildStation(host, this.machine.clock.now(), Date.now);
+      this.stations.set(host, s);
+    }
+    return s;
+  }
+
+  /** File ages count back from the start of the story; the clock then runs from `simNow`. */
+  private buildStation(host: string, simNow: number, now: () => number): Station {
+    const image = STATIONS[host]?.image;
+    if (!image) throw new Error(`no machine called ${host}`);
+    let clock: Clock = { now: () => HIDEOUT_START };
+    const machine = buildMachine(image, { now: () => clock.now() });
+    clock = runningClock(simNow, now);
+    const session = new Session(machine, 1000);
+    return { machine, session, shell: new Shell(session) };
+  }
+
+  /** Runs a line on any machine and checks the active mission. `echo`: what ECHO put back, if anything. */
+  runOn(host: string, line: string): { result: RunResult; events: MissionEvent[]; echo: string | null } {
+    const result = this.on(host).shell.execute(line);
+    this.count(line, result);
+    const a = this.active();
+    // check first: a file that was moved to the right place is progress, not damage
+    const events = this.check();
+    const now = this.active();
+    const echo = now && now.def === a?.def && now.def.machine === host ? repairMission(now.def, now.p, { ...this.on(host), world: this.world }) : null;
+    return { result, events, echo };
+  }
+
+  private count(line: string, result: RunResult): void {
+    if (result.exit === 0) for (const c of commandsIn(line, KNOWN_COMMANDS)) this.uses.set(c, (this.uses.get(c) ?? 0) + 1);
+  }
+
+  /** Every command on the machines the player has used so far (the codex lists these). */
+  commandNames(): string[] {
+    const all = new Set(this.shell.commandNames());
+    for (const s of this.stations.values()) for (const n of s.shell.commandNames()) all.add(n);
+    return [...all];
+  }
+
+  def(id: string): MissionDef | undefined {
+    return this.defs.find((d) => d.id === id);
+  }
+
+  /** The mission in progress, if any. */
+  active(): { def: MissionDef; p: MissionProgress } | null {
+    for (const d of this.defs) {
+      const p = this.missions.get(d.id)!;
+      if (p.status === 'active') return { def: d, p };
+    }
+    return null;
+  }
+
+  /** The next mission waiting to be briefed, if any. */
+  nextAvailable(): MissionDef | null {
+    for (const d of this.defs) {
+      const p = this.missions.get(d.id)!;
+      if (p.status === 'available') return d;
+      if (p.status === 'active') return null;
+    }
+    return null;
+  }
+
+  start(id: string): void {
+    const p = this.missions.get(id);
+    const def = this.def(id);
+    if (!p || !def || p.status !== 'available') return;
+    const { machine } = this.on(def.machine);
+    if (def.files) ensureFiles(machine, def.files);
+    startMission(p, machine.clock.now());
+  }
+
+  /** A machine and the operator's login on it: the ops terminal, or one elsewhere. */
+  on(host: string): Station {
+    return host === 'null-ops' ? this : this.station(host);
+  }
+
+  /** ?scene=datacenter and ?scene=security visits: the acts before that place are behind you. */
+  finishAct(act: number): void {
+    for (const d of ACTS[act]!.missions) {
+      const p = this.missions.get(d.id)!;
+      p.status = 'complete';
+      p.current = d.objectives.length;
+      d.applyOnComplete?.(this.on(d.machine).machine);
+      for (const o of d.objectives) if (o.sets) this.world.add(o.sets);
+      if (d.worldReaction) this.world.add(d.worldReaction);
+      d.learned.forEach((l) => this.learned.add(l.command));
+    }
+  }
+
+  /** Runs a command line from the terminal and checks the active mission against the result. */
+  run(line: string): { result: RunResult; events: MissionEvent[] } {
+    return this.runOn('null-ops', line);
+  }
+
+  /** Checks the active mission; applies completion (machine changes, XP, learned, world flag). */
+  check(): MissionEvent[] {
+    const a = this.active();
+    if (!a) return [];
+    const { machine, session } = this.on(a.def.machine);
+    const events = evaluate(a.def, a.p, { machine, session, world: this.world });
+    for (const e of events) {
+      if (e.type === 'objective') {
+        const sets = a.def.objectives[e.index]!.sets;
+        if (sets) this.world.add(sets);
+        continue;
+      }
+      a.def.applyOnComplete?.(machine);
+      this.xp += e.xp;
+      a.def.learned.forEach((l) => this.learned.add(l.command));
+      if (a.def.worldReaction) this.world.add(a.def.worldReaction);
+    }
+    return events;
+  }
+
+  /** An action in the world (throwing a breaker, opening the hatch): record it, then check. */
+  setFlag(flag: string): MissionEvent[] {
+    this.world.add(flag);
+    return this.check();
+  }
+
+  /** Something read in the world (unlocks its codex entry). True if it was new. */
+  recordRead(id: string): boolean {
+    if (this.read.has(id)) return false;
+    this.read.add(id);
+    return true;
+  }
+
+  /** Missions finished, as a set of ids. */
+  done(): Set<string> {
+    return new Set([...this.missions.entries()].filter(([, p]) => p.status === 'complete').map(([id]) => id));
+  }
+
+  hint(): { level: number; text: string } | null {
+    const a = this.active();
+    return a ? nextHint(a.def, a.p) : null;
+  }
+
+  tick(realMs: number): void {
+    this.playMs += realMs;
+    const a = this.active();
+    if (a) a.p.playedMs += realMs;
+  }
+}
+
+const round = (v: number) => Math.round(v * 1000) / 1000;
