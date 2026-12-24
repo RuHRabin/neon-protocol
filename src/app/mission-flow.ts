@@ -395,7 +395,10 @@ export class MissionFlow {
     const next = this.game.nextAvailable();
     const hideoutDone = ACTS[0]!.missions.every((m) => this.game.missions.get(m.id)?.status === 'complete');
     const lines: string[] = [];
-    if (!next) lines.push('Every operation there is so far is complete. The Network District is the next act, still being built.');
+    if (!next) {
+      const inside = this.game.location === 'network';
+      lines.push(inside ? 'No operations here yet: they are still being built. Look around, and practise on the network.' : 'Every operation there is so far is complete. The Network District is open to explore, up in the lift at the checkpoint.');
+    }
     else if (next.machine === this.host_) lines.push('No operation running.', `Kestrel has the next one ready: “${next.title}”. Leave the terminal (Esc) and use it again to hear it.`);
     else {
       if (this.host_ === 'null-ops' && hideoutDone && next.id === ACTS[1]!.missions[0]!.id) lines.push('The Hideout act is complete. The hatch is open.');

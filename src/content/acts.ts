@@ -43,7 +43,7 @@ export const ACTS: readonly Act[] = [
     missions: SECURITY_MISSIONS,
     ending: {
       lead: 'The ring is yours. The alarm is silent, the cameras rest, and WARDEN has to ask before it does anything here. The lift to the street is unlocked. It goes to the Network District, and to Mira.',
-      next: 'The Network District is the next act, and it isn’t built yet. All three places stay open: finish reading, practise on the machines, and keep your save.',
+      next: 'The lift is at the checkpoint, and it answers now. The Network District is open to explore, with a real network to practise on. Its operations are still being built, so keep your save.',
       back: 'Back to the Security Facility',
     },
   },

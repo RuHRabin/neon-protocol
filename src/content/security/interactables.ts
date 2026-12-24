@@ -114,7 +114,7 @@ export function describeSecurity(id: string, v: WorldView): InteractionView | nu
       if (has('key-room-open')) return { label: 'Key room', verb: 'Look', text: 'The door has sunk into the floor. It’s warm inside, and it hums.' };
       return base;
     case 'sf_lift':
-      if (calm) return { label: 'Lift to the street', verb: 'Call the lift', text: 'It answers: a hum, a long way up. The display says “NETWORK DISTRICT”. Not tonight, but soon.' };
+      if (has('ring-ours')) return { label: 'Lift to the street', verb: 'Go up to the Network District', kind: 'action' };
       return base;
     case 'sf_scanner':
       if (calm) return { ...base, text: 'The frames are blue now. They still read badges, faces and heartbeats. They ask you what to do about it.' };

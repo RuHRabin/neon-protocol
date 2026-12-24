@@ -7,12 +7,13 @@
 [![Publish](https://github.com/RuHRabin/neon-protocol/actions/workflows/deploy.yml/badge.svg)](https://github.com/RuHRabin/neon-protocol/actions/workflows/deploy.yml)
 
 **A free, open-source game for learning the Linux command line.** Practise `ls`, `cd`, `cat`, `find`, `grep`, `cp`, `mv`, `rm`, `chmod`, `chown` and `sudo` in a safe,
-simulated terminal, inside a first-person 3D story. It runs in the browser: nothing to install, no account.
+simulated terminal, and go from machine to machine with `ping`, `ssh` and `scp`, inside a first-person 3D story. It runs in the browser: nothing to install, no account.
 
 | | |
 | --- | --- |
 | ![Linux terminal in the game, with ls and cat, an objective and a hint](public/media/neon-protocol-linux-terminal.webp) | ![Server racks in the abandoned data center](public/media/neon-protocol-data-center.webp) |
 | ![Security checkpoint under red alarm lamps](public/media/neon-protocol-security-facility.webp) | ![A mission solved with grep and a pipe in the bash-style shell](public/media/neon-protocol-grep-mission.webp) |
+| ![A street of neon signs in the rain](public/media/neon-protocol-network-district.webp) | ![Going from one machine to another with ssh and ping](public/media/neon-protocol-ssh.webp) |
 
 ## The story
 
@@ -20,13 +21,13 @@ simulated terminal, inside a first-person 3D story. It runs in the browser: noth
 locked the district down. You are the newest operator of Null Sector, an unregistered crew hiding
 under the city, and the only way back up is through the terminal.
 
-You walk a first-person, fully lit underground hideout, the dead data center beyond it and NEXUS's own security facility, and every mission is a real problem on a
+You walk a first-person, fully lit underground hideout, the dead data center beyond it, NEXUS's own security facility and a street in the rain, and every mission is a real problem on a
 simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
 the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
 
-> **Status: v0.0.17.** Three of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
-> Data Center** and the **NEXUS Security Facility**, fifteen operations from `pwd` to `sudo`. The Network District is next: its commands
-> are ready to try in the codex sandbox. See [the roadmap](docs/ROADMAP.md).
+> **Status: v0.0.18.** Three of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
+> Data Center** and the **NEXUS Security Facility**, fifteen operations from `pwd` to `sudo`. The **Network District** is open
+> to explore, with several machines joined by a network; its operations come next. See [the roadmap](docs/ROADMAP.md).
 
 ---
 
@@ -74,6 +75,7 @@ mission? The game has three hints for every step, and there is a full
 | `?scene=hideout` | skip the title, continue the last save, wherever it is (`&new`: new game, `&intro`: play the intro first) |
 | `?scene=datacenter` | visit the Data Center without finishing the first act: nothing you do there is saved, and your saves aren't touched |
 | `?scene=security` | the same for the Security Facility |
+| `?scene=network` | the same for the Network District |
 | `?scene=terminal` | only the terminal: no 3D, works without WebGL (a practice machine, not saved) |
 | `?scene=opsfloor` | a fixed view of the ops floor (**1/2/3** views, **B** benchmark, **T** terminal) |
 | `?quality=low\|medium\|high` | force a quality preset |
@@ -98,6 +100,10 @@ log into, and things to read. It changes as you play: racks wake, screens come b
 room with its camera wall, a ransacked records room, six holding cells, and the key room at the end. Two more machines,
 and people's rights to find your way around.
 
+**The Network District (Act 4, open to explore)**: up in the open air for the first time. A street of neon signs, a noodle stall, a radio repair
+shop, a telephone exchange and Junction 8, all in the rain. Three machines to sit down at and more behind them: go from one to the next with `ssh`,
+send files with `scp`. Its operations are not there yet.
+
 **Fifteen operations**, from "where am I?" to borrowing somebody else's rights:
 
 | # | Operation | You learn | The world changes |
@@ -120,9 +126,9 @@ and people's rights to find your way around.
 
 **NeonOS**: a simulated Linux system written for the game: files, owners and permissions, a
 bash-style shell (quotes, variables, wildcards, pipes, redirection, `&&` `||` `;`), Tab completion,
-history, small scripts, and 31 commands with manual pages (12 in the Hideout, five more in the Data Center, seven for permissions in the Security Facility, seven for networking, most of them only in the practice sandbox so far).
-Its output was checked against real bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11, sudo 1.9,
-iproute2 6.1 and OpenSSH 9.6 (1,086 recorded cases). The differences that remain are listed in
+history, small scripts, and 31 commands with manual pages (12 in the Hideout, five more in the Data Center, seven for permissions in the Security Facility); the Network District adds seven for networking.
+Its output was checked against real bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11 and sudo 1.9 (1,086 recorded cases,
+with iproute2 6.1 and OpenSSH 9.6 for the network). The differences that remain are listed in
 [COMMANDS.md](docs/COMMANDS.md).
 
 **Missions check what you did, never what you typed.** Any correct method passes. You cannot fail:
@@ -220,7 +226,7 @@ npm run check       # type check, lint, unit tests, production build, browser sm
 How the code is organised, how to add a mission or a command, and how a release is checked:
 the [Developer guide](docs/DEVELOPMENT.md).
 
-**Tests:** 1473 unit tests and 299 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+**Tests:** 1504 unit tests and 319 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
 
 ---
 

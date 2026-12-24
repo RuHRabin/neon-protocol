@@ -21,6 +21,8 @@ import { UiSound } from '../../src/engine/ui-sound.ts';
 import { HideoutSoundscape } from '../../src/world/locations/hideout/soundscape.ts';
 import { DataCenterSoundscape } from '../../src/world/locations/datacenter/soundscape.ts';
 import { SecuritySoundscape } from '../../src/world/locations/security/soundscape.ts';
+import { NetworkSoundscape } from '../../src/world/locations/network/soundscape.ts';
+import { FAULTY, neonLevel } from '../../src/world/locations/network/lights.ts';
 import { RING_EVENTS as SF_RING_EVENTS } from '../../src/world/locations/security/reactions.ts';
 import { RELAY_EVENTS } from '../../src/world/locations/datacenter/reactions.ts';
 import type { LocationSoundscape } from '../../src/world/kit/soundscape-base.ts';
@@ -297,5 +299,26 @@ await render('sf-ring-taken', 9, (_u, _s, at, engine) => {
   at(0.1, () => sc.ringEvent('taken', front));
   for (const [name, t] of SF_RING_EVENTS) at(0.1 + t, () => sc.ringEvent(name, front));
 });
+
+// ---- the Network District: rain, neon, and the junction
+const ndMeta = JSON.parse(readFileSync('public/models/network/network-meta.json', 'utf8')) as { interactables: { id: string; pos: [number, number, number] }[] };
+const ndSound = (e: AudioEngine, ears = { x: 0, z: -12 }) => {
+  const sc = new NetworkSoundscape(e, { markers: new Map(), interactables: ndMeta.interactables, signLevel: (id, t) => neonLevel(t, 1, FAULTY[id] ?? 0) });
+  sc.ears = ears;
+  return sc;
+};
+for (const [name, zone, x, z] of [['nd-room-lift', 'nd_lift', 0, -1.2], ['nd-room-street', 'nd_street', 0, -12], ['nd-room-stall', 'nd_street', -2.6, -7.7], ['nd-room-hotel-sign', 'nd_street', -2.8, -20.5], ['nd-room-exchange', 'nd_exchange', 7.5, -10], ['nd-room-shop', 'nd_shop', -8, -16], ['nd-room-junction', 'nd_junction', 0, -26.5]] as const) {
+  await renderRoom(name, zone, { ears: { x, y: 1.6, z }, build: (e) => ndSound(e, { x, z }) });
+}
+const ndShot = (name: string, seconds: number, f: (sc: NetworkSoundscape) => void) =>
+  render(name, seconds, (_u, _s, at, engine) => {
+    const sc = ndSound(engine);
+    at(0.1, () => f(sc));
+  });
+await ndShot('nd-steps-wet', 0.8, (sc) => sc.footstep(0, -12, 'walk', false));
+await ndShot('nd-relays', 1.4, (sc) => sc.relays(front));
+await ndShot('nd-far-voice', 5, (sc) => sc.farVoice(front));
+await ndShot('nd-drip', 0.8, (sc) => sc.drip(front));
+await ndShot('nd-far-train', 6.5, (sc) => sc.farTrain(front));
 
 if (!ONLY) console.log(`wav files in ${OUT}`);

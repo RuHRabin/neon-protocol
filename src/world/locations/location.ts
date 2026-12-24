@@ -5,9 +5,9 @@
 import type * as THREE from 'three';
 import type { LocationMeta } from './meta';
 
-export type LocationId = 'hideout' | 'datacenter' | 'security';
+export type LocationId = 'hideout' | 'datacenter' | 'security' | 'network';
 
-export const LOCATION_IDS: readonly LocationId[] = ['hideout', 'datacenter', 'security'];
+export const LOCATION_IDS: readonly LocationId[] = ['hideout', 'datacenter', 'security', 'network'];
 
 export interface LocationWorld {
   readonly scene: THREE.Scene;

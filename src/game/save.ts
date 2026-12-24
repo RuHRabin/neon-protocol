@@ -6,6 +6,7 @@
  * Everything read back is validated: a damaged or hand-edited save is refused with a clear
  * message, never half-loaded. Saves stay on the player's device; nothing is uploaded.
  */
+import type { NetSnapshot } from '../sim/network/network';
 import type { SessionSnapshot, VfsSnapshot } from '../sim/index';
 import type { MissionProgress } from './missions/types';
 import { parseCodex, type CodexSave } from './codex';
@@ -14,13 +15,15 @@ export const SAVE_VERSION = 1;
 export const SLOTS = [1, 2, 3] as const;
 export type Slot = (typeof SLOTS)[number];
 /** The plan's budget for one save. */
-export const SAVE_BUDGET_BYTES = 100 * 1024;
+export const SAVE_BUDGET_BYTES = 150 * 1024;
 
 export interface MachineSave {
   /** Simulated clock at save time (ms). */
   simNow: number;
   vfs: VfsSnapshot;
   session: SessionSnapshot;
+  /** Its network cards and roads (M8b); only machines that have any. */
+  net?: NetSnapshot;
 }
 
 export interface SaveData {
@@ -30,7 +33,7 @@ export interface SaveData {
   build: string;
   playMs: number;
   /** Which location the player is in. Optional: older saves are all in the Hideout. */
-  location?: 'hideout' | 'datacenter' | 'security';
+  location?: 'hideout' | 'datacenter' | 'security' | 'network';
   player: { x: number; z: number; yaw: number };
   doors: string[];
   xp: number;
@@ -84,7 +87,7 @@ export function parseSave(text: string): SaveData {
     savedAt: typeof o.savedAt === 'string' ? o.savedAt : new Date(0).toISOString(),
     build: typeof o.build === 'string' ? o.build : 'unknown',
     playMs: o.playMs,
-    location: o.location === 'datacenter' || o.location === 'security' ? o.location : 'hideout',
+    location: o.location === 'datacenter' || o.location === 'security' || o.location === 'network' ? o.location : 'hideout',
     player: { x: p.x, z: p.z, yaw: p.yaw },
     doors: o.doors,
     xp: Math.floor(o.xp),

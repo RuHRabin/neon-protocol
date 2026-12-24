@@ -11,7 +11,7 @@ const THIRD_PARTY: [string, string, string][] = [
 ];
 
 const MADE_HERE = [
-  'The Hideout, the Data Center and the Security Facility: modelled, lit and baked by script in Blender.',
+  'The Hideout, the Data Center, the Security Facility and the Network District: modelled, lit and baked by script in Blender.',
   'Every sound and the music: synthesized in code while you play. No recordings.',
   'Surface textures, screens and holograms: drawn in code.',
   'NeonOS, the simulated Linux system: written for the game and checked against the real tools.',

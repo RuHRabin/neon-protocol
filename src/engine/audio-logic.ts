@@ -113,6 +113,20 @@ export const WATCH_NEXT: readonly (readonly number[])[] = [
   [0, 1],
 ];
 
+/** The Network District's chords (M8b): open fifths and ninths, tired but kind. MIDI notes. */
+export const STREET_CHORDS: readonly (readonly number[])[] = [
+  [29, 48, 53, 56, 63], // F minor 7: rain
+  [37, 44, 53, 56, 60], // D flat major 7
+  [32, 48, 51, 55, 58], // A flat major 9
+  [34, 46, 53, 56, 60], // B flat minor 9: somebody else is awake
+];
+export const STREET_NEXT: readonly (readonly number[])[] = [
+  [1, 2],
+  [2, 3],
+  [0, 3],
+  [0, 1],
+];
+
 export const midiToHz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
 /** Small deterministic random source (mulberry32). */

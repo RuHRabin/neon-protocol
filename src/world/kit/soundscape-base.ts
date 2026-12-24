@@ -20,8 +20,9 @@ export interface RoomTone {
   reverb: number;
 }
 
-/** tile = a data center's raised floor: hollow underneath. polished = hard stone, a clean heel (Security Facility). */
-export type Surface = 'concrete' | 'water' | 'rug' | 'tile' | 'polished';
+/** tile = a data center's raised floor: hollow underneath. polished = hard stone, a clean heel (Security Facility).
+ * wet = a street in the rain: a sole on stone with a thin splash. water = a real puddle. */
+export type Surface = 'concrete' | 'water' | 'wet' | 'rug' | 'tile' | 'polished';
 
 /** The tables one location plays from. */
 export interface SoundData {
@@ -292,6 +293,10 @@ export abstract class LocationSoundscape {
     if (surface === 'water') {
       a.burst({ bus: 'sfx', filter: 'bandpass', freq: 2200 * pitch, sweepTo: 900, q: 0.8, duration: 0.24, gain: 0.32 * loud, attack: 0.01, reverb: 0.3, priority: 1 });
       a.burst({ bus: 'sfx', filter: 'highpass', freq: 4000, duration: 0.12, gain: 0.12 * loud, delay: 0.04, priority: 0.8 });
+    } else if (surface === 'wet') {
+      a.burst({ bus: 'sfx', filter: 'bandpass', freq: 780 * pitch, q: 1.1, duration: 0.09, gain: 0.26 * loud, attack: 0.004, reverb: 0.25, priority: 1 });
+      a.tone({ bus: 'sfx', freq: 92 * pitch, to: 52, duration: 0.07, gain: 0.26 * loud, priority: 1 });
+      a.burst({ bus: 'sfx', filter: 'bandpass', freq: 1900 * pitch, sweepTo: 1100, q: 0.9, duration: 0.16, gain: 0.09 * loud, attack: 0.02, delay: 0.03, reverb: 0.25, priority: 0.7 });
     } else if (surface === 'tile') {
       // a raised floor: a short hard tap and a low hollow knock from the space below
       a.burst({ bus: 'sfx', filter: 'bandpass', freq: 900 * pitch, q: 1.4, duration: 0.06, gain: 0.22 * loud, reverb: 0.25, priority: 1 });

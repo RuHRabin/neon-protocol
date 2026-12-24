@@ -157,7 +157,7 @@ rejected" when the file holds a wrong one.
 `tests/unit/m5.test.ts` plays each mission with real commands in NeonOS:
 
 - the intended path; following only the typed level-3 hints; the whole act in one session
-  (XP = sum of all missions, the end save stays under the 100 KB budget and reloads);
+  (XP = sum of all missions, the end save stays under the 150 KB budget and reloads);
 - alternatives: relative paths, standing deeper inside a folder, reading every log, making
   folders one at a time, `>>` instead of `>`, `cat < file`;
 - wrong attempts: wrong folders and case, decoys, folders instead of files, the expired code,

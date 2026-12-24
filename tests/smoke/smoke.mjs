@@ -15,7 +15,7 @@
  * appearance only. Frame rates measured here say nothing about real hardware.
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -2076,12 +2076,10 @@ try {
     await shot('112-checkpoint-after.png');
     const lift = pos('sf_lift');
     await lookAt(lift[0], lift[2] + 1.0, lift);
-    await page.keyboard.press('e');
-    await page.waitForTimeout(300);
-    check('M7c: the lift answers now', /NETWORK DISTRICT/.test((await page.textContent('body')) ?? ''));
+    check('M7c: the lift answers now, and offers the way up', /Network District/.test((await page.textContent('.hud-prompt')) ?? ''));
     await use('sf_gate_terminal');
     await typing();
-    check('M7c: ECHO says that the next act is still being built', /Network District is the next act, still being built/.test(await echo()));
+    check('M7c: ECHO says that the district is open, up in the lift', /Network District is open to explore, up in the lift/.test(await echo()));
     await leave();
     await page.reload();
     await ready();
@@ -2117,6 +2115,142 @@ try {
     await page.click('.pm .np-btn >> text=Run benchmark');
     const bench = await page.evaluate(() => new Promise((r) => window.addEventListener('neon:benchmark', (e) => r(e.detail), { once: true })));
     check(`M7c medium: with every reaction on${after ? ' and the alarm gone' : ''}, the busiest frame stays within 150 draw calls and 40,000 triangles`, errors.length === 0 && bench.peakCalls > 0 && bench.peakCalls <= 150 && bench.peakTriangles < 40000, `${bench.peakCalls} draw calls, ${bench.peakTriangles} triangles`);
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- M8b: the Network District
+  if (existsSync(join(OUT, 'act3-save.json'))) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    const nd = JSON.parse(readFileSync(join(ROOT, 'public/models/network/network-meta.json'), 'utf8'));
+    const sf = JSON.parse(readFileSync(join(ROOT, 'public/models/security/security-meta.json'), 'utf8'));
+    const pos = (id, m = nd) => m.interactables.find((i) => i.id === id).pos;
+    const G = () => page.evaluate(() => window.__NEON__);
+    const ready = (where) => page.waitForFunction((w) => window.__NEON__?.explore?.zone && window.__NEON__.explore.location === w && window.__NEON_DEBUG__?.teleport && window.__NEON__.game?.flow && !window.__NEON__.travel?.busy, where, { timeout: 120000 });
+    const lookAt = async (x, z, [tx, ty, tz]) => {
+      await page.evaluate((a) => window.__NEON_DEBUG__.teleport(...a), [x, z, Math.atan2(-(tx - x), -(tz - z)), Math.atan2(ty - 1.62, Math.hypot(tx - x, tz - z))]);
+      await page.waitForTimeout(350);
+    };
+    const walk = async (ms) => {
+      await page.keyboard.down('w');
+      await page.waitForTimeout(ms);
+      await page.keyboard.up('w');
+      await page.waitForTimeout(150);
+    };
+    const shot = (n) => page.screenshot({ path: join(OUT, n) });
+    const type = async (...lines) => {
+      for (const line of lines) {
+        await page.keyboard.type(line, { delay: 2 });
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(200);
+      }
+    };
+    const output = async () => (await page.textContent('.term.is-open .term__output')) ?? '';
+    const use = async (id, dx, dz) => {
+      const p = pos(id);
+      await lookAt(p[0] + dx, p[2] + dz, p);
+      await page.keyboard.press('e');
+      await page.waitForSelector('.term.is-open .echo', { timeout: 5000 });
+      await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 5000 });
+    };
+    const leave = async () => {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.__NEON__?.state === 'location', null, { timeout: 3000 });
+    };
+    await page.addInitScript((s) => {
+      if (localStorage.getItem('neon-protocol:save:last')) return;
+      localStorage.setItem('neon-protocol:save:1', s);
+      localStorage.setItem('neon-protocol:save:last', '1');
+    }, readFileSync(join(OUT, 'act3-save.json'), 'utf8'));
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug`);
+    await ready('security');
+    const lift = pos('sf_lift', sf);
+    await lookAt(lift[0], lift[2] + 1.0, lift);
+    await page.keyboard.press('e');
+    await ready('network');
+    await page.waitForTimeout(900);
+    const arr = await G();
+    check('M8b: the checkpoint\'s lift goes up to the Network District, and the game is saved', arr.explore.zone === 'nd_lift' && arr.game.lastSave?.reason === 'arrived' && arr.explore.drawn.join() === 'nd_lift', JSON.stringify({ zone: arr.explore.zone, drawn: arr.explore.drawn }));
+    await lookAt(0, -1.2, pos('door_nd_lift'));
+    await page.keyboard.press('e');
+    await page.waitForTimeout(1200);
+    await walk(2600);
+    const out = (await G()).explore;
+    check('M8b: the lift opens and the player walks out into the rain', out.zone === 'nd_street' && out.drawn.includes('nd_junction') && !out.drawn.includes('nd_exchange'), `${out.zone}: ${out.drawn.join()}`);
+    check('M8b: its own sound runs: wet steps, rain, neon, the junction', out.audio?.zone === 'nd_street' && out.audio.lastSurface === 'wet' && out.audio.loops >= 8, JSON.stringify({ zone: out.audio?.zone, surface: out.audio?.lastSurface, loops: out.audio?.loops }));
+    await lookAt(0.6, -5.2, [-0.6, 2.2, -20]);
+    await shot('120-nd-cable-street.png');
+
+    // ---- the kiosk: more than one machine
+    await use('nd_kiosk_terminal', -1.0, 0);
+    await type('hostname', 'ping -c 2 radio', 'ssh radio', 'hostname', 'exit', 'ssh junction-8');
+    const k = await output();
+    check('M8b: from the kiosk: ping answers, ssh goes to another machine and exit comes back', (await G()).game.flow.host === 's9-kiosk' && /2 received, 0% packet loss/.test(k) && /runner@s9-radio/.test(k) && /Connection to .*radio.* closed/.test(k), k.slice(-300));
+    check('M8b: junction-8 is there, and turns the key down', /Permission denied/.test(k), k.slice(-200));
+    await shot('121-nd-kiosk-terminal.png');
+    await type('scp WELCOME.txt radio:sent.txt');
+    await leave();
+
+    // ---- the shop, through its door; the file sent over the wire is there
+    const sd = pos('door_nd_shop');
+    await lookAt(sd[0] + 1.1, sd[2], sd);
+    await page.keyboard.press('e');
+    await page.waitForTimeout(1000);
+    await walk(1500);
+    check('M8b: the radio shop can be entered', (await G()).explore.zone === 'nd_shop', JSON.stringify((await G()).explore.pos));
+    const st = pos('nd_shop_terminal');
+    const bench = nd.bench.positions.filter((p) => p[0] < -5 && p[0] > -11.8 && p[2] < -12.5 && p[2] > -19.3).sort((a, b) => Math.hypot(a[0] - st[0], a[2] - st[2]) - Math.hypot(b[0] - st[0], b[2] - st[2]))[0];
+    const d = Math.hypot(bench[0] - st[0], bench[2] - st[2]);
+    await use('nd_shop_terminal', ((bench[0] - st[0]) / d) * 1.05, ((bench[2] - st[2]) / d) * 1.05);
+    await type('ls', 'sudo ip link set eth1 up', 'ping -c 1 old-set');
+    const r = await output();
+    check('M8b: the file sent from the kiosk lies on the shop\'s machine, and Juno\'s second card can be switched on', /sent\.txt/.test(r) && /1 received/.test(r), r.slice(-300));
+    await leave();
+
+    // ---- on foot through the arch to the junction
+    await lookAt(0, -21.5, [0, 1.6, -30]);
+    await walk(2200);
+    const j = (await G()).explore;
+    check('M8b: the arch leads to Junction 8', j.zone === 'nd_junction', JSON.stringify(j.pos));
+    await lookAt(-3.6, -25.2, [1.2, 2.6, -31]);
+    await shot('122-nd-junction-8.png');
+
+    await page.reload();
+    await ready('network');
+    const rl = await G();
+    check('M8b: after a reload you are still here, doors as you left them', rl.explore.zone === 'nd_junction' && rl.explore.doors.door_nd_lift === 1 && rl.explore.doors.door_nd_shop === 1, JSON.stringify(rl.explore.pos));
+    await use('nd_kiosk_terminal', -1.0, 0);
+    await type('ssh radio ls');
+    check('M8b: and so is the file on the other machine', /sent\.txt/.test(await output()));
+    await leave();
+    await lookAt(0, -1.25, pos('nd_exit'));
+    await page.keyboard.press('e');
+    await ready('security');
+    await page.waitForTimeout(500);
+    const back = await G();
+    check('M8b: the lift goes back down to the checkpoint', back.explore.zone === 'sf_check', JSON.stringify(back.explore.pos));
+    check('M8b: the district was taken off the graphics card', back.travel.left.textures <= 3 && back.travel.left.geometries <= 3, JSON.stringify(back.travel.left));
+    check('M8b: no console errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  for (const quality of ['low', 'medium', 'high']) {
+    const { ctx, page, errors } = await open({ width: 1280, height: 720 }, `${BASE}?scene=network&quality=${quality}&debug&bench=6`);
+    await page.waitForFunction(() => window.__NEON__?.explore?.zone && window.__NEON_DEBUG__, null, { timeout: 120000 });
+    await page.evaluate(() => window.__NEON_DEBUG__.teleport(0.6, -5.2, 0.08, 0.03));
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: join(OUT, `123-nd-street-${quality}.png`) });
+    check(`M8b ${quality}: a visit straight to the Network District loads without errors`, errors.length === 0 && (await hooks(page)).travel.visit === true, errors.join(' | '));
+    if (quality !== 'high') {
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+      await page.click('.pm .np-btn >> text=Run benchmark');
+      const bench = await page.evaluate(() => new Promise((r) => window.addEventListener('neon:benchmark', (e) => r(e.detail), { once: true })));
+      check(`M8b ${quality}: the busiest frame of the whole route, every door open, stays within 150 draw calls and 40,000 triangles`, bench.peakCalls > 0 && bench.peakCalls <= 150 && bench.peakTriangles < 40000, `${bench.peakCalls} draw calls, ${bench.peakTriangles} triangles`);
+      check(`M8b ${quality}: the benchmark names the place`, /Network District, full route/.test(bench.report));
+    }
     await ctx.close();
   }
 

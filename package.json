@@ -1,6 +1,6 @@
 {
   "name": "neon-protocol",
-  "version": "0.0.17",
+  "version": "0.0.18",
   "description": "Learn Linux by playing: a cyberpunk 3D browser game with a safe, simulated terminal",
   "keywords": ["linux", "learn-linux", "linux-commands", "terminal", "command-line", "bash", "educational-game", "browser-game", "cyberpunk", "threejs", "webgl", "typescript"],
   "scripts": {
@@ -15,6 +15,7 @@
     "bake:hideout": "python3 tools/blender/hideout.py --samples 1024 --out public/models/hideout",
     "bake:datacenter": "python3 tools/blender/datacenter.py --out public/models/datacenter",
     "bake:security": "python3 tools/blender/security.py --out public/models/security",
+    "bake:network": "python3 tools/blender/network.py --out public/models/network",
     "fixtures": "node tools/fixtures/gen-coreutils.mjs",
     "fixtures:permissions": "sudo node tools/fixtures/gen-permissions.mjs",
     "fixtures:network": "sudo node tools/fixtures/gen-network.mjs",
