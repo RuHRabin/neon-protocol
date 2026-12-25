@@ -7,6 +7,7 @@ import type { Session } from '../machine';
 import { isSimError, SimError, STRERROR } from '../errors';
 import { Vfs } from '../vfs';
 import type { CommandSpec, Effect, Login } from '../commands/types';
+import { expandBraces } from './braces';
 import { expandWord } from './expand';
 import { parse, type Pipeline, type SimpleCommand } from './parser';
 import { ShellSyntaxError, wordText } from './lexer';
@@ -169,7 +170,7 @@ function runSimple(cmd: SimpleCommand, sh: Session, registry: Registry, io: Io, 
     assigns.push([raw.slice(0, eq), expandWord(valueParts, sh, { glob: false }).join(' ')]);
   }
 
-  const argv = words.flatMap((w) => expandWord(w, sh));
+  const argv = words.flatMap(expandBraces).flatMap((w) => expandWord(w, sh));
 
   // ---- redirections
   let stdin = io.stdin;

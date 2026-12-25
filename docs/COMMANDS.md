@@ -129,6 +129,7 @@ The Network District's machines have every program of the earlier acts and the s
 | --- | --- | --- |
 | Quoting | `'single'`, `"double $VAR"`, `back\ slash` | same rules as bash |
 | Variables | `$HOME`, `${USER}`, `$?`, `$$`, `$0` | `NAME=value` sets a variable; `NAME=value cmd` only for that command |
+| Braces | `mkdir -p site/{css,js}`, `touch log{1..3}.txt` | lists and ranges (`{01..10}`, `{a..e}`, `{1..9..2}`); the names don't have to exist, unlike with wildcards |
 | Home | `~`, `~/notes` | `~user` not supported yet |
 | Wildcards | `*.txt`, `file?.log`, `[a-c]*`, `*/` | hidden files only match patterns starting with `.`; no match leaves the pattern as typed (bash default) |
 | Pipes | `ls -l \| cat -n` | |
