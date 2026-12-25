@@ -271,14 +271,16 @@ export const rmdir: CommandSpec = {
       const last = parts(op).at(-1) ?? '';
       const abs = sh.machine.vfs.locate(sh.cwd, op, sh.cred);
       try {
-        if (last === '.' || last === '..') throw new SimError('EINVAL', abs);
+        if (op === '') throw new SimError('ENOENT', abs);
+        if (last === '.') throw new SimError('EINVAL', abs);
+        if (last === '..') throw new SimError('ENOTEMPTY', abs); // it holds at least the folder named before it
         // NeonOS keeps you out of a deleted folder: the one you stand in (or one above it) can't go.
         if (sh.cwd === abs || sh.cwd.startsWith(abs === '/' ? '/' : abs + '/')) throw new SimError('EBUSY', abs);
         sh.machine.vfs.rmdir(abs, sh.cred);
         if (opt.flags.has('v')) ctx.out(`rmdir: removing directory, '${op}'\n`);
       } catch (e) {
         if (isSimError(e)) {
-          ctx.err(`rmdir: failed to remove ${curly(op)}: ${STRERROR[e.code]}\n`);
+          ctx.err(`rmdir: failed to remove '${op}': ${STRERROR[e.code]}\n`);
           status = 1;
           continue;
         }
