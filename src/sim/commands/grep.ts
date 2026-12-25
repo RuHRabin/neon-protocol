@@ -111,9 +111,9 @@ export const grep: CommandSpec = {
 
     const invert = f.has('v');
     const quiet = f.has('q');
-    const count = f.has('c');
     const listMatching = f.has('l');
     const listOthers = f.has('L');
+    const count = f.has('c') && !listMatching && !listOthers; // -l and -L win over -c
     const only = f.has('o');
     const numbers = f.has('n');
     const recursive = f.has('r') || f.has('R');
@@ -122,7 +122,6 @@ export const grep: CommandSpec = {
     const sep = paint(C.sep, ':');
 
     let matchedAny = false;
-    let listedAny = false;
     let error = false;
     let stop = false; // -q: the first match ends everything
     const complain = (msg: string) => {
@@ -179,11 +178,9 @@ export const grep: CommandSpec = {
       if (count) ctx.out(`${withName ? paint(C.file, shown) + sep : ''}${hits}\n`);
       if (listMatching && hits > 0) {
         ctx.out(`${paint(C.file, shown)}\n`);
-        listedAny = true;
       }
       if (listOthers && hits === 0) {
         ctx.out(`${paint(C.file, shown)}\n`);
-        listedAny = true;
       }
     };
 
@@ -255,7 +252,7 @@ export const grep: CommandSpec = {
 
     if (quiet && matchedAny) return 0;
     if (error) return 2;
-    if (listOthers) return listedAny ? 0 : 1;
+    // -L too: the status says whether a line matched, not whether a name was printed
     return matchedAny ? 0 : 1;
   },
 };

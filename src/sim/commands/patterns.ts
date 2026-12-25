@@ -39,10 +39,21 @@ function bracket(text: string, i: number): { re: string; end: number } | null {
     j++;
   }
   let body = '';
+  // inside a POSIX bracket, a backslash is an ordinary character
+  const escape = (ch: string) => ('\\][^-'.includes(ch) ? `\\${ch}` : ch);
   let first = true;
   while (j < text.length) {
     const c = text[j]!;
     if (c === ']' && !first) return { re: `[${neg ? '^' : ''}${body}]`, end: j + 1 };
+    const to = text[j + 2];
+    if (text[j + 1] === '-' && to !== undefined && to !== ']' && !(to === '[' && text[j + 3] === ':')) {
+      // a range has to go up: [a-z], not [z-a]
+      if (c > to) throw new PatternError('Invalid range end');
+      body += `${escape(c)}-${escape(to)}`;
+      first = false;
+      j += 3;
+      continue;
+    }
     first = false;
     if (c === '[' && text[j + 1] === ':') {
       const close = text.indexOf(':]', j + 2);
@@ -54,8 +65,7 @@ function bracket(text: string, i: number): { re: string; end: number } | null {
       j = close + 2;
       continue;
     }
-    // inside a POSIX bracket, a backslash is an ordinary character
-    body += c === '\\' || c === ']' || c === '[' || c === '^' ? `\\${c}` : c;
+    body += escape(c);
     j++;
   }
   return null;
@@ -156,6 +166,8 @@ export function posixRegex(pattern: string, extended: boolean): RegexResult {
     if (end < 0) return null;
     const body = pattern.slice(i, end);
     if (!/^\d*(,\d*)?$/.test(body) || body === '' || body === ',') return null;
+    const [min, max] = body.split(',');
+    if (max && Number(min) > Number(max)) throw new PatternError('Invalid content of \\{\\}');
     return { q: `{${body.startsWith(',') ? '0' + body : body}}`, end: end + closer.length };
   };
 
@@ -199,6 +211,8 @@ export function posixRegex(pattern: string, extended: boolean): RegexResult {
       continue;
     }
     if (c === '[') {
+      // the usual slip: [:digit:] without the second pair of brackets
+      if (/^\[:[^\]]*:\]/.test(pattern.slice(i))) throw new PatternError('character class syntax is [[:space:]], not [:space:]');
       const b = bracket(pattern, i);
       if (!b) throw new PatternError(i === pattern.length - 1 ? 'Invalid regular expression' : 'Unmatched [, [^, [:, [., or [=');
       out += b.re;
