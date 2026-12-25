@@ -2,17 +2,17 @@
  * Shell parser: tokens → a small syntax tree.
  *   script   := and_or ( ';' and_or )*
  *   and_or   := pipeline ( ('&&' | '||') pipeline )*
- *   pipeline := command ( '|' command )*
+ *   pipeline := command ( ( '|' | '|&' ) command )*
  *   command  := ( word | redirect )+
  * Syntax errors use bash's wording.
  */
 import { lex, ShellSyntaxError, type Operator, type Token, type WordPart } from './lexer';
 
-export type RedirectOp = '>' | '>>' | '<' | '2>' | '2>>' | '2>&1';
+export type RedirectOp = '>' | '>>' | '<' | '2>' | '2>>' | '2>&1' | '>&2';
 
 export interface Redirect {
   op: RedirectOp;
-  /** Missing only for 2>&1. */
+  /** Missing only for 2>&1 and >&2. */
   target?: WordPart[];
 }
 
@@ -32,7 +32,11 @@ export interface AndOr {
 
 export type Script = AndOr[];
 
-const REDIRECTS: Operator[] = ['>', '>>', '<', '2>', '2>>', '2>&1'];
+/** Every way to write a redirection → what it does, in order. "&> f" is "> f 2>&1". */
+const REDIRECTS: Partial<Record<Operator, RedirectOp[]>> = {
+  '>': ['>'], '1>': ['>'], '>|': ['>'], '>>': ['>>'], '1>>': ['>>'], '<': ['<'], '2>': ['2>'], '2>>': ['2>>'],
+  '&>': ['>', '2>&1'], '&>>': ['>>', '2>&1'], '2>&1': ['2>&1'], '>&2': ['>&2'], '1>&2': ['>&2'],
+};
 
 function near(t: Token | undefined): ShellSyntaxError {
   const what = !t ? 'newline' : t.kind === 'op' ? t.op : t.parts.map((p) => p.text).join('');
@@ -52,18 +56,20 @@ export function parse(line: string): Script {
       if (t.kind === 'word') {
         cmd.words.push(t.parts);
         i++;
-      } else if (REDIRECTS.includes(t.op)) {
-        i++;
-        if (t.op === '2>&1') {
-          cmd.redirects.push({ op: '2>&1' });
+        continue;
+      }
+      const ops = REDIRECTS[t.op];
+      if (!ops) break;
+      i++;
+      for (const op of ops) {
+        if (op === '2>&1' || op === '>&2') {
+          cmd.redirects.push({ op });
           continue;
         }
         const target = peek();
         if (!target || target.kind !== 'word') throw near(target);
-        cmd.redirects.push({ op: t.op as RedirectOp, target: target.parts });
+        cmd.redirects.push({ op, target: target.parts });
         i++;
-      } else {
-        break;
       }
     }
     if (cmd.words.length === 0 && cmd.redirects.length === 0) {
@@ -76,7 +82,9 @@ export function parse(line: string): Script {
 
   const pipeline = (): Pipeline => {
     const p: Pipeline = { commands: [command()] };
-    while (peek()?.kind === 'op' && (peek() as { op: Operator }).op === '|') {
+    for (let t = peek(); t?.kind === 'op' && (t.op === '|' || t.op === '|&'); t = peek()) {
+      // "a |& b" also sends a's errors into the pipe, like "a 2>&1 | b"
+      if (t.op === '|&') p.commands.at(-1)!.redirects.push({ op: '2>&1' });
       i++;
       p.commands.push(command());
     }

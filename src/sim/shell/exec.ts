@@ -182,6 +182,10 @@ function runSimple(cmd: SimpleCommand, sh: Session, registry: Registry, io: Io, 
       stderr = stdout;
       continue;
     }
+    if (r.op === '>&2') {
+      stdout = stderr;
+      continue;
+    }
     const targets = expandWord(r.target!, sh);
     if (targets.length !== 1) {
       io.stderr(`bash: ${wordText(r.target!)}: ambiguous redirect\n`);
