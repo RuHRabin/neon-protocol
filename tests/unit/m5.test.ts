@@ -229,11 +229,11 @@ describe('rmdir (added in M5 so a mistaken folder can be undone)', () => {
     const s = sh();
     run(s, 'mkdir -p a/b');
     run(s, 'touch f');
-    expect(run(s, 'rmdir a').out).toBe("rmdir: failed to remove ‘a’: Directory not empty\n");
-    expect(run(s, 'rmdir f').out).toBe("rmdir: failed to remove ‘f’: Not a directory\n");
-    expect(run(s, 'rmdir nope').out).toBe("rmdir: failed to remove ‘nope’: No such file or directory\n");
-    expect(run(s, 'rmdir .').out).toBe("rmdir: failed to remove ‘.’: Invalid argument\n");
-    expect(run(s, 'rmdir /opt').out).toBe("rmdir: failed to remove ‘/opt’: Directory not empty\n");
+    expect(run(s, 'rmdir a').out).toBe("rmdir: failed to remove 'a': Directory not empty\n");
+    expect(run(s, 'rmdir f').out).toBe("rmdir: failed to remove 'f': Not a directory\n");
+    expect(run(s, 'rmdir nope').out).toBe("rmdir: failed to remove 'nope': No such file or directory\n");
+    expect(run(s, 'rmdir .').out).toBe("rmdir: failed to remove '.': Invalid argument\n");
+    expect(run(s, 'rmdir /opt').out).toBe("rmdir: failed to remove '/opt': Directory not empty\n");
     expect(run(s, 'rmdir').out).toMatch(/missing operand/);
     expect(run(s, 'rmdir -v a/b a').out).toBe("rmdir: removing directory, 'a/b'\nrmdir: removing directory, 'a'\n");
     expect(run(s, 'ls').out).not.toMatch(/\ba\b/);
@@ -243,7 +243,7 @@ describe('rmdir (added in M5 so a mistaken folder can be undone)', () => {
     expect(run(s, 'rmdir /home/kestrel').out).toMatch(/Permission denied|Directory not empty/);
     run(s, 'mkdir x');
     run(s, 'cd x');
-    expect(run(s, 'rmdir ../x').out).toBe("rmdir: failed to remove ‘../x’: Device or resource busy\n");
+    expect(run(s, 'rmdir ../x').out).toBe("rmdir: failed to remove '../x': Device or resource busy\n");
     run(s, 'cd ..');
     expect(run(s, 'rmdir x').code).toBe(0);
   });
