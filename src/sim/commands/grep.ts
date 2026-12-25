@@ -7,7 +7,6 @@
  * searched in name order (real grep -r follows disk order, which looks random).
  */
 import { isSimError, STRERROR } from '../errors';
-import { Vfs } from '../vfs';
 import type { CommandSpec } from './types';
 import { getopt } from './getopt';
 import { helpText } from './manpages';
@@ -237,7 +236,7 @@ export const grep: CommandSpec = {
         search(ctx.stdin, '(standard input)', forced ?? manyFiles);
         continue;
       }
-      const abs = Vfs.abs(sh.cwd, op);
+      const abs = vfs.locate(sh.cwd, op, sh.cred);
       let isDir: boolean;
       try {
         isDir = vfs.stat(abs, sh.cred).type === 'dir';

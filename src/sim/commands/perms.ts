@@ -74,7 +74,7 @@ function walkAll(ctx: CommandContext, operands: string[], w: Walker): number {
     }
     if (w.contentsFirst) self();
   };
-  for (const op of operands) visit(op, Vfs.abs(ctx.sh.cwd, op));
+  for (const op of operands) visit(op, vfs.locate(ctx.sh.cwd, op, cred));
   return ok ? 0 : 1;
 }
 

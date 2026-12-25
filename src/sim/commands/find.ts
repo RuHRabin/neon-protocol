@@ -339,7 +339,7 @@ export const find: CommandSpec = {
         status = 1;
         continue;
       }
-      visit(p, Vfs.abs(sh.cwd, p), 0);
+      visit(p, vfs.locate(sh.cwd, p, sh.cred), 0);
     }
     return status;
   },

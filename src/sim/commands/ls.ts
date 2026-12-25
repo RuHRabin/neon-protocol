@@ -117,7 +117,7 @@ export const ls: CommandSpec = {
     const files: Entry[] = [];
     const dirs: { display: string; abs: string }[] = [];
     for (const op of operands) {
-      const abs = Vfs.abs(sh.cwd, op);
+      const abs = vfs.locate(sh.cwd, op, sh.cred);
       try {
         if (op === '') throw new SimError('ENOENT');
         const st = vfs.stat(abs, sh.cred);
