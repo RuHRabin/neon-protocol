@@ -132,8 +132,8 @@ The Network District's machines have every program of the earlier acts and the s
 | Braces | `mkdir -p site/{css,js}`, `touch log{1..3}.txt` | lists and ranges (`{01..10}`, `{a..e}`, `{1..9..2}`); the names don't have to exist, unlike with wildcards |
 | Home | `~`, `~/notes` | `~user` not supported yet |
 | Wildcards | `*.txt`, `file?.log`, `[a-c]*`, `*/` | hidden files only match patterns starting with `.`; no match leaves the pattern as typed (bash default) |
-| Pipes | `ls -l \| cat -n` | |
-| Redirection | `>`, `>>`, `<`, `2>`, `2>>`, `2>&1` | files are created before the command runs, as in bash |
+| Pipes | `ls -l \| cat -n` | `\|&` sends errors through the pipe too |
+| Redirection | `>`, `>>`, `<`, `2>`, `2>>`, `2>&1`, `>&2`, `&>`, `&>>`, `>\|` | files are created before the command runs, as in bash; `1>` is the same as `>` |
 | Lists | `a; b`, `a && b`, `a \|\| b` | |
 | Comments | `echo hi # note` | |
 

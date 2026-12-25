@@ -11,7 +11,9 @@ export interface WordPart {
   quote: QuoteKind;
 }
 
-export type Operator = '|' | '||' | '&&' | ';' | ';;' | '>' | '>>' | '<' | '2>' | '2>>' | '2>&1' | '&';
+export type Operator =
+  | '|' | '|&' | '||' | '&&' | ';' | ';;' | '&'
+  | '>' | '>>' | '>|' | '<' | '1>' | '1>>' | '2>' | '2>>' | '&>' | '&>>' | '2>&1' | '>&2' | '1>&2';
 
 export type Token = { kind: 'word'; parts: WordPart[] } | { kind: 'op'; op: Operator };
 
@@ -22,7 +24,10 @@ export class ShellSyntaxError extends Error {
   }
 }
 
-const OPERATORS: Operator[] = ['2>&1', '2>>', '||', '&&', ';;', '>>', '2>', '|', ';', '>', '<', '&'];
+/** Longer ones first: "&>>" must not be read as "&" and ">>". */
+const OPERATORS: Operator[] = [
+  '2>&1', '1>&2', '1>>', '2>>', '&>>', '>&2', '|&', '||', '&&', '&>', ';;', '>>', '>|', '1>', '2>', '|', ';', '>', '<', '&',
+];
 
 export function lex(line: string): Token[] {
   const tokens: Token[] = [];
@@ -59,10 +64,10 @@ export function lex(line: string): Token[] {
     // comment: only at the start of a word
     if (c === '#' && parts === null && buf.length === 0) break;
 
-    // operators (only outside a word, or they end it); "2>" only when "2" starts a word
-    if (!(c === '2' && (parts !== null || buf.length > 0))) {
+    // operators (only outside a word, or they end it); "1>" and "2>" only when the number starts a word
+    if (!((c === '1' || c === '2') && (parts !== null || buf.length > 0))) {
       const op = OPERATORS.find((o) => line.startsWith(o, i));
-      if (op && (op[0] !== '2' || (parts === null && buf.length === 0))) {
+      if (op) {
         endWord();
         tokens.push({ kind: 'op', op });
         i += op.length;
