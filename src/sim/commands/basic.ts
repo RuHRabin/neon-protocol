@@ -66,7 +66,7 @@ export const cd: CommandSpec = {
     } else {
       target = args[0];
     }
-    const abs = Vfs.abs(sh.cwd, target);
+    const abs = sh.machine.vfs.locate(sh.cwd, target, sh.cred);
     try {
       const st = sh.machine.vfs.stat(abs, sh.cred);
       if (st.type !== 'dir') {
@@ -126,7 +126,7 @@ export const cat: CommandSpec = {
       }
       try {
         if (op === '') throw new SimError('ENOENT');
-        text += sh.machine.vfs.readFile(Vfs.abs(sh.cwd, op), sh.cred);
+        text += sh.machine.vfs.readFile(sh.machine.vfs.locate(sh.cwd, op, sh.cred), sh.cred);
       } catch (e) {
         if (isSimError(e)) {
           // flush what we have so far so output and errors keep their order
@@ -214,9 +214,9 @@ export const mkdir: CommandSpec = {
     const verbose = opt.flags.has('v');
     let status = 0;
     for (const op of opt.operands) {
-      const abs = Vfs.abs(sh.cwd, op);
+      const abs = vfs.locate(sh.cwd, op.replace(/\/+$/, '') || op, sh.cred); // mkdir doesn't mind a "/" at the end
       try {
-        if (opt.flags.has('p')) {
+        if (opt.flags.has('p') && op !== '') {
           // create each missing level, reporting it with -v
           const rel = op.startsWith('/');
           const comps = parts(op);
@@ -269,7 +269,7 @@ export const rmdir: CommandSpec = {
     let status = 0;
     for (const op of opt.operands) {
       const last = parts(op).at(-1) ?? '';
-      const abs = Vfs.abs(sh.cwd, op);
+      const abs = sh.machine.vfs.locate(sh.cwd, op, sh.cred);
       try {
         if (last === '.' || last === '..') throw new SimError('EINVAL', abs);
         // NeonOS keeps you out of a deleted folder: the one you stand in (or one above it) can't go.
@@ -312,13 +312,15 @@ export const touch: CommandSpec = {
     const sh = ctx.sh;
     let status = 0;
     for (const op of opt.operands) {
-      const abs = Vfs.abs(sh.cwd, op);
+      const abs = sh.machine.vfs.locate(sh.cwd, op, sh.cred);
       if (opt.flags.has('c') && !sh.machine.vfs.exists(abs, sh.cred)) continue;
       try {
+        if (op.endsWith('/') && !abs.endsWith('/.') && !sh.machine.vfs.exists(abs, sh.cred)) throw new SimError('ENOENT', abs); // touch makes files, not folders
         sh.machine.vfs.touch(abs, sh.cred);
       } catch (e) {
         if (isSimError(e)) {
-          ctx.err(`touch: cannot touch '${op}': ${STRERROR[e.code]}\n`);
+          const what = op.endsWith('/') ? 'setting times of' : 'cannot touch';
+          ctx.err(`touch: ${what} '${op}': ${STRERROR[e.code]}\n`);
           status = 1;
           continue;
         }

@@ -9,7 +9,7 @@
  */
 import { isSimError, STRERROR, type ErrCode } from '../errors';
 import { basename, parts } from '../path';
-import { Vfs, type Stat } from '../vfs';
+import type { Stat } from '../vfs';
 import type { CommandContext, CommandSpec } from './types';
 import { getopt } from './getopt';
 import { helpText } from './manpages';
@@ -76,7 +76,7 @@ function sourcesAndTarget(ctx: CommandContext, name: string, operands: string[])
   }
   const target = operands.at(-1)!;
   const sources = operands.slice(0, -1);
-  const tAbs = Vfs.abs(ctx.sh.cwd, target);
+  const tAbs = ctx.sh.machine.vfs.locate(ctx.sh.cwd, target, ctx.sh.cred);
   const intoDir = ctx.sh.machine.vfs.isDir(tAbs, ctx.sh.cred);
   if (sources.length > 1 && !intoDir) {
     const { err } = statOrNull(ctx, tAbs);
@@ -122,8 +122,8 @@ export const cp: CommandSpec = {
     };
 
     const copy = (src: string, dst: string): boolean => {
-      const sAbs = Vfs.abs(sh.cwd, src);
-      const dAbs = Vfs.abs(sh.cwd, dst);
+      const sAbs = vfs.locate(sh.cwd, src, sh.cred);
+      const dAbs = vfs.locate(sh.cwd, dst, sh.cred);
       const s = statOrNull(ctx, sAbs);
       if (!s.st) return fail(`cannot stat ${q(src)}: ${STRERROR[s.err!]}`);
       if (s.st.type === 'dir' && !recursive) return fail(`-r not specified; omitting directory ${q(src)}`);
@@ -158,6 +158,7 @@ export const cp: CommandSpec = {
 
       if (d.st && d.st.type === 'dir') return fail(`cannot overwrite directory ${q(dst)} with non-directory`);
       if (d.st && created.has(dAbs)) return fail(`will not overwrite just-created ${q(dst)} with ${q(src)}`);
+      if (!d.st && dst.endsWith('/')) return fail(`cannot create regular file ${q(dst)}: ${STRERROR.ENOTDIR}`);
       if (d.st && noClobber) return true;
       let content: string;
       try {
@@ -220,8 +221,8 @@ export const mv: CommandSpec = {
         fail(`cannot move ${q(src)} to ${q(dst)}: ${STRERROR.EBUSY}`);
         continue;
       }
-      const sAbs = Vfs.abs(sh.cwd, src);
-      const dAbs = Vfs.abs(sh.cwd, dst);
+      const sAbs = vfs.locate(sh.cwd, src, sh.cred);
+      const dAbs = vfs.locate(sh.cwd, dst, sh.cred);
       const s = statOrNull(ctx, sAbs);
       if (!s.st) {
         fail(`cannot stat ${q(src)}: ${STRERROR[s.err!]}`);
@@ -246,6 +247,10 @@ export const mv: CommandSpec = {
       }
       if (d.st && s.st.type !== 'dir' && d.st.type === 'dir') {
         fail(`cannot overwrite directory ${q(dst)} with non-directory`);
+        continue;
+      }
+      if (!d.st && s.st.type !== 'dir' && dst.endsWith('/')) {
+        fail(`cannot move ${q(src)} to ${q(dst)}: ${STRERROR.ENOTDIR}`);
         continue;
       }
       if (d.st && noClobber) {
@@ -354,7 +359,7 @@ export const rm: CommandSpec = {
         ok = fail(`refusing to remove '.' or '..' directory: skipping ${q(op)}`);
         continue;
       }
-      const abs = Vfs.abs(sh.cwd, op);
+      const abs = vfs.locate(sh.cwd, op, sh.cred);
       if (recursive && abs === '/') {
         ok = fail(`it is dangerous to operate recursively on ${q(op)}\nrm: use --no-preserve-root to override this failsafe`);
         continue;

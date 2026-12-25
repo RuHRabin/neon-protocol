@@ -4,7 +4,7 @@
  * stderr interleaved exactly as they happened.
  */
 import type { Session } from '../machine';
-import { isSimError, STRERROR } from '../errors';
+import { isSimError, SimError, STRERROR } from '../errors';
 import { Vfs } from '../vfs';
 import type { CommandSpec, Effect, Login } from '../commands/types';
 import { expandWord } from './expand';
@@ -188,7 +188,7 @@ function runSimple(cmd: SimpleCommand, sh: Session, registry: Registry, io: Io, 
       return 1;
     }
     const target = targets[0]!;
-    const abs = Vfs.abs(sh.cwd, target);
+    const abs = vfs.locate(sh.cwd, target, sh.cred);
     if (abs === '/dev/null') {
       // the place for output nobody wants; reading it gives nothing
       if (r.op === '<') stdin = fixed('');
@@ -202,6 +202,7 @@ function runSimple(cmd: SimpleCommand, sh: Session, registry: Registry, io: Io, 
       if (r.op === '<') {
         stdin = fixed(vfs.readFile(abs, sh.cred));
       } else {
+        if (target.endsWith('/') && !vfs.exists(abs, sh.cred)) throw new SimError('EISDIR', abs);
         const append = r.op === '>>' || r.op === '2>>';
         vfs.writeFile(abs, '', sh.cred, { append: true }); // create now, as bash does, so errors show before the command runs
         if (!append) vfs.writeFile(abs, '', sh.cred);

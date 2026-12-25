@@ -403,6 +403,22 @@ export class Vfs {
     return resolve(cwd, path);
   }
 
+  /**
+   * Resolve a path as typed, the way Linux looks it up. "nope/../logs" needs a folder nope, and
+   * "notes.txt/" needs notes.txt to be a folder. Where the way is broken, the result is a path that
+   * gives the right error whatever is done with it: "/x/." is "Not a directory" for a file x and
+   * "No such file or directory" when there is no x. A missing last name is fine: it may be about to be made.
+   */
+  locate(cwd: string, path: string, cred: Cred = ROOT): string {
+    if (path === '') return '/\0/.'; // no such name can exist
+    let abs = path.startsWith('/') ? '/' : cwd;
+    for (const p of parts(path)) {
+      if ((p === '.' || p === '..') && !this.isDir(abs, cred)) return `${abs}/.`;
+      abs = resolve(abs, p);
+    }
+    return path.endsWith('/') && this.exists(abs, cred) && !this.isDir(abs, cred) ? `${abs}/.` : abs;
+  }
+
   /** Every path in the tree (depth-first), for tests and save files. */
   listAll(abs = '/'): string[] {
     const out: string[] = [];
