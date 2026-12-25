@@ -173,9 +173,10 @@ export const echo: CommandSpec = {
     }
     let text = args.join(' ');
     if (escapes) {
-      const cut = text.indexOf('\\c');
-      if (cut >= 0) {
-        text = text.slice(0, cut);
+      // \c ends the output, but in \\c the first backslash belongs to the second one
+      const cut = /^(?:[^\\]|\\[^c])*?\\c/.exec(text);
+      if (cut) {
+        text = cut[0].slice(0, -2);
         newline = false;
       }
       text = text.replace(/\\(0[0-7]{0,3}|x[0-9a-fA-F]{1,2}|[abefnrtv\\])/g, (_, s: string) => {
