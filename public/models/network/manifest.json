@@ -1,0 +1,5 @@
+{
+  "_about": "Which files the Network District loads. The game reads this first; hosts that can't serve .glb files point 'scene' at an embedded-glTF .json copy instead (tools/gltf-embed.mjs). Lightmap file names are listed in the meta file.",
+  "scene": "network.glb",
+  "meta": "network-meta.json"
+}

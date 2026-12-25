@@ -32,6 +32,7 @@ import { h, wait } from '../ui/dom';
 import { buildCodexData, LORE } from './codex-data';
 import { LOCATIONS, PASSAGES } from './locations';
 import { describeDataCenter } from '../content/datacenter/interactables';
+import { describeNetwork } from '../content/network/interactables';
 import { describeSecurity } from '../content/security/interactables';
 import { releaseSurfaceTextures } from '../world/kit/surface-textures';
 import type { LocationId } from '../world/locations/location';
@@ -207,8 +208,8 @@ export class App {
     // ?scene=opsfloor opens the style frame (art review, screenshots).
     const params = new URLSearchParams(location.search);
     const scene = params.get('scene');
-    if (scene === 'opsfloor' || scene === 'hideout' || scene === 'datacenter' || scene === 'security') {
-      this.visit = scene === 'datacenter' || scene === 'security' ? scene : null;
+    if (scene === 'opsfloor' || scene === 'hideout' || scene === 'datacenter' || scene === 'security' || scene === 'network') {
+      this.visit = scene === 'datacenter' || scene === 'security' || scene === 'network' ? scene : null;
       this.fsm.go('title');
       this.startTime = performance.now();
       this.hooks.ready = true;
@@ -741,7 +742,7 @@ export class App {
     const explore = new ExploreController(LOCATIONS[id], this.host, this.handle!.renderer, PRESETS[this.preset], this.gpu, this.settings, this.systemReduced, this.sound, this.audio, {
       onTerminal: (item) => this.flow?.useConsole(item),
       onPause: () => this.openPause(),
-      describe: (item) => ({ hideout: describeInteractable, datacenter: describeDataCenter, security: describeSecurity })[id](item, this.worldView(game)),
+      describe: (item) => ({ hideout: describeInteractable, datacenter: describeDataCenter, security: describeSecurity, network: describeNetwork })[id](item, this.worldView(game)),
       onAction: (item) => {
         const to = PASSAGES[item];
         if (to) void this.travel(to);
@@ -840,14 +841,18 @@ export class App {
   }
 
   // ---------------------------------------------------------------- game and saves
-  /** ?scene=datacenter or security: the acts before it finished, standing there. Never saved. */
+  /** ?scene=datacenter, security or network: the acts before it finished, standing there. Never saved. */
   private openVisit(): GameSession {
     const game = GameSession.fresh();
     game.finishAct(0);
     for (const f of ['breaker-c-reset', 'hatch-opened']) game.world.add(f);
-    if (this.visit === 'security') {
+    if (this.visit === 'security' || this.visit === 'network') {
       game.finishAct(1);
       for (const f of ['tape-taken', 'valve-closed', 'relay-taken']) game.world.add(f);
+    }
+    if (this.visit === 'network') {
+      game.finishAct(2);
+      game.world.add('ring-taken');
     }
     game.location = this.visit ?? 'datacenter';
     this.game = game;

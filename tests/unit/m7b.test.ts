@@ -205,8 +205,8 @@ describe('its machines', () => {
     expect(Object.values(SF_TERMINALS).map((t) => t.image.hostname).sort()).toEqual(HOSTS);
     for (const h of HOSTS) expect(SF_ECHO[h]!.length).toBeGreaterThan(1);
     for (const id of Object.keys(SF_TERMINALS)) expect(meta.interactables.find((i) => i.id === id)?.kind).toBe('terminal');
-    expect(Object.keys(STATIONS).sort()).toEqual([...Object.keys(DC_MACHINES), ...HOSTS].sort());
-    expect(Object.keys(STATION_TERMINALS)).toHaveLength(4);
+    expect(Object.keys(STATIONS)).toEqual(expect.arrayContaining([...Object.keys(DC_MACHINES), ...HOSTS]));
+    expect(Object.keys(STATION_TERMINALS)).toEqual(expect.arrayContaining(Object.keys(SF_TERMINALS)));
   });
   it('have Act 3\u2019s commands; the ops terminal and the Data Center still do not', () => {
     const g = GameSession.fresh();
@@ -270,7 +270,7 @@ describe('codex and saves', () => {
     expect(back.location).toBe('security');
     expect(back.runOn('s9-gate-01', './lamps.sh').result.exit).toBe(0);
   });
-  it('stays inside the save budget with all five machines used, and every door of the game open', () => {
+  it('stays inside the save budget with every machine of the game used, and every door of the game open', () => {
     const g = GameSession.fresh();
     for (const h of Object.keys(STATIONS)) for (let i = 0; i < 100; i++) g.runOn(h, `grep -r relay /srv /var/log # ${i}`);
     const doors = ['hideout', 'datacenter', 'security'].flatMap((l) => load(l).doors.map((d) => d.id));

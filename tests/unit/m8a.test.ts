@@ -187,11 +187,12 @@ describe('keeping the network in a save', () => {
 });
 
 describe('around the commands', () => {
-  it('no machine of the story has them yet; exit works everywhere', () => {
+  it('only the Network District\u2019s machines have them; exit works everywhere', () => {
     for (const image of [NULL_OPS, ...Object.values(STATIONS).map((s) => s.image)]) {
       const m = buildMachine(image, fixedClock(0));
       const names = new Shell(new Session(m, 1000)).commandNames();
-      for (const c of ACT4) expect(names, `${image.hostname} ${c}`).not.toContain(c);
+      const district = Object.values(STATIONS).some((s) => s.image === image && s.net);
+      for (const c of ACT4) expect(names.includes(c), `${image.hostname} ${c}`).toBe(district);
       expect(names).toContain('exit');
     }
   });

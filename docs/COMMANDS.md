@@ -84,7 +84,7 @@ The Mainframe act adds
 
 ## Commands (Network District act)
 
-So far they are only in the codex **sandbox**, which has a small practice network: `gate` (a router), `board` (with
+The machines of the Network District have them, and so has the codex **sandbox**, with a small practice network of its own: `gate` (a router), `board` (with
 notices and logs), `kiosk` (answers `ping`, has no ssh), `lantern` (switched off) and `yard-cam` (behind an interface that is down). `exit` is a builtin, so
 every machine has it.
 
@@ -111,6 +111,17 @@ image (`MachineImage.commands`): the Hideout's ops terminal has the seven in its
 (`cat clear ls man mkdir rmdir touch`); a command that isn't installed gives
 `bash: rm: command not found`, and `help`, `man` and Tab completion only offer what is installed,
 like a real system without that package. The codex sandbox and the tests use every command.
+
+The Network District's machines have every program of the earlier acts and the seven network commands. What is on its network:
+
+| Machine | Address | What it does |
+| --- | --- | --- |
+| `s9-kiosk` | 10.20.1.10 | terminal in the street; ssh and scp with your key |
+| `s9-radio` | 10.20.1.20 | terminal in the radio shop; the same. A second card, `eth1`, is switched off |
+| `s9-exchange` | 10.20.1.1, 10.20.8.1 | terminal in the exchange; the same. The router between street and junction |
+| `noodles` | 10.20.1.30 | answers `ping`; refuses ssh connections |
+| `junction-8` | 10.20.8.8 | answers `ping`; doesn't accept your key |
+| `s9-lamps` | 10.20.8.40 | is in every `/etc/hosts` and doesn't exist |
 
 ## Shell syntax
 

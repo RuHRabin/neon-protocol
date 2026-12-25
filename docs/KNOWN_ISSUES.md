@@ -3,7 +3,7 @@
 ## Performance
 
 - **There is no benchmark from a wide range of computers yet.** The Low preset is made for 4 GB of memory and integrated graphics. The busiest moment
-  of any place takes at most 143 draw calls and about 28,400 triangles on Medium.
+  of any place takes at most 143 draw calls and about 33,200 triangles on Medium.
 - **Low has no antialiasing** and renders at 75 %: thin edges shimmer a little.
 - **Changing the quality reloads the place.** Your position and open doors are kept.
 - **Walking to another place loads it again** (a few MB). Only one is kept in memory.
@@ -26,6 +26,8 @@
 - **Characters appear as emblems and text.** There is no voice acting.
 - **No jumping.** Collision is a floor plan.
 
+- **Reflections on the wet road are drawn, not computed:** streaks under signs and lamps, and nothing else.
+
 ## The terminal
 
 - **Not every option exists.** What does is checked against bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11, sudo 1.9,
@@ -36,10 +38,11 @@
 - **sudo never asks for a password and gives no root shell.** Setuid is shown but has no effect.
 - **Sorting puts capitals first** (`C.UTF-8`), as on servers.
 
-- **The network commands are only in the codex sandbox so far.** `ping` shows its answers at once, `ssh` trusts new machines without asking and says
+- **The network is simulated:** `ping` shows its answers at once, `ssh` trusts new machines without asking and says
   so, and `ssh-keygen` makes no keys yet.
 
 ## Missions
 
+- **The Network District has no operations yet.** It is open to explore, and one door there stays shut.
 - **A finished operation can't be replayed on its own.** Start a new game in another slot.
 - **ECHO only puts back what the current operation needs.** Other files you delete stay deleted.

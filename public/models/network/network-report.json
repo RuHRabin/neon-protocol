@@ -1,0 +1,145 @@
+{
+  "blender": "5.3.1",
+  "samples": 384,
+  "scale": 1.0,
+  "lightmaps": {
+    "Static_nd_lift": {
+      "res": 256,
+      "seconds": 46.4,
+      "denoised": true,
+      "mean": 0.1705,
+      "peak": 8.3446,
+      "clipped_fraction": 0.0032
+    },
+    "Static_nd_street": {
+      "res": 1024,
+      "seconds": 708.7,
+      "denoised": true,
+      "mean": 0.2096,
+      "peak": 10.1559,
+      "clipped_fraction": 0.0247
+    },
+    "Static_nd_exchange": {
+      "res": 512,
+      "seconds": 141.7,
+      "denoised": true,
+      "mean": 0.3211,
+      "peak": 7.1992,
+      "clipped_fraction": 0.0056
+    },
+    "Static_nd_shop": {
+      "res": 512,
+      "seconds": 184.9,
+      "denoised": true,
+      "mean": 0.2028,
+      "peak": 8.9927,
+      "clipped_fraction": 0.0124
+    },
+    "Static_nd_junction": {
+      "res": 1024,
+      "seconds": 428.6,
+      "denoised": true,
+      "mean": 0.1521,
+      "peak": 7.1558,
+      "clipped_fraction": 0.0204
+    },
+    "Static_nd_den": {
+      "res": 512,
+      "seconds": 122.9,
+      "denoised": true,
+      "mean": 0.0943,
+      "peak": 2.2896,
+      "clipped_fraction": 0.0014
+    },
+    "Door_nd_lift": {
+      "res": 128,
+      "seconds": 11.0,
+      "denoised": true,
+      "mean": 0.3435,
+      "peak": 1.164,
+      "clipped_fraction": 0.0
+    },
+    "Door_nd_exchange": {
+      "res": 128,
+      "seconds": 11.3,
+      "denoised": true,
+      "mean": 0.3395,
+      "peak": 0.8659,
+      "clipped_fraction": 0.0
+    },
+    "Door_nd_shop": {
+      "res": 128,
+      "seconds": 5.1,
+      "denoised": true,
+      "mean": 0.2061,
+      "peak": 1.111,
+      "clipped_fraction": 0.0
+    },
+    "Door_nd_den": {
+      "res": 128,
+      "seconds": 3.7,
+      "denoised": true,
+      "mean": 0.0677,
+      "peak": 0.3602,
+      "clipped_fraction": 0.0
+    }
+  },
+  "uv": {
+    "Static_nd_lift": {
+      "loops": 872,
+      "coverage": 0.692,
+      "hidden_faces_removed": 10
+    },
+    "Static_nd_street": {
+      "loops": 20932,
+      "coverage": 0.556,
+      "hidden_faces_removed": 407
+    },
+    "Static_nd_exchange": {
+      "loops": 3624,
+      "coverage": 0.837,
+      "hidden_faces_removed": 35
+    },
+    "Static_nd_shop": {
+      "loops": 11964,
+      "coverage": 0.797,
+      "hidden_faces_removed": 76
+    },
+    "Static_nd_junction": {
+      "loops": 11202,
+      "coverage": 0.726,
+      "hidden_faces_removed": 210
+    },
+    "Static_nd_den": {
+      "loops": 5360,
+      "coverage": 0.897,
+      "hidden_faces_removed": 20
+    },
+    "Door_nd_lift": {
+      "loops": 264,
+      "coverage": 0.879
+    },
+    "Door_nd_exchange": {
+      "loops": 456,
+      "coverage": 0.882
+    },
+    "Door_nd_shop": {
+      "loops": 432,
+      "coverage": 0.904
+    },
+    "Door_nd_den": {
+      "loops": 264,
+      "coverage": 0.903
+    }
+  },
+  "triangles": {
+    "static": 27518,
+    "doors": 708,
+    "dynamic": 4884
+  },
+  "colliders": 84,
+  "interactables": 36,
+  "zones": 6,
+  "glb_bytes": 2702176,
+  "total_seconds": 1712.8
+}

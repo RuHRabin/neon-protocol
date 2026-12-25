@@ -48,6 +48,12 @@ export function emissiveMaterial(name: string): THREE.MeshBasicMaterial {
   else if (name.includes('red')) c.set('#ff3a2a').multiplyScalar(2.2); // emergency beacons (generator bay)
   else if (name.includes('strip')) c.set('#dbe9ff').multiplyScalar(2.4); // the Data Center's cold battens
   else if (name.includes('blue')) c.set('#6ea2ff').multiplyScalar(2.4); // racks and tape drives still on
+  // the Network District's signs and lamps: every colour but NEXUS's
+  else if (name === 'sign_warm') c.set('#ffb866').multiplyScalar(0.85); // a lit window: a room behind a curtain
+  else if (name.includes('warm')) c.set('#ffc070').multiplyScalar(2.4);
+  else if (name.includes('orange')) c.set('#ff7a2a').multiplyScalar(2.2);
+  else if (name.includes('green')) c.set('#46ffa0').multiplyScalar(1.7);
+  else if (name.includes('cold')) c.set('#dfe9ff').multiplyScalar(2.4);
   else if (name.includes('string')) c.set('#ffcf8a').multiplyScalar(2.4); // bunk-room string lights
   else c.set(PALETTE.cyan).multiplyScalar(1.8);
   return new THREE.MeshBasicMaterial({ name, color: c });

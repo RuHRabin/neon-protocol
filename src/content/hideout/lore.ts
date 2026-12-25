@@ -13,7 +13,7 @@ export interface LoreEntry {
   /** Paragraphs. */
   body: string[];
   unlock: LoreUnlock;
-  group: 'Sector 9' | 'People' | 'Found in the Hideout' | 'Found in the Data Center' | 'Found in the Security Facility';
+  group: 'Sector 9' | 'People' | 'Found in the Hideout' | 'Found in the Data Center' | 'Found in the Security Facility' | 'Found in the Network District';
 }
 
 const M = {

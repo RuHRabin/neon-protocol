@@ -9,6 +9,8 @@ export interface HaloSpot {
   at: THREE.Vector3;
   size: [number, number];
   opacity: number;
+  /** Its own colour, multiplied with the batch's: one batch can hold lamps of every colour. */
+  tint?: THREE.Color;
 }
 
 export class HaloBatch {
@@ -32,6 +34,7 @@ export class HaloBatch {
         position.set([s.at.x, s.at.y, s.at.z], (i * 4 + k) * 3);
         offset.set([(u - 0.5) * s.size[0], (v - 0.5) * s.size[1]], (i * 4 + k) * 2);
         uv.set([u, v], (i * 4 + k) * 2);
+        if (s.tint) colour.set([s.tint.r, s.tint.g, s.tint.b], (i * 4 + k) * 4);
       });
       index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
     });

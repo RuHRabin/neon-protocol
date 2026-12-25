@@ -17,7 +17,9 @@ export type SurfaceKind =
   // the Data Center
   | 'floor_tile' | 'panel_wall' | 'rack_front' | 'rack_back' | 'tape_shelf' | 'cooler' | 'pipe_wrap' | 'whiteboard'
   // the Security Facility
-  | 'sec_panel' | 'sec_floor' | 'locker_front';
+  | 'sec_panel' | 'sec_floor' | 'locker_front'
+  // the Network District (M8b)
+  | 'asphalt' | 'brick' | 'shutter' | 'frame_block';
 
 /** Real-world size one texture tile covers (UV0 is in metres): width, or [width, height]. */
 export const TILE_METRES: Record<SurfaceKind, number | [number, number]> = {
@@ -27,6 +29,7 @@ export const TILE_METRES: Record<SurfaceKind, number | [number, number]> = {
   floor_tile: 1.2, panel_wall: 1.2, rack_front: [2.4, 2.1], rack_back: [2.4, 2.1], tape_shelf: [1.2, 2.4],
   cooler: 1, pipe_wrap: 0.6, whiteboard: 1.2,
   sec_panel: [1.2, 2.4], sec_floor: 1.8, locker_front: [2.4, 2.1],
+  asphalt: 4, brick: 1.6, shutter: 1.2, frame_block: [2.4, 2.1],
 };
 
 function rng(seed: number): () => number {
@@ -534,6 +537,109 @@ const RECIPES: Record<SurfaceKind, Recipe> = {
         ctx.fillStyle = 'rgba(255,255,255,0.18)';
         ctx.fillRect(x + w * 0.05, s * 0.03, w * 0.03, s * 0.93);
       }
+    },
+  },
+  asphalt: {
+    // wet road: patched, cracked, and darker where the water stands
+    base: [66, 70, 80], vary: 0.42, octaves: [[2, 1], [5, 0.9], [48, 0.6]],
+    detail: (ctx, s) => {
+      const r = rng(21);
+      for (let i = 0; i < 900; i++) {
+        ctx.fillStyle = `rgba(${r() > 0.5 ? '170,180,200' : '10,12,16'},${0.05 + r() * 0.12})`;
+        ctx.fillRect(r() * s, r() * s, 1 + r() * 1.6, 1 + r() * 1.6);
+      }
+      for (let i = 0; i < 46; i++) { // standing water: many soft patches, no edges
+        const [x, y, a] = [r() * s, r() * s, s * (0.06 + r() * 0.16)];
+        for (const dx of [-s, 0, s]) for (const dy of [-s, 0, s]) { // puddles run over the tile's edge
+          const g = ctx.createRadialGradient(x + dx, y + dy, a * 0.3, x + dx, y + dy, a);
+          g.addColorStop(0, 'rgba(14,18,30,0.2)');
+          g.addColorStop(1, 'rgba(14,18,30,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(x + dx - a, y + dy - a, a * 2, a * 2);
+        }
+      }
+      ctx.strokeStyle = 'rgba(8,10,14,0.6)';
+      ctx.lineWidth = Math.max(1, s / 420);
+      for (let i = 0; i < 5; i++) {
+        let [x, y] = [s * (0.1 + r() * 0.8), s * (0.1 + r() * 0.8)];
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let k = 0; k < 7; k++) ctx.lineTo((x += (r() - 0.5) * s * 0.09), (y += (r() - 0.3) * s * 0.06));
+        ctx.stroke();
+      }
+    },
+  },
+  brick: {
+    base: [112, 92, 86], vary: 0.3, octaves: [[3, 1], [28, 0.5]],
+    detail: (ctx, s) => {
+      const r = rng(6);
+      const [cols, rows] = [6, 16];
+      const [w, h] = [s / cols, s / rows];
+      for (let y = 0; y < rows; y++) for (let x = -1; x < cols; x++) {
+        const v = r();
+        ctx.fillStyle = v > 0.8 ? 'rgba(180,150,140,0.16)' : v < 0.25 ? 'rgba(20,14,16,0.34)' : 'rgba(70,40,36,0.10)';
+        const px = (x + (y % 2) * 0.5) * w;
+        ctx.fillRect(px, y * h, w, h);
+        if (x === -1) ctx.fillRect(px + s, y * h, w, h); // the half brick comes back on the other side
+      }
+      ctx.fillStyle = 'rgba(24,24,30,0.72)';
+      const j = Math.max(1.5, s / 220);
+      for (let y = 0; y < rows; y++) {
+        ctx.fillRect(0, y * h, s, j);
+        for (let x = 0; x < cols; x++) ctx.fillRect((x + (y % 2) * 0.5) * w, y * h, j, h);
+      }
+    },
+  },
+  shutter: {
+    // roller shutter: ribs, a little rust, a tag somebody painted over
+    base: [118, 124, 134], vary: 0.22, octaves: [[3, 1], [20, 0.5]],
+    detail: (ctx, s) => {
+      const n = 12;
+      for (let i = 0; i < n; i++) {
+        const y = (i * s) / n;
+        const g = ctx.createLinearGradient(0, y, 0, y + s / n);
+        g.addColorStop(0, 'rgba(10,12,16,0.62)');
+        g.addColorStop(0.18, 'rgba(235,240,250,0.2)');
+        g.addColorStop(0.7, 'rgba(20,24,30,0.06)');
+        g.addColorStop(1, 'rgba(10,12,16,0.4)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, y, s, s / n);
+      }
+      const r = rng(17);
+      for (let i = 0; i < 26; i++) {
+        ctx.fillStyle = `rgba(120,64,34,${0.08 + r() * 0.2})`;
+        ctx.fillRect(r() * s, r() * s, 1 + r() * 3, s * (0.02 + r() * 0.08));
+      }
+    },
+  },
+  frame_block: {
+    // a telephone distribution frame: columns of terminal blocks, thousands of wires in four colours
+    base: [126, 122, 112], vary: 0.14, octaves: [[4, 1], [32, 0.4]],
+    detail: (ctx, s) => {
+      const r = rng(41);
+      ctx.fillStyle = 'rgba(16,18,24,0.88)';
+      ctx.fillRect(0, 0, s, s);
+      for (let c = 0; c < 8; c++) {
+        const x = (c * s) / 8;
+        ctx.fillStyle = '#8d8778';
+        ctx.fillRect(x + s * 0.012, s * 0.03, s * 0.04, s * 0.93);
+        for (let k = 0; k < 40; k++) {
+          ctx.fillStyle = k % 10 === 0 ? '#d8d2bf' : 'rgba(30,30,34,0.7)';
+          ctx.fillRect(x + s * 0.016, s * (0.04 + k * 0.023), s * 0.032, s * 0.007);
+        }
+        for (let k = 0; k < 46; k++) {
+          ctx.strokeStyle = ['rgba(196,150,62,0.7)', 'rgba(92,140,190,0.65)', 'rgba(170,74,60,0.6)', 'rgba(186,190,184,0.5)'][Math.floor(r() * 4)]!;
+          ctx.lineWidth = Math.max(0.8, s / 620);
+          const [y0, y1] = [s * (0.04 + r() * 0.9), s * (0.04 + r() * 0.9)];
+          ctx.beginPath();
+          ctx.moveTo(x + s * 0.052, y0);
+          ctx.bezierCurveTo(x + s * (0.07 + r() * 0.04), y0, x + s * (0.07 + r() * 0.04), y1, x + s * 0.125, y1);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = '#5c6470';
+      ctx.fillRect(0, 0, s, s * 0.022);
+      ctx.fillRect(0, s * 0.975, s, s * 0.025);
     },
   },
 };

@@ -10,7 +10,7 @@ tests, build, publish. If a test fails, the old version stays online.
    ```bash
    git init -b main
    git add .
-   git commit -m "NEON PROTOCOL 0.0.17"
+   git commit -m "NEON PROTOCOL 0.0.18"
    git remote add origin https://github.com/ruhrabin/neon-protocol.git
    git push -u origin main
    ```

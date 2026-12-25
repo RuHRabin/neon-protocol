@@ -26,6 +26,7 @@ import { HideoutSoundscape } from '../world/locations/hideout/soundscape';
 import { DataCenterSoundscape } from '../world/locations/datacenter/soundscape';
 import { SecurityFacility } from '../world/locations/security/security';
 import { SecuritySoundscape } from '../world/locations/security/soundscape';
+import { NetworkSoundscape } from '../world/locations/network/soundscape';
 import { CollisionWorld } from '../game/collision';
 import { PlayerController, PLAYER } from '../game/player';
 import { Door } from '../game/doors';
@@ -578,6 +579,7 @@ export class ExploreController {
   frame(now: number, t: number, dt: number): void {
     if (!this.ready || !this.out) return;
     // Sound runs even while paused, so the music and room tone don't stop dead.
+    if (this.soundscape instanceof NetworkSoundscape) this.soundscape.ears = this.eye();
     this.soundscape?.update(t);
     this.writeAudioHooks();
     this.updateFlashlight(dt);

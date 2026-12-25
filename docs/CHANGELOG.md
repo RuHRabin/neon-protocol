@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.18
+
+- The Network District: a street of neon and rain, a radio repair shop, a telephone exchange and Junction 8. Take the lift after the third act, or open
+  `?scene=network` to visit. Its operations are not there yet.
+- Several machines on one simulated network: `ping`, `ssh` and `scp` between them, and a small puzzle in the radio shop.
+- Saves keep the network, and leave out machines nobody has used.
+
 ## 0.0.17
 
 - Open source under the MIT licence, with a guide for contributors.

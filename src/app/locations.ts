@@ -15,6 +15,9 @@ import { DataCenter } from '../world/locations/datacenter/datacenter';
 import { DataCenterSoundscape } from '../world/locations/datacenter/soundscape';
 import { SecurityFacility } from '../world/locations/security/security';
 import { SecuritySoundscape } from '../world/locations/security/soundscape';
+import { NetworkDistrict } from '../world/locations/network/network';
+import { NetworkSoundscape } from '../world/locations/network/soundscape';
+import { ND_INTERACTABLES, ND_ZONE_LABELS } from '../content/network/interactables';
 import { SF_INTERACTABLES, SF_ZONE_LABELS } from '../content/security/interactables';
 import { INTERACTABLES, ZONE_LABELS, type InteractableText } from '../content/hideout/interactables';
 import { EXTRA_INTERACTABLES } from '../content/hideout/interaction-states';
@@ -83,8 +86,22 @@ export const LOCATIONS: Readonly<Record<LocationId, LocationKit>> = {
     interactables: [],
     doors: [],
     arrival: { x: 0, z: -0.95, yaw: 0 },
+    arrivalFrom: { network: { x: -4.4, z: -15.1, yaw: Math.PI } }, // out of the lift, facing the checkpoint
+  },
+  network: {
+    id: 'network',
+    name: 'Network District',
+    baseUrl: './models/network',
+    world: (preset, reduced) => new NetworkDistrict(preset, reduced),
+    sound: (audio, world) => new NetworkSoundscape(audio, { markers: world.markers, interactables: world.meta.interactables, signLevel: (id, t) => (world instanceof NetworkDistrict ? world.signLevel(id, t) : 1) }),
+    zoneLabels: ND_ZONE_LABELS,
+    text: (id) => ND_INTERACTABLES[id] ?? null,
+    colliders: [],
+    interactables: [],
+    doors: [],
+    arrival: { x: 0, z: -0.95, yaw: 0 },
   },
 };
 
 /** World actions that lead to another location (interactable id → where). */
-export const PASSAGES: Readonly<Record<string, LocationId>> = { way_out: 'datacenter', dc_exit: 'hideout', dc_security: 'security', sf_exit: 'datacenter' };
+export const PASSAGES: Readonly<Record<string, LocationId>> = { way_out: 'datacenter', dc_exit: 'hideout', dc_security: 'security', sf_exit: 'datacenter', sf_lift: 'network', nd_exit: 'security' };

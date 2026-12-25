@@ -16,6 +16,8 @@ import { commandsIn } from '../game/codex';
 import { REGISTRY } from '../sim/index';
 
 import { STATIONS } from '../content/stations';
+import { ND_LATENCY } from '../content/network/machines';
+import { Network } from '../sim/network/network';
 import type { LocationId } from '../world/locations/location';
 import { BUILD_LABEL } from './version';
 
@@ -92,6 +94,7 @@ export class GameSession {
       st.session.restore(m.session);
       g.stations.set(host, st);
     }
+    g.wire(s.machines, now);
     s.learned.forEach((c) => g.learned.add(c));
     s.world.forEach((w) => g.world.add(w));
     g.playMs = s.playMs;
@@ -102,7 +105,18 @@ export class GameSession {
     return g;
   }
 
+  /** A machine still exactly as its image is needs no place in the save: it is built again when needed. */
+  private untouched(host: string, s: Station): boolean {
+    const fresh = this.buildStation(host, s.machine.clock.now(), () => 0);
+    const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+    if (!same(s.session.snapshot(), fresh.session.snapshot()) || !same(s.machine.vfs.snapshot(), fresh.machine.vfs.snapshot())) return false;
+    if (!s.machine.net) return true;
+    new Network(ND_LATENCY).connect(fresh.machine, STATIONS[host]!.net!);
+    return same(s.machine.net.snapshot(), fresh.machine.net!.snapshot());
+  }
+
   toSave(player: PlayerPlace, doors: string[]): SaveData {
+    const touched = [...this.stations].filter(([host, s]) => !this.untouched(host, s));
     return {
       v: SAVE_VERSION,
       savedAt: new Date().toISOString(),
@@ -116,7 +130,7 @@ export class GameSession {
       world: [...this.world],
       missions: Object.fromEntries(this.missions),
       machines: Object.fromEntries(
-        [['null-ops', this] as const, ...this.stations].map(([host, m]) => [host, { simNow: m.machine.clock.now(), vfs: m.machine.vfs.snapshot(), session: m.session.snapshot() }]),
+        [['null-ops', this] as const, ...touched].map(([host, m]) => [host, { simNow: m.machine.clock.now(), vfs: m.machine.vfs.snapshot(), session: m.session.snapshot(), ...(m.machine.net ? { net: m.machine.net.snapshot() } : {}) }]),
       ),
       codex: { uses: Object.fromEntries(this.uses), read: [...this.read] },
     };
@@ -128,8 +142,31 @@ export class GameSession {
     if (!s) {
       s = this.buildStation(host, this.machine.clock.now(), Date.now);
       this.stations.set(host, s);
+      if (STATIONS[host]?.net) this.wire({}, Date.now);
     }
     return s;
+  }
+
+  /**
+   * Plugs the district's machines into one network, as soon as one of them is in use: the missing ones are
+   * switched on, so there is somebody to answer. `saved`: their cards and roads as a save has them.
+   */
+  private wire(saved: Record<string, { net?: unknown }>, now: () => number): void {
+    const hosts = Object.keys(STATIONS).filter((h) => STATIONS[h]!.net);
+    if (!hosts.some((h) => this.stations.has(h))) return;
+    const net = new Network(ND_LATENCY);
+    for (const host of hosts) {
+      let st = this.stations.get(host);
+      if (!st) this.stations.set(host, (st = this.buildStation(host, this.machine.clock.now(), now)));
+      net.connect(st.machine, STATIONS[host]!.net!);
+      const kept = saved[host]?.net;
+      if (kept === undefined) continue;
+      try {
+        st.machine.net!.restore(kept);
+      } catch {
+        throw new SaveError(`The save is damaged (the network of ${host}).`);
+      }
+    }
   }
 
   /** File ages count back from the start of the story; the clock then runs from `simNow`. */

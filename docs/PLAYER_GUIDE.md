@@ -35,7 +35,7 @@ then the title screen appears.
 
 ## 2. The title screen
 
-The menu sits over a live view of the place your last save is in: the Hideout, the Data Center or the Security Facility.
+The menu sits over a live view of the place your last save is in: the Hideout, the Data Center, the Security Facility or the Network District.
 
 | Item | |
 | --- | --- |
@@ -98,6 +98,17 @@ normal and harmless. The last operation ends in the key room, at the far end of 
 
 The red lamps swell slowly. If that bothers you, turn on **reduced motion** in the settings: they then shine steadily. When the act is won they go out for good.
 `?scene=security` is a visit that skips the first two acts and saves nothing.
+
+### The Network District
+
+The lift at the checkpoint works once you have finished Act 3. It takes you up to **Cable Street**, in the rain: a noodle stall, a city kiosk, a radio repair
+shop (west), the telephone exchange (east) and, through the arch at the end, **Junction 8**. There are no operations here yet. There is a network to try:
+
+- At the kiosk, type `cat WELCOME.txt`. It lists everything you need.
+- `ping -c 2 radio` asks the radio shop's computer whether it is there.
+- `ssh radio` takes you there without walking. The name after the `@` in the prompt is the machine you are on; `exit` brings you back.
+- `scp WELCOME.txt radio:` sends a file. Walk over and look: it is really there.
+- The radio shop's computer has a small puzzle: `cat bench.txt`.
 
 ## 4. Operations: how a mission works
 
@@ -222,6 +233,6 @@ keyboard.
 ## 10. Nothing here can harm your computer
 
 The terminal is **simulated**. It runs inside the game page, on pretend machines
-(`null-ops` in the Hideout; `s9-store-03` and `s9-noc-01` in the Data Center; `s9-gate-01` and `s9-watch-01` in the Security Facility). Commands you type there can't touch your real files, run programs on your computer, or
+(`null-ops` in the Hideout; `s9-store-03` and `s9-noc-01` in the Data Center; `s9-gate-01` and `s9-watch-01` in the Security Facility; `s9-kiosk`, `s9-radio`, `s9-exchange` and the machines behind them in the Network District). Commands you type there can't touch your real files, run programs on your computer, or
 go on the internet. Experiment freely: the worst that can happen is a messy pretend folder. (The
 codex's Sandbox is a clean copy for exactly that.)

@@ -345,7 +345,8 @@ describe('the world during the act', () => {
   });
   it('the texts follow what happened, and every id still has one', () => {
     expect(describeSecurity('sf_monitors', view(['wall-replay']))?.text).toMatch(/eight fingers/);
-    expect(describeSecurity('sf_lift', view(['ring-ours']))?.text).toMatch(/NETWORK DISTRICT/);
+    expect(describeSecurity('sf_lift', view([]))?.text).toMatch(/LOCKED BY WARDEN/);
+    expect(describeSecurity('sf_lift', view(['ring-ours']))?.kind).toBe('action'); // the Network District (M8b)
     expect(describeSecurity('sf_turnstile', view(['badge-valid']))?.text).toMatch(/Blue/);
     for (const id of Object.keys(SF_INTERACTABLES)) for (const f of [[], FLAGS]) expect(describeSecurity(id, view(f))?.label, id).toBeTruthy();
     expect(describeSecurity('dc_pump', view([]))).toBeNull();

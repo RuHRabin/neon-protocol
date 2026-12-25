@@ -7,13 +7,14 @@ import { masteryFor } from '../game/codex';
 import { hintsUsed, rankFor } from '../game/missions/engine';
 import { LORE as HIDEOUT_LORE, loreUnlocked } from '../content/hideout/lore';
 import { DC_LORE } from '../content/datacenter/lore';
+import { ND_LORE } from '../content/network/lore';
 import { SF_LORE } from '../content/security/lore';
 import { actOf } from '../content/acts';
 import type { CodexData } from '../ui/codex';
 import type { GameSession } from './game-session';
 
 /** Every lore entry in the game, in codex order. */
-export const LORE = [...HIDEOUT_LORE, ...DC_LORE, ...SF_LORE];
+export const LORE = [...HIDEOUT_LORE, ...DC_LORE, ...SF_LORE, ...ND_LORE];
 
 /** Command order in the codex: roughly the order the act teaches them. */
 const ORDER = ['pwd', 'ls', 'cd', 'cat', 'man', 'help', 'history', 'clear', 'echo', 'mkdir', 'touch', 'rmdir', 'cp', 'mv', 'rm', 'find', 'grep', 'whoami', 'id', 'groups', 'chmod', 'chown', 'chgrp', 'sudo', 'hostname', 'ip', 'ping', 'ssh', 'scp', 'ssh-keygen', 'exit'];
