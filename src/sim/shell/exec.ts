@@ -115,13 +115,14 @@ function runPipeline(
   p.commands.forEach((cmd, idx) => {
     const last = idx === p.commands.length - 1;
     let piped = '';
-    exit = runSimple(cmd, sh, registry, {
+    // in a pipe, every part is a shell of its own: a cd or a variable set there doesn't reach the prompt
+    exit = runSimple(cmd, p.commands.length === 1 ? sh : sh.subshell(), registry, {
       stdin: idx === 0 ? shared(line) : fixed(input),
       stdout: last ? term('out') : (t) => (piped += t),
       stdoutIsTerm: last && tty,
       stderr: term('err'),
       effects,
-      // in a pipe, every part is a shell of its own: exit ends only that part
+      // for the same reason exit ends only that part
       line: p.commands.length === 1 ? line : null,
     }, depth);
     input = last ? null : piped;

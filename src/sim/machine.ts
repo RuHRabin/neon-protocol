@@ -147,6 +147,16 @@ export class Session {
     return s;
   }
 
+  /** A copy of this shell for one part of a pipe: it starts out the same, and what it changes stays in it. */
+  subshell(): Session {
+    const s = this.child({ args: this.args ?? undefined });
+    s.env.clear();
+    for (const [k, v] of this.env) s.env.set(k, v);
+    s.history.push(...this.history);
+    s.lastExit = this.lastExit;
+    return s;
+  }
+
   get home(): string {
     return this.env.get('HOME') ?? '/';
   }
