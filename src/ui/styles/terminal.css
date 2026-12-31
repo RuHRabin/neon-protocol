@@ -174,3 +174,42 @@
 .t-m {
   color: #c79bff;
 }
+.t-k {
+  color: #7d8ea6;
+}
+.t-inv {
+  background: #c9e3ea;
+  color: #05080c;
+}
+
+/* ---- programs that take the whole terminal: nano, top ---- */
+.term__screen {
+  position: relative;
+}
+.term.is-app .term__screen {
+  overflow: hidden;
+  padding: 0;
+}
+.term.is-app .term__output,
+.term.is-app .term__line--input {
+  display: none;
+}
+.term__app {
+  position: absolute;
+  inset: 12px 18px 14px;
+  overflow: hidden;
+  outline: none;
+  cursor: default;
+}
+.term__row {
+  white-space: pre;
+  height: 1.45em;
+  overflow: hidden;
+}
+.term__caret {
+  background: var(--np-cyan);
+  color: #05080c;
+}
+.term__input.is-secret {
+  color: transparent;
+}

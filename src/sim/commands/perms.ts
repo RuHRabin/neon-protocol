@@ -18,6 +18,7 @@ import { applyMode, parseMode } from './modes';
 import { fnmatch } from './patterns';
 import { joinShown } from './files';
 import { programAt } from '../shell/exec';
+import type { Run } from '../shell/wait';
 import { cSort } from '../shell/expand';
 
 const q = (s: string) => `'${s}'`;
@@ -391,7 +392,7 @@ export const sudo: CommandSpec = {
   summary: 'run one command as another user, if you are allowed to',
   usage: 'sudo [-u USER] COMMAND [ARG]...',
   act: 3,
-  run(ctx) {
+  *run(ctx): Run {
     const { sh } = ctx;
     const { users, vfs, hostname, sudoers } = sh.machine;
     const say = (msg: string, exit = 1) => {
@@ -484,7 +485,7 @@ export const sudo: CommandSpec = {
     }
     if (!mine.length && !everyone) return say(`${me} is not in the sudoers file.`);
     if (!yes) return say(`Sorry, user ${me} is not allowed to execute '${shown}' as ${target.name}${group ? `:${group.name}` : ''} on ${hostname}.`);
-    const exit = ctx.exec(program ? [program.name, ...cmd.slice(1)] : cmd, child);
+    const exit = yield* ctx.exec(program ? [program.name, ...cmd.slice(1)] : cmd, child);
     if (child.cwd !== sh.cwd) {
       // sudo mv moved the folder you stand in
       sh.cwd = child.cwd;

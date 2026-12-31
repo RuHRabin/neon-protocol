@@ -1,6 +1,6 @@
 {
   "name": "neon-protocol",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "description": "Learn Linux by playing: a cyberpunk 3D browser game with a safe, simulated terminal",
   "keywords": ["linux", "learn-linux", "linux-commands", "terminal", "command-line", "bash", "educational-game", "browser-game", "cyberpunk", "threejs", "webgl", "typescript"],
   "scripts": {
@@ -19,6 +19,10 @@
     "fixtures": "node tools/fixtures/gen-coreutils.mjs",
     "fixtures:permissions": "sudo node tools/fixtures/gen-permissions.mjs",
     "fixtures:network": "sudo node tools/fixtures/gen-network.mjs",
+    "fixtures:scripts": "node tools/fixtures/gen-scripts.mjs",
+    "fixtures:processes": "sudo node tools/fixtures/gen-processes.mjs",
+    "fixtures:services": "sudo node tools/fixtures/gen-services.mjs",
+    "fixtures:nano": "python3 tools/fixtures/gen-screens.py",
     "audio:review": "sh tools/audio/render-all.sh",
     "review:reactions": "node tools/review/reactions.mjs"
   },

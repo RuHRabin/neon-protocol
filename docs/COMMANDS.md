@@ -24,7 +24,19 @@ iputils ping 20240117 and OpenSSH 9.6**, some of them in a real terminal. Nothin
 `tests/unit/neonos-network.test.ts` compares output, errors and exit status. Masked, because they differ on every run: times, transfer rates and
 interface numbers. Compared by first line only: usage texts, where NeonOS lists what it has. Nine are tested separately, because they need a prompt or `sed`, or differ on purpose.
 
-Together: **1,086 recorded cases**.
+**Scripts, processes, services and nano** have four recorders of their own:
+
+| What | Recorded with | How many | Compared by |
+| --- | --- | --- | --- |
+| Shell language, scripts, `rm -i` and friends | bash 5.2.21, `npm run fixtures:scripts` | 390 command lines | `neonos-scripts.test.ts` |
+| `ps pgrep pkill kill top sleep` | procps 4.0.4 in a private process namespace, `npm run fixtures:processes` | 99 command lines | `neonos-processes.test.ts` |
+| `systemctl journalctl` | systemd 255, running as process 1 of a private machine, `npm run fixtures:services` | 234 command lines in 21 scenes | `neonos-services.test.ts` |
+| `nano` | nano 7.2 on a terminal of its own, key by key, `npm run fixtures:nano` | 227 screens in 24 scenes | `neonos-nano.test.ts` |
+
+The computer's own processes and services are never seen or touched. Masked, because they differ on every run: times, process numbers, memory, load. Not compared: `systemctl` and
+`systemctl status` without a name (the real ones also list mounts, sockets and targets), and nano's two lines of key names (NeonOS only names keys it has). A scene recorded in colour is only used by eye.
+
+Together: **1,809 recorded command lines and 227 screens**.
 
 ## Commands (Hideout act)
 
@@ -51,9 +63,9 @@ Hideout's ops terminal doesn't have them (so no mission file there can be delete
 
 | Command | Kind | Options NeonOS supports |
 | --- | --- | --- |
-| `cp` | program | `-r -R -n -v -f`, `--recursive --no-clobber --verbose --force --help`; copies into a directory when the last name is one; refuses to copy a folder into itself or over a file it just made |
-| `mv` | program | `-n -v -f`, `--no-clobber --verbose --force --help`; the last of `-n`/`-f` wins, as in GNU mv |
-| `rm` | program | `-r -R -d -f -v`, `--recursive --dir --force --verbose --preserve-root --help`; refuses `.`, `..` and `rm -r /` with GNU's wording |
+| `cp` | program | `-r -R -i -n -v -f`, `--recursive --interactive --no-clobber --verbose --force --help`; copies into a directory when the last name is one; refuses to copy a folder into itself or over a file it just made |
+| `mv` | program | `-i -n -v -f`, `--interactive --no-clobber --verbose --force --help`; the last of `-i`/`-n`/`-f` wins, as in GNU mv |
+| `rm` | program | `-r -R -d -i -f -v`, `--recursive --dir --interactive --force --verbose --preserve-root --help`; refuses `.`, `..` and `rm -r /` with GNU's wording |
 | `find` | program | paths, then `-name -iname -path -ipath -type (f d, or f,d) -empty -size [+-]N[bckMG] -newer FILE -maxdepth -mindepth -depth -print -delete -true -false`, `! -not -a -and -o -or ( )` |
 | `grep` | program | `-i -y -v -n -c -l -L -r -R -w -x -o -E -F -G -q -s -H -h -e PATTERN -m NUM`, long forms, `--color[=WHEN]`; basic and extended regular expressions with GNU extensions (`\+ \? \|`, `\< \>`, `\w \s \b`, `[[:digit:]]` classes, back-references); `-` or a pipe for standard input |
 
@@ -76,11 +88,8 @@ the codex **sandbox**. The Hideout's and the Data Center's machines don't have t
 The filesystem now also knows **setuid, setgid and sticky**: in a sticky folder only a file's owner may remove it, and new files in a setgid folder take
 the folder's group. Setuid shows in `ls -l` but has no effect: no NeonOS program runs with its owner's rights.
 
-**Scripts.** A text file with `x` runs line by line in a child shell: `./open.sh`, with `$0`, `$1` … `$9`, `$#`, `$@`, comments and
-`exit N`. No `if` or loops yet; those come with the Mainframe act.
-
-The Mainframe act adds
-`ps top kill systemctl journalctl` and full scripts.
+**Scripts.** A text file with `x` runs in a shell of its own: `./open.sh`, with `$0`, `$1` … `$9`, `$#`, `$@`, comments and `exit N`. What a script may
+contain is under "Shell syntax" below.
 
 ## Commands (Network District act)
 
@@ -103,6 +112,33 @@ and say so when they know no way. A packet needs a way there **and** a way back.
 `~/.ssh/authorized_keys` there, and the modes of all of them. While you are logged in somewhere, a cut on the way ends the session.
 
 Keys in NeonOS are play keys: the public half has the right shape and a correct fingerprint, the private half is a note naming its public key.
+
+## Commands (Mainframe act)
+
+So far they are only in the codex **sandbox**, whose folder `practice/` has scripts to run and change, a service that failed and a service that comes back
+when it is killed. The machines of the first four acts don't have the programs. What belongs to the shell itself (the second table) works on every machine, as in bash;
+`help` and Tab only offer it where this act's programs are.
+
+| Program | Options NeonOS supports |
+| --- | --- |
+| `ps` | `aux`, `-e -A -a -f -F -l -u -U -p -C -t -o COLUMNS --sort --no-headers --forest`, and most of the usual columns |
+| `top` | `-b -n -d -p -u -o -c`; while it runs: `q` leaves, `P M T N` sort by processor, memory, time, number, `R` turns the order, `c` whole command lines, `u` one user, `k` sends a signal, `d` the delay, `h` help |
+| `pgrep`, `pkill` | `-l -a -f -x -n -o -v -c -u USER`, `pkill -SIGNAL` |
+| `sleep` | numbers with `s m h d`, several add up |
+| `systemctl` | `status start stop restart reload try-restart enable disable --now is-active is-enabled is-failed is-system-running list-units list-unit-files list-dependencies cat show -p kill -s daemon-reload reset-failed`, `--failed --all --state --quiet --no-legend --no-pager` |
+| `journalctl` | `-u -n -f -r -p -t -b -g -S -U -o -k -x -e -q --list-boots --no-hostname --no-pager`, times like `today`, `yesterday`, `"10 min ago"`, `"2089-11-05 02:00"` |
+| `nano` | `+LINE`; Ctrl+O, Ctrl+X, Ctrl+K, Ctrl+U, Ctrl+R, Ctrl+\\, Ctrl+/, Ctrl+C, Alt+U, Alt+E; Ctrl+G shows them all. Search is **F6** |
+| `bash` | a file, `-c TEXT`, `-x -n -e -u`; alone it starts another shell |
+
+| Builtin | |
+| --- | --- |
+| `test`, `[ … ]`, `[[ … ]]` | files, words and numbers, `! && \|\| ( )`, `==` with wildcards and `=~` in `[[ ]]` |
+| `read` | `-p -r -s -n -t`, several names, `IFS` |
+| `true false :` · `break continue return shift` · `local export unset set source . eval exec` | as in bash; `set -e -u -x -o pipefail` |
+| `jobs fg bg wait kill` | `%1`, process numbers, `kill -9`, `kill -TERM`, `kill -l` |
+
+**A service** is described by a unit file in `/etc/systemd/system`: `Description After Requires Wants`, `Type` (`simple`, `exec`, `oneshot`), `ExecStart ExecStop ExecReload Restart RestartSec User WorkingDirectory
+Environment RemainAfterExit`, `StartLimitBurst`, `WantedBy`. Its program is a script that really runs in the simulation, or a NeonOS command. What it prints goes into the journal.
 
 ## Which machine has which commands
 
@@ -136,6 +172,14 @@ The Network District's machines have every program of the earlier acts and the s
 | Redirection | `>`, `>>`, `<`, `2>`, `2>>`, `2>&1`, `>&2`, `&>`, `&>>`, `>\|` | files are created before the command runs, as in bash; `1>` is the same as `>` |
 | Lists | `a; b`, `a && b`, `a \|\| b` | |
 | Comments | `echo hi # note` | |
+| Decisions | `if … then … elif … else … fi`, `case $x in a*) … ;; esac` | also over several lines: the prompt becomes `> ` until the command is complete |
+| Loops | `for f in *.log; do … done`, `for ((i = 0; i < 3; i++))`, `while`, `until` | `break`, `continue`; Ctrl+C stops one that never ends |
+| Functions, groups | `greet() { echo "hi $1"; }`, `{ a; b; }`, `( cd /tmp; ls )` | with `local` and `return` |
+| Command substitution | `n=$(ls \| grep -c log)`, `` `date` `` style too | |
+| Arithmetic | `$((n + 1))`, `((n++))`, `((a > b))` | whole numbers |
+| Variables, more | `${#x}`, `${x:-default}`, `${x%.txt}`, `${x#a}`, `${x/a/b}`, `${x:0:3}`, `${x^^}`, `$'a\tb'`, `$@`, `$!`, `$RANDOM` | |
+| Here-documents | `cat << END`, `<<-`, `<<<` | |
+| Background | `sleep 30 &` | its output appears when it comes; `[1]+  Done` at the next prompt |
 
 ## Where NeonOS differs from a real Linux terminal
 
@@ -145,10 +189,9 @@ Each difference is deliberate and kept small; the left column is what you would 
 | --- | --- | --- |
 | Desktop locales (`en_US.UTF-8`) sort `ls` output ignoring case | NeonOS uses `C.UTF-8`: capital letters sort first (`Ops` before `alpha`) | matches servers and containers, and lets every case be checked exactly against the real tools |
 | `ls` pads columns with tab characters | padded with spaces | looks identical (same as `ls -T 0`) |
-| `cat` with no file waits for keyboard input until Ctrl+D | prints a short explanation instead | NeonOS terminals have no keyboard input stream; waiting would look like a freeze |
-| An unfinished line (open quote, trailing `\|`) shows a `>` prompt and waits | reports the same error bash gives at end of input | no continuation prompts yet |
-| `&` runs a command in the background | explains that background jobs aren't supported | no job control |
-| `$(…)`, `` `…` ``, `if`/`for`/`while`, functions, aliases, `!!` history expansion | not supported yet | scripting arrives in the Mainframe act |
+| Aliases, arrays, `!!`, `printf`, `trap`, `getopts`, `select`, `let`, `declare`, `time`, `type`, `<( … )`, Ctrl+Z | not there | not needed for what the act teaches |
+| `sed awk head tail wc sort date` and many more | not there yet | [help is welcome](https://github.com/RuHRabin/neon-protocol/issues) with some of them |
+| Scripts can start each other, and functions call themselves, thousands of times deep | 12 and 100 deep, then an error | nothing can freeze the page |
 | `help` lists only bash builtins | lists every command on the terminal | easier for beginners |
 | `man` pages are the system's own documents | NeonOS pages: same sections, beginner-friendly wording, only supported options listed | accuracy over copying |
 | `/usr/bin` holds thousands of programs | holds only the commands that exist in NeonOS | so `ls /usr/bin` is honest |
@@ -157,31 +200,40 @@ Each difference is deliberate and kept small; the left column is what you would 
 | Reading a file updates its access time only sometimes (`relatime`: about once a day) | every read updates it (`strictatime`) | missions check "this file was read" from the machine's state; no command in the game shows access times, so it can't mislead |
 | `rmdir` on the folder you are standing in (or one above it) succeeds and leaves you in a deleted folder | refuses with "Device or resource busy" | a beginner would otherwise be stranded in a folder that no longer exists |
 | `/dev/null` is a device in `/dev` | a place redirections know (`> /dev/null`, `2> /dev/null`, `< /dev/null`); `ls /dev` doesn't show it | devices come with a later act |
-| `cp -i`, `mv -i`, `rm -i` ask before each file | refused with a short explanation (and a safer option: `-n`, or `ls` first); nothing is changed | NeonOS terminals can't answer questions |
-| `rm` asks before removing a write-protected file you own | removes it (as when the answer can't be asked) | no questions; files you can't change because of the folder's permissions are still refused |
+| `rm` asks before removing a write-protected file | removes it if the folder allows it; `-i` asks | the earlier acts were built on it |
 | `rm -r` of the folder you stand in (or one above it) works | refused with "Device or resource busy" | as with `rmdir`: you would be left in a folder that no longer exists |
 | `mv` of the folder you stand in leaves the shell in it, now at the new path | the same (your prompt follows it) | |
 | `find` and `grep -r` visit entries in the order they lie on disk (looks random) | name order (byte order, like `ls`) | predictable for beginners |
 | `find -exec`, `-mtime` and more | not yet | `-exec` comes with a later act |
-| `sudo` asks for your password | never asks (as with `NOPASSWD`) | NeonOS terminals can't answer questions; what you may run is still checked |
+| `sudo` asks for your password | never asks (as with `NOPASSWD`) | nobody should get used to typing a password into a game; what you may run is still checked |
 | `sudo -i`, `sudo -s` open a root shell | refused with an explanation | one command at a time is the habit worth learning, and a root prompt would skip every lesson of the act |
 | `chmod -R`, `chown -R` follow disk order | name order | as with `find` |
 | `ls` on a terminal says "cannot access" for each name in a folder you can read but not enter | lists the names quietly; `ls -l` gives the real errors and question marks | the colours are the only reason the real one looks |
-| A script may use `if`, `for`, functions, `read` | lines only | see Scripts above |
 | `grep` prints in colour only if your shell has `alias grep='grep --color=auto'` (Ubuntu's default `.bashrc` does) | colour on the terminal by default; `--color=never` turns it off; never in pipes or files | matches what most beginners will see on Ubuntu |
 | `grep -A`, `-B`, `-C` (context lines), `-P` (Perl patterns), `-z` | not yet | |
 | GNU grep picks the longest match among alternatives | the first alternative that matches | only changes which part `-o` prints or colours, never which lines match |
 | `grep` warns about other odd patterns | the warnings checked: `* at start of expression` and `+ at start of expression` (`grep -E`) | grep 3.11 as shipped on Ubuntu prints no "stray \\" warnings either |
-| `ping` goes on until Ctrl+C | stops after four packets unless `-c` says otherwise (at most 100), and shows them all at once | NeonOS commands finish at once, so there is nothing to interrupt |
+| `ping` goes on until Ctrl+C | stops after four packets unless `-c` says otherwise (at most 100), and shows them all at once | four answers say as much as forty |
 | `ping` measures real time | times come from the simulated distances, the same every time | no real network |
-| `ssh` asks before it trusts a new machine | trusts it and says so, as with `StrictHostKeyChecking=accept-new`; a *changed* key is still refused | NeonOS terminals can't answer questions |
-| `ssh` falls back to a password | keys only | the same reason |
+| `ssh` asks before it trusts a new machine | trusts it and says so, as with `StrictHostKeyChecking=accept-new`; a *changed* key is still refused | the act teaches what a changed key means, not to type "yes" |
+| `ssh` falls back to a password | keys only | as with `sudo` |
 | `ssh` in a script or a pipe, without a command, opens a session | asks for a command | a session needs the prompt |
 | Tunnels, agent and `~/.ssh/config` | not there | not needed for what the act teaches |
 | `ssh-keygen` makes keys | not yet | |
 | `ip` has some twenty objects, and IPv6 | `addr`, `link`, `route`, IPv4 | |
 | `ip addr` numbers cables between containers (`eth0@if5`) | plain `eth0`, as on a physical machine | |
 | `scp -r` visits files in disk order | name order | as with `find` |
+| `rm -ri` asks in disk order | in name order | as with `find` |
+| `ps` and `top` show a real processor | every process has a fixed share, and memory that doesn't change much | a calm picture is easier to read |
+| `top` and `nano` have many more keys and settings | the ones listed above | |
+| `nano`: Ctrl+W searches, Ctrl+T runs a command, Ctrl+N is "next line" | search is F6; the others are not there | browsers keep Ctrl+W, Ctrl+T and Ctrl+N for themselves |
+| `nano`: Ctrl+V is a page down | it pastes | the same; Page Down works |
+| `nano` colours scripts, on some systems | plain text | |
+| `systemctl` and `journalctl` open a pager for long output, and cut long lines | print everything | the terminal scrolls |
+| `systemctl enable` makes a link in a `.wants` folder | says the same words, and remembers it without a link | NeonOS has no links |
+| `systemctl` asks for a password if you are not root | "Interactive authentication required." | what the real one says when it can't ask |
+| Timers, sockets, mounts, targets, `edit`, `mask` for units with a file | not there | services are what the act teaches |
+| `systemctl status` counts memory and tasks exactly | plausible numbers | |
 
 ## Fixture normalisation
 

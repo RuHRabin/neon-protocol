@@ -16,6 +16,7 @@ const COLOURS: Record<number, string> = {
 export function parseAnsi(input: string): Run[] {
   const runs: Run[] = [];
   let bold = false;
+  let inverse = false;
   let colour: string | null = null;
   // eslint-disable-next-line no-control-regex
   const re = /\x1b\[([0-9;]*)m/g;
@@ -25,7 +26,7 @@ export function parseAnsi(input: string): Run[] {
     // eslint-disable-next-line no-control-regex
     const text = raw.replace(/[\x00-\x08\x0a-\x1f\x7f]/g, '');
     if (!text) return;
-    const classes = [...(bold ? ['t-bold'] : []), ...(colour ? [`t-${colour}`] : [])];
+    const classes = [...(bold ? ['t-bold'] : []), ...(inverse ? ['t-inv'] : []), ...(colour ? [`t-${colour}`] : [])];
     const prev = runs[runs.length - 1];
     if (prev && prev.classes.join() === classes.join()) prev.text += text;
     else runs.push({ text, classes });
@@ -37,8 +38,11 @@ export function parseAnsi(input: string): Run[] {
     for (const c of codes) {
       if (c === 0) {
         bold = false;
+        inverse = false;
         colour = null;
       } else if (c === 1) bold = true;
+      else if (c === 7) inverse = true;
+      else if (c === 27) inverse = false;
       else if (c === 22) bold = false;
       else if (c === 39) colour = null;
       else if (COLOURS[c]) colour = COLOURS[c]!;

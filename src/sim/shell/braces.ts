@@ -10,29 +10,26 @@ interface Char {
   quote: QuoteKind;
   /** Which part of the word it came from, so the parts can be put together again. */
   part: number;
+  /** An expansion ($NAME, $(…)): one piece, whatever is in it. */
+  exp?: WordPart['exp'];
 }
 
 /** Enough for any lesson; {1..99999999} must not freeze the game. */
 const MAX_RANGE = 10_000;
 
 export function expandBraces(word: WordPart[]): WordPart[][] {
-  if (!word.some((p) => p.quote === 'none' && p.text.includes('{'))) return [word];
+  if (!word.some((p) => p.quote === 'none' && !p.exp && p.text.includes('{'))) return [word];
   // an empty quoted part ('') has no characters of its own, but still makes a word: keep it as one
   const chars = word.flatMap((p, part): Char[] =>
-    p.text === '' ? [{ c: '', quote: p.quote, part }] : [...p.text].map((c) => ({ c, quote: p.quote, part })));
+    p.text === '' || p.exp ? [{ c: p.text, quote: p.quote, part, exp: p.exp }] : [...p.text].map((c) => ({ c, quote: p.quote, part })));
   return expand(chars).filter((w) => w.length > 0).map(toParts);
 }
 
-const is = (ch: Char | undefined, c: string) => ch?.quote === 'none' && ch.c === c;
+const is = (ch: Char | undefined, c: string) => ch?.quote === 'none' && !ch.exp && ch.c === c;
 
 function expand(chars: Char[]): Char[][] {
   for (let i = 0; i < chars.length; i++) {
     if (!is(chars[i], '{')) continue;
-    if (is(chars[i - 1], '$')) {
-      // ${NAME} is a variable
-      while (i < chars.length && !is(chars[i], '}')) i++;
-      continue;
-    }
     const group = readGroup(chars, i);
     if (!group) continue;
     const before = chars.slice(0, i);
@@ -56,7 +53,7 @@ function readGroup(chars: Char[], open: number): { items: Char[][]; end: number 
         return { items: edges.slice(1).flatMap((to, k) => expand(chars.slice(edges[k]! + 1, to))), end: i + 1 };
       }
       const inside = chars.slice(open + 1, i);
-      const items = inside.every((ch) => ch.quote === 'none') ? range(inside.map((ch) => ch.c).join('')) : null;
+      const items = inside.every((ch) => ch.quote === 'none' && !ch.exp) ? range(inside.map((ch) => ch.c).join('')) : null;
       if (items) return { items: items.map((s) => [...s].map((c) => ({ ...chars[open]!, c }))), end: i + 1 };
       // neither: this "}" is an ordinary character, a list may still follow, as in {a},b}
     }
@@ -87,9 +84,9 @@ function range(text: string): string[] | null {
 function toParts(chars: Char[]): WordPart[] {
   const out: WordPart[] = [];
   let last = -1;
-  for (const { c, quote, part } of chars) {
-    if (part === last) out[out.length - 1]!.text += c;
-    else out.push({ text: c, quote });
+  for (const { c, quote, part, exp } of chars) {
+    if (part === last && !exp) out[out.length - 1]!.text += c;
+    else out.push({ text: c, quote, ...(exp ? { exp } : {}) });
     last = part;
   }
   return out;

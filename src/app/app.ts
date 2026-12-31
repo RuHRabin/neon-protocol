@@ -48,7 +48,7 @@ import { loadSettings, saveSettings, wantsReducedMotion, type Settings } from '.
 import { PauseMenu } from '../ui/pause-menu';
 import { Shell, Session, runningClock } from '../sim/index';
 import { buildMachine } from '../sim/image';
-import { connectPractice } from '../content/practice';
+import { connectPractice, practiceImage } from '../content/practice';
 import { HIDEOUT_START, NULL_OPS, loginBanner } from '../content/hideout/null-ops';
 import { TerminalView } from '../ui/terminal/terminal-view';
 
@@ -548,17 +548,16 @@ export class App {
     if (this.sandbox) return;
     this.codex?.close();
     const clock = runningClock(HIDEOUT_START, () => Date.now());
-    const machine = buildMachine(NULL_OPS, clock);
+    const machine = buildMachine(practiceImage(NULL_OPS), clock);
     connectPractice(machine, clock); // a few machines of its own to ping and ssh to
-    machine.installed = null; // every NeonOS command, later acts' too: it is only practice
-    machine.sudoers = [{ who: 'operator', as: ['ALL'], run: ['ALL'] }];
     const shell = new Shell(new Session(machine, 1000));
     this.sandbox = new TerminalView(this.host, shell, {
       title: 'sandbox // practice copy of the ops terminal',
       banner:
         'SANDBOX: a fresh copy of the ops terminal for practice.\nTry anything. Nothing here is saved, and nothing changes your game.\n' +
-        'Every command works here, later acts\u2019 too: cp, mv, rm, find, grep, chmod, chown, id, sudo.\n' +
-        'There is a small practice network too, for ip, ping, ssh and scp: "cat /etc/hosts" names its machines.\nType "help" for the list.\nPress Esc to go back to the codex.\n',
+        'Every command works here, later acts\u2019 too. Type "help" for the list.\n' +
+        'practice/ has scripts, and ideas for ps, top, systemctl and journalctl: "cat practice/README.txt".\n' +
+        'There is a small network as well, for ip, ping, ssh and scp: "cat /etc/hosts" names its machines.\nPress Esc to go back to the codex.\n',
       onExit: () => this.closeSandbox(),
       sound: { key: () => this.sound.key(), enter: () => this.sound.enter(), error: () => this.sound.error() },
       fontSize: this.settings.termFont,

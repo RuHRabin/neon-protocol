@@ -8,6 +8,7 @@
  */
 import { isSimError, STRERROR } from '../errors';
 import type { CommandSpec } from './types';
+import type { Run } from '../shell/wait';
 import { getopt } from './getopt';
 import { helpText } from './manpages';
 import { PatternError, posixRegex } from './patterns';
@@ -25,7 +26,7 @@ export const grep: CommandSpec = {
   summary: 'print lines that match a pattern',
   usage: 'grep [OPTION]... PATTERNS [FILE]...',
   act: 2,
-  run(ctx) {
+  *run(ctx): Run {
     // --color[=WHEN] / --colour[=WHEN]: auto (the default here), always, never
     let colourWhen = 'auto';
     const args = ctx.argv.slice(1).filter((a) => {
@@ -224,13 +225,7 @@ export const grep: CommandSpec = {
     for (const op of fileOperands) {
       if (stop) break;
       if (op === '-') {
-        if (ctx.stdin === null) {
-          // Real grep would wait for keyboard input; NeonOS terminals have none (docs/COMMANDS.md).
-          ctx.err("grep: reading from the keyboard isn't available here. Give a file name, e.g. grep relay notes.txt\n");
-          error = true;
-          continue;
-        }
-        search(ctx.stdin, '(standard input)', forced ?? manyFiles);
+        search(yield* ctx.input.all(), '(standard input)', forced ?? manyFiles);
         continue;
       }
       const abs = vfs.locate(sh.cwd, op, sh.cred);

@@ -58,6 +58,10 @@ console), `?scene=title`, `?scene=terminal`, `?quality=low`, **F3** for live num
 | `npm run fixtures` | re-record real bash/coreutils output for the NeonOS comparison tests |
 | `npm run fixtures:permissions` | the same for permissions and sudo (Linux, needs root: builds a private root, see COMMANDS) |
 | `npm run fixtures:network` | the same for `ip ping ssh scp` (Linux, needs root, iproute2, iputils-ping, openssh-client, openssh-server, hostname: builds a private network) |
+| `npm run fixtures:scripts` | the same for bash's language |
+| `npm run fixtures:processes` | the same for `ps top kill` (Linux, needs root, procps: runs in a private process namespace) |
+| `npm run fixtures:services` | the same for `systemctl journalctl` (Linux, needs root and systemd: starts a private one) |
+| `npm run fixtures:nano` | the same for nano, key by key (Python 3, `pip install pyte`, nano 7) |
 
 ## 3. How the code is organised
 
@@ -133,7 +137,8 @@ to the flag in `WORLD_ACTIONS` (`src/app/mission-flow.ts`).
 ## 6. Add a command to NeonOS
 
 1. **Implement a `CommandSpec`** in `src/sim/commands/` (`name`, `builtin`, `summary`, `usage`,
-   `act`, `run(ctx)` returning the exit status). Parse options with `getopt`, report errors with the
+   `act`, `run(ctx)` returning the exit status). One that has to wait is a generator (`*run(ctx): Run`): `yield* ctx.input.line()` reads a line, `yield { kind: 'sleep', until }` waits;
+   `sleep` in `processes.ts` and `nano` in `screens.ts` are short examples. Parse options with `getopt`, report errors with the
    exact GNU wording (`STRERROR`, curly quotes as coreutils prints them in `C.UTF-8`), print with
    `ctx.out` / `ctx.err`.
 2. **Write its man page** in `src/sim/commands/manpages.ts`: only the options NeonOS supports; the
@@ -150,6 +155,7 @@ to the flag in `WORLD_ACTIONS` (`src/app/mission-flow.ts`).
      and rules are in `perms-tree.json`) and is recorded with `npm run fixtures:permissions`. Absolute paths are fine there.
    - Anything about several machines goes in `net-cases.json` (`as`: the user; `pty`: in a real terminal; `input`: what is typed) and is recorded with
      `npm run fixtures:network`; the machines are in `net-tree.json`.
+   - Anything about the shell's language goes in `gen-scripts.mjs`; processes, services and nano have generators of their own.
    - Cases run real commands in a temporary folder: **only relative paths** (the generator refuses
      `/…` and `../../..`).
    - Mark a case `unordered: true` when real output follows disk order (`find`, `grep -r`, `rm -rv`
@@ -236,7 +242,7 @@ say which one was done.
 
 | Layer | Where | What it covers |
 | --- | --- | --- |
-| Unit | `tests/unit/*.test.ts` | NeonOS (including 783 cases recorded from the real tools), isolation, every mission (correct, alternative and wrong solutions), engine, saves, codex, collision, movement, doors, reactions, interactable states, audio logic |
+| Unit | `tests/unit/*.test.ts` | NeonOS (including 1,809 command lines recorded from the real tools), isolation, every mission (correct, alternative and wrong solutions), engine, saves, codex, collision, movement, doors, reactions, interactable states, audio logic |
 | Browser smoke | `tests/smoke/smoke.mjs` | the production build in Chrome: boot, title, intro, every preset, reduced motion, blocked storage, the first-person walk-through, the whole act played through the UI, saves and reloads, no console errors, no outside requests |
 | Review tools | `tools/review/`, `tools/screenshot.mjs`, `tools/audio/` | screenshots and recordings for a person to judge |
 | Real hardware | pause menu → Run benchmark | the only source of real frame rates |

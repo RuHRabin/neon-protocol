@@ -25,9 +25,10 @@ You walk a first-person, fully lit underground hideout, the dead data center bey
 simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
 the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
 
-> **Status: v0.0.19.** Four of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
+> **Status: v0.0.20.** Four of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
 > Data Center**, the **NEXUS Security Facility** and the **Network District**, twenty operations from `pwd` to `ssh`. The last act,
-> the **NEXUS Mainframe**, is next. See [the roadmap](docs/ROADMAP.md).
+> the **NEXUS Mainframe**, is being built: its commands are finished and can be
+> tried in the codex sandbox. See [the roadmap](docs/ROADMAP.md).
 
 ---
 
@@ -131,9 +132,10 @@ send files with `scp`. At the end of the act, somebody switches the street lamps
 
 **NeonOS**: a simulated Linux system written for the game: files, owners and permissions, a
 bash-style shell (quotes, variables, wildcards, pipes, redirection, `&&` `||` `;`), Tab completion,
-history, small scripts, and 31 commands with manual pages (12 in the Hideout, five more in the Data Center, seven for permissions in the Security Facility); the Network District adds seven for networking.
-Its output was checked against real bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11 and sudo 1.9 (1,086 recorded cases,
-with iproute2 6.1 and OpenSSH 9.6 for the network). The differences that remain are listed in
+history, scripts with `if`, loops, functions and questions, background jobs, processes, services with a journal, a small `nano`, and 63 commands with manual pages.
+Each act adds its own: 12 in the Hideout, five in the Data Center, seven for permissions, seven for networking, and 32 for the last act, 23 of which belong to the shell's language.
+Its output was checked against the real programs, 1,809 recorded command lines (bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11, sudo 1.9, iproute2 6.1, OpenSSH 9.6,
+procps 4.0 and systemd 255) and 227 screens of nano 7.2. The differences that remain are listed in
 [COMMANDS.md](docs/COMMANDS.md).
 
 **Missions check what you did, never what you typed.** Any correct method passes. You cannot fail:
@@ -168,7 +170,7 @@ texture and screen is drawn in code. Third-party parts are three.js and two open
 | **M** | mute |
 
 **In the terminal:** **Enter** run · **↑/↓** history · **Tab** complete (twice lists choices) ·
-**Ctrl+C** cancel the line · **Ctrl+L** clear · **Ctrl+U** delete to the start · **Ctrl+D** or `exit` log out · **Esc** leave.
+**Ctrl+C** stop what runs, or cancel the line · **Ctrl+L** clear · **Ctrl+U** delete to the start · **Ctrl+D** end of input, or log out like `exit` · **Esc** leave.
 
 **In menus:** **↑/↓** choose · **Enter** select · **Esc** back.
 
@@ -231,7 +233,7 @@ npm run check       # type check, lint, unit tests, production build, browser sm
 How the code is organised, how to add a mission or a command, and how a release is checked:
 the [Developer guide](docs/DEVELOPMENT.md).
 
-**Tests:** 1694 unit tests and 351 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+**Tests:** 2276 unit tests and 357 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
 
 ---
 

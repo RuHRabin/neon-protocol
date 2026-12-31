@@ -65,9 +65,73 @@ const RULES: { test: (o: CommandOutcome) => boolean; tip: (o: CommandOutcome) =>
     tip: () => 'The connection broke, so you are back on the machine before it. The line you typed was not run.',
   },
   {
+    test: (o) => /interactive authentication required/i.test(o.stderr),
+    tip: () => 'Looking at a service is free; starting, stopping and changing one is root’s job. Put sudo in front of the same command.',
+  },
+  {
+    test: (o) => /Hint: You are currently not seeing messages/.test(o.stderr),
+    tip: () => 'The journal only shows you your own messages. sudo journalctl shows them all, if you may.',
+  },
+  {
+    test: (o) => /^Unit \S+ (could not be found|not found|not loaded)|Unit (file )?\S+ (not found|not loaded|does not exist)/m.test(o.stderr),
+    tip: () => 'No service has that name here. systemctl list-units --all shows the ones there are; list-unit-files shows their files too.',
+  },
+  {
+    test: (o) => /^Job for \S+ failed/m.test(o.stderr),
+    tip: () => 'The service did not start. systemctl status NAME says how it ended, and journalctl -u NAME what it wrote before it did.',
+  },
+  {
+    test: (o) => /bad unit file setting/.test(o.stderr),
+    tip: () => 'The service’s own file has a mistake in it. systemctl cat NAME shows the file.',
+  },
+  {
+    test: (o) => /changed on disk\. Run 'systemctl daemon-reload'/.test(o.stderr),
+    tip: () => 'A service’s file was changed, and the service manager still works from the old one. systemctl daemon-reload makes it read the files again.',
+  },
+  {
+    test: (o) => /No such process/.test(o.stderr),
+    tip: () => 'Nothing runs under that number. It may have ended already, or come back under a new number: ps aux shows what runs now.',
+  },
+  {
+    test: (o) => /kill\w*:.*Operation not permitted/.test(o.stderr),
+    tip: () => 'That process belongs to someone else. You can only stop your own; for the others you need sudo.',
+  },
+  {
+    test: (o) => /arguments must be process or job IDs/.test(o.stderr),
+    tip: () => 'kill wants a number, not a name. pgrep NAME finds the number; pkill NAME does both at once.',
+  },
+  {
+    test: (o) => /\[: missing `]'/.test(o.stderr),
+    tip: () => 'A test needs a space before its closing ]. [ is a command, and ] is its last word.',
+  },
+  {
+    test: (o) => /\[\S+: command not found/.test(o.stderr),
+    tip: () => '[ is a command, so it needs a space after it: [ -f FILE ], not [-f FILE].',
+  },
+  {
+    test: (o) => /unary operator expected|\[: too many arguments/.test(o.stderr),
+    tip: () => 'A variable in the test is empty, or holds several words. Put it in quotes: [ "$name" = wren ]',
+  },
+  {
+    test: (o) => /integer expression expected/.test(o.stderr),
+    tip: () => '-eq, -lt and -gt compare numbers. To compare words, use = and !=.',
+  },
+  {
+    test: (o) => /unexpected EOF while looking for matching/.test(o.stderr),
+    tip: () => 'Something was opened and never closed: a quote, or a bracket. The message says which one.',
+  },
+  {
+    test: (o) => /syntax error: unexpected end of file/.test(o.stderr),
+    tip: () => 'The shell came to the end and was still waiting for a closing word: every if needs its fi, every for and while its done.',
+  },
+  {
+    test: (o) => /syntax error near unexpected token/.test(o.stderr),
+    tip: () => 'The shell found a word where it can’t stand. Look just before it: is there a then after if, a do after for or while, and a ; or a new line in front of them?',
+  },
+  {
     test: (o) => /command not found/.test(o.stderr),
     tip: (o) => {
-      const word = o.line.trim().split(/\s+/)[0] ?? '';
+      const word = /(\S+): command not found/.exec(o.stderr)?.[1] ?? '';
       const lower = word.toLowerCase();
       if (word !== lower) return `Commands are lower case: try "${lower}". Linux treats LS and ls as different words.`;
       return 'That isn’t a command on this machine. Type help to see every command it knows.';
@@ -139,6 +203,26 @@ export function reactiveTip(o: CommandOutcome): string | null {
   if (o.exit === 0 && !o.stderr) return null;
   for (const r of RULES) if (r.test(o)) return r.tip(o);
   return null;
+}
+
+/** Why there is no prompt, for somebody who has never seen that. */
+export function stallTip(why: 'input' | 'unfinished', line: string): string {
+  if (why === 'input') return `Nothing is wrong: ${line.trim().split(/\s+/)[0]} was given no file, so it waits for you to type something. Ctrl+C stops it and brings the prompt back.`;
+  const quote = openQuote(line);
+  return quote
+    ? `The > means that the line isn’t finished: a ${quote === "'" ? 'single' : 'double'} quote was opened and not closed. Type the missing ${quote} and press Enter, or press Ctrl+C to start again.`
+    : 'The > means that the command isn’t finished: the shell waits for the rest. Go on typing, or press Ctrl+C to start again.';
+}
+
+/** The quote that is still open at the end, or ''. */
+function openQuote(line: string): string {
+  let open = '';
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]!;
+    if (c === '\\' && open !== "'") i++;
+    else if (open ? c === open : c === "'" || c === '"') open = open ? '' : c;
+  }
+  return open;
 }
 
 /** After this many commands without completing an objective, ECHO points at the hint button. */

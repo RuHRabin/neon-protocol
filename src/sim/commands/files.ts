@@ -11,6 +11,7 @@ import { isSimError, STRERROR, type ErrCode } from '../errors';
 import { basename, parts } from '../path';
 import type { Stat } from '../vfs';
 import type { CommandContext, CommandSpec } from './types';
+import type { Run } from '../shell/wait';
 import { getopt } from './getopt';
 import { helpText } from './manpages';
 import { cSort } from '../shell/expand';
@@ -58,10 +59,11 @@ function lastOf(args: string[], names: Record<string, string>): string | null {
   return last;
 }
 
-/** -i needs a keyboard answer; NeonOS terminals have none (like cat reading the keyboard). */
-function noQuestions(ctx: CommandContext, name: string, instead: string): number {
-  ctx.err(`${name}: -i asks a question before each file, and this terminal can't answer questions. ${instead}\n`);
-  return 1;
+/** -i: asks on the error stream, and takes any answer that begins with y for a yes. */
+function* sure(ctx: CommandContext, question: string): Run<boolean> {
+  ctx.err(question);
+  const a = yield* ctx.input.line();
+  return /^[yY]/.test(a?.text ?? '');
 }
 
 /** Shared start of cp and mv: options checked, operands split into sources and a target. */
@@ -92,7 +94,7 @@ export const cp: CommandSpec = {
   summary: 'copy files and directories',
   usage: 'cp [OPTION]... SOURCE... DEST',
   act: 2,
-  run(ctx) {
+  *run(ctx): Run {
     const opt = getopt('cp', ctx.argv.slice(1), {
       flags: 'rRnvfi',
       long: { recursive: 'r', 'no-clobber': 'n', verbose: 'v', force: 'f', interactive: 'i' },
@@ -105,7 +107,6 @@ export const cp: CommandSpec = {
       ctx.out(helpText('cp'));
       return 0;
     }
-    if (opt.flags.has('i')) return noQuestions(ctx, 'cp', 'Use -n to never overwrite a file that is already there.');
     const plan = sourcesAndTarget(ctx, 'cp', opt.operands);
     if (typeof plan === 'number') return plan;
 
@@ -121,7 +122,8 @@ export const cp: CommandSpec = {
       return false;
     };
 
-    const copy = (src: string, dst: string): boolean => {
+    const ask = opt.flags.has('i');
+    const copy = function* (src: string, dst: string): Run<boolean> {
       const sAbs = vfs.locate(sh.cwd, src, sh.cred);
       const dAbs = vfs.locate(sh.cwd, dst, sh.cred);
       const s = statOrNull(ctx, sAbs);
@@ -151,7 +153,7 @@ export const cp: CommandSpec = {
           return fail(`cannot access ${q(src)}: ${STRERROR[code(e)]}`);
         }
         let ok = true;
-        for (const n of names) ok = copy(joinShown(src, n), joinShown(dst, n)) && ok;
+        for (const n of names) ok = (yield* copy(joinShown(src, n), joinShown(dst, n))) && ok;
         if (!d.st) vfs.setAttrs(dAbs, { mode: (s.st.mode & 0o777 & ~vfs.umask) | (vfs.stat(dAbs).mode & 0o2000) });
         return ok;
       }
@@ -160,6 +162,8 @@ export const cp: CommandSpec = {
       if (d.st && created.has(dAbs)) return fail(`will not overwrite just-created ${q(dst)} with ${q(src)}`);
       if (!d.st && dst.endsWith('/')) return fail(`cannot create regular file ${q(dst)}: ${STRERROR.ENOTDIR}`);
       if (d.st && noClobber) return true;
+      // a no counts as a file that wasn't copied
+      if (d.st && ask && !(yield* sure(ctx, `cp: overwrite ${q(dst)}? `))) return false;
       let content: string;
       try {
         content = vfs.readFile(sAbs, sh.cred);
@@ -177,7 +181,7 @@ export const cp: CommandSpec = {
     };
 
     let ok = true;
-    for (const src of plan.sources) ok = copy(src, plan.intoDir ? joinShown(plan.target, basename(src)) : plan.target) && ok;
+    for (const src of plan.sources) ok = (yield* copy(src, plan.intoDir ? joinShown(plan.target, basename(src)) : plan.target)) && ok;
     return ok ? 0 : 1;
   },
 };
@@ -188,7 +192,7 @@ export const mv: CommandSpec = {
   summary: 'move or rename files and directories',
   usage: 'mv [OPTION]... SOURCE... DEST',
   act: 2,
-  run(ctx) {
+  *run(ctx): Run {
     const opt = getopt('mv', ctx.argv.slice(1), {
       flags: 'nvfi',
       long: { 'no-clobber': 'n', verbose: 'v', force: 'f', interactive: 'i' },
@@ -201,11 +205,11 @@ export const mv: CommandSpec = {
       ctx.out(helpText('mv'));
       return 0;
     }
-    if (opt.flags.has('i')) return noQuestions(ctx, 'mv', 'Use -n to never replace a file that is already there.');
     const plan = sourcesAndTarget(ctx, 'mv', opt.operands);
     if (typeof plan === 'number') return plan;
 
-    const noClobber = lastOf(ctx.argv.slice(1), { n: 'no-clobber', f: 'force' }) === 'n'; // GNU mv: the last of -f/-n wins
+    const last = lastOf(ctx.argv.slice(1), { n: 'no-clobber', f: 'force', i: 'interactive' }); // GNU mv: the last of -f, -n and -i wins
+    const noClobber = last === 'n';
     const sh = ctx.sh;
     const vfs = sh.machine.vfs;
     let status = 0;
@@ -216,8 +220,8 @@ export const mv: CommandSpec = {
 
     for (const src of plan.sources) {
       const dst = plan.intoDir ? joinShown(plan.target, basename(src)) : plan.target;
-      const last = lastPart(src);
-      if (last === '.' || last === '..') {
+      const end = lastPart(src);
+      if (end === '.' || end === '..') {
         fail(`cannot move ${q(src)} to ${q(dst)}: ${STRERROR.EBUSY}`);
         continue;
       }
@@ -257,6 +261,10 @@ export const mv: CommandSpec = {
         fail(`not replacing ${q(dst)}`);
         continue;
       }
+      if (d.st && last === 'i' && !(yield* sure(ctx, `mv: overwrite ${q(dst)}? `))) {
+        status = 1;
+        continue;
+      }
       try {
         vfs.rename(sAbs, dAbs, sh.cred);
       } catch (e) {
@@ -280,7 +288,7 @@ export const rm: CommandSpec = {
   summary: 'remove files (and, with -r, directories)',
   usage: 'rm [OPTION]... FILE...',
   act: 2,
-  run(ctx) {
+  *run(ctx): Run {
     const opt = getopt('rm', ctx.argv.slice(1), {
       flags: 'rRfvdi',
       long: { recursive: 'r', force: 'f', verbose: 'v', dir: 'd', interactive: 'i', 'preserve-root': 'P' },
@@ -293,8 +301,9 @@ export const rm: CommandSpec = {
       ctx.out(helpText('rm'));
       return 0;
     }
-    if (opt.flags.has('i')) return noQuestions(ctx, 'rm', 'Leave out -i, and check the names first with ls.');
-    const force = opt.flags.has('f');
+    const how = lastOf(ctx.argv.slice(1), { f: 'force', i: 'interactive' });
+    const force = how === 'f';
+    const ask = how === 'i';
     const recursive = opt.flags.has('r') || opt.flags.has('R');
     const dirs = opt.flags.has('d');
     const verbose = opt.flags.has('v');
@@ -310,13 +319,14 @@ export const rm: CommandSpec = {
       return false;
     };
 
-    const remove = (shown: string, abs: string): boolean => {
+    const remove = function* (shown: string, abs: string): Run<boolean> {
       const s = statOrNull(ctx, abs);
       if (!s.st) {
         if (force && (s.err === 'ENOENT' || s.err === 'ENOTDIR')) return true;
         return fail(`cannot remove ${q(shown)}: ${STRERROR[s.err!]}`);
       }
       if (s.st.type !== 'dir') {
+        if (ask && !(yield* sure(ctx, `rm: remove regular ${s.st.size ? '' : 'empty '}file ${q(shown)}? `))) return true;
         try {
           vfs.unlink(abs, sh.cred);
         } catch (e) {
@@ -335,10 +345,12 @@ export const rm: CommandSpec = {
         } catch (e) {
           return fail(`cannot remove ${q(shown)}: ${STRERROR[code(e)]}`);
         }
+        if (ask && names.length && !(yield* sure(ctx, `rm: descend into directory ${q(shown)}? `))) return true;
         let ok = true;
-        for (const n of names) ok = remove(joinShown(shown, n), abs === '/' ? `/${n}` : `${abs}/${n}`) && ok;
+        for (const n of names) ok = (yield* remove(joinShown(shown, n), abs === '/' ? `/${n}` : `${abs}/${n}`)) && ok;
         if (!ok) return false; // something inside stayed, so the folder stays too (already reported)
       }
+      if (ask && !(yield* sure(ctx, `rm: remove directory ${q(shown)}? `))) return true;
       try {
         vfs.rmdir(abs, sh.cred);
       } catch (e) {
@@ -364,7 +376,7 @@ export const rm: CommandSpec = {
         ok = fail(`it is dangerous to operate recursively on ${q(op)}\nrm: use --no-preserve-root to override this failsafe`);
         continue;
       }
-      ok = remove(op, abs) && ok;
+      ok = (yield* remove(op, abs)) && ok;
     }
     return ok ? 0 : 1;
   },

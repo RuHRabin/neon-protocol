@@ -7,6 +7,7 @@ import { isSimError, SimError, STRERROR } from '../errors';
 import { parts } from '../path';
 import { Vfs } from '../vfs';
 import type { CommandSpec } from './types';
+import type { Run } from '../shell/wait';
 import { getopt } from './getopt';
 import { helpText } from './manpages';
 import { quotef } from './format';
@@ -99,7 +100,7 @@ export const cat: CommandSpec = {
   summary: 'show what is inside files',
   usage: 'cat [OPTION]... [FILE]...',
   act: 1,
-  run(ctx) {
+  *run(ctx): Run {
     const opt = getopt('cat', ctx.argv.slice(1), { flags: 'n', long: { number: 'n' } });
     if (!opt.ok) {
       ctx.err(opt.message);
@@ -115,13 +116,14 @@ export const cat: CommandSpec = {
     let text = '';
     for (const op of operands) {
       if (op === '-') {
-        if (ctx.stdin === null) {
-          // Real cat would wait for keyboard input; NeonOS terminals have none (documented in COMMANDS.md).
-          ctx.err("cat: reading from the keyboard isn't available here. Give a file name, e.g. cat notes.txt\n");
-          status = 1;
+        if (!ctx.input.keyboard) {
+          text += ctx.stdin;
           continue;
         }
-        text += ctx.stdin;
+        // from the keyboard: every line comes straight back, until Ctrl+D
+        if (text) ctx.out(number(text, opt.flags.has('n')));
+        text = '';
+        for (let l = yield* ctx.input.line(), n = 1; l; l = yield* ctx.input.line()) ctx.out(number(`${l.text}\n`, opt.flags.has('n'), n++));
         continue;
       }
       try {
@@ -145,12 +147,12 @@ export const cat: CommandSpec = {
 };
 
 /** cat -n: every line numbered, right-aligned in 6 columns, then a tab. */
-function number(text: string, on: boolean): string {
+function number(text: string, on: boolean, from = 1): string {
   if (!on || !text) return text;
   const lines = text.split('\n');
   const trailing = text.endsWith('\n');
   if (trailing) lines.pop();
-  return lines.map((l, i) => `${String(i + 1).padStart(6)}\t${l}`).join('\n') + (trailing ? '\n' : '');
+  return lines.map((l, i) => `${String(from + i).padStart(6)}\t${l}`).join('\n') + (trailing ? '\n' : '');
 }
 
 export const echo: CommandSpec = {

@@ -84,9 +84,9 @@ describe('network tools match the real ones', () => {
     const sh = new Shell(new Session(l.lab, c.as === 'root' ? 0 : 1000));
     if (c.as === 'root') sh.session.cwd = '/';
     const p = prepare(c.cmd);
-    const r = sh.execute(p.cmd, { tty: c.pty ?? false, login: c.pty ?? false, stdin: c.pty ? null : '' });
+    const r = sh.execute(p.cmd, { tty: c.pty ?? false, ...(c.pty ? {} : { stdin: '' }) });
     // exit at the lab's own prompt says logout, which a real script doesn't
-    if (r.effects.includes('leave')) r.events.pop();
+    if (c.pty && r.effects.includes('leave')) r.events.pop();
     const text = (s: 'out' | 'err') => r.events.filter((e) => e.stream === s).map((e) => e.text).join('');
     const err = text('err').replace(/^bash: line \d+: /gm, 'bash: ');
     if (c.pty) {
