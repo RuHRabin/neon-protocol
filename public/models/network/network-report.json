@@ -5,82 +5,98 @@
   "lightmaps": {
     "Static_nd_lift": {
       "res": 256,
-      "seconds": 46.4,
+      "seconds": 37.2,
       "denoised": true,
-      "mean": 0.1705,
-      "peak": 8.3446,
+      "mean": 0.1706,
+      "peak": 8.346,
       "clipped_fraction": 0.0032
     },
     "Static_nd_street": {
       "res": 1024,
-      "seconds": 708.7,
+      "seconds": 349.1,
       "denoised": true,
-      "mean": 0.2096,
-      "peak": 10.1559,
-      "clipped_fraction": 0.0247
+      "mean": 0.2073,
+      "peak": 10.0785,
+      "clipped_fraction": 0.0239
     },
     "Static_nd_exchange": {
       "res": 512,
-      "seconds": 141.7,
+      "seconds": 117.6,
       "denoised": true,
       "mean": 0.3211,
-      "peak": 7.1992,
+      "peak": 7.201,
       "clipped_fraction": 0.0056
     },
     "Static_nd_shop": {
       "res": 512,
-      "seconds": 184.9,
+      "seconds": 170.1,
       "denoised": true,
-      "mean": 0.2028,
-      "peak": 8.9927,
+      "mean": 0.2027,
+      "peak": 8.961,
       "clipped_fraction": 0.0124
     },
     "Static_nd_junction": {
       "res": 1024,
-      "seconds": 428.6,
+      "seconds": 290.8,
       "denoised": true,
-      "mean": 0.1521,
-      "peak": 7.1558,
-      "clipped_fraction": 0.0204
+      "mean": 0.1513,
+      "peak": 7.1407,
+      "clipped_fraction": 0.0188
     },
     "Static_nd_den": {
       "res": 512,
-      "seconds": 122.9,
+      "seconds": 126.4,
       "denoised": true,
-      "mean": 0.0943,
-      "peak": 2.2896,
-      "clipped_fraction": 0.0014
+      "mean": 0.2003,
+      "peak": 4.8918,
+      "clipped_fraction": 0.0018
+    },
+    "Static_nd_street:lit": {
+      "res": 1024,
+      "seconds": 399.6,
+      "denoised": true,
+      "mean": 0.3216,
+      "peak": 10.1953,
+      "clipped_fraction": 0.0373
+    },
+    "Static_nd_junction:lit": {
+      "res": 1024,
+      "seconds": 411.6,
+      "denoised": true,
+      "mean": 0.2897,
+      "peak": 10.9739,
+      "clipped_fraction": 0.0235
     },
     "Door_nd_lift": {
       "res": 128,
-      "seconds": 11.0,
+      "seconds": 8.4,
       "denoised": true,
       "mean": 0.3435,
-      "peak": 1.164,
+      "peak": 1.1685,
       "clipped_fraction": 0.0
     },
     "Door_nd_exchange": {
       "res": 128,
-      "seconds": 11.3,
+      "seconds": 8.8,
       "denoised": true,
-      "mean": 0.3395,
-      "peak": 0.8659,
+      "mean": 0.3393,
+      "peak": 0.8689,
       "clipped_fraction": 0.0
     },
     "Door_nd_shop": {
       "res": 128,
-      "seconds": 5.1,
+      "seconds": 4.0,
       "denoised": true,
-      "mean": 0.2061,
-      "peak": 1.111,
+      "mean": 0.2062,
+      "peak": 1.0771,
       "clipped_fraction": 0.0
     },
     "Door_nd_den": {
       "res": 128,
-      "seconds": 3.7,
+      "seconds": 3.0,
       "denoised": true,
-      "mean": 0.0677,
-      "peak": 0.3602,
+      "mean": 0.1029,
+      "peak": 0.3276,
       "clipped_fraction": 0.0
     }
   },
@@ -91,9 +107,9 @@
       "hidden_faces_removed": 10
     },
     "Static_nd_street": {
-      "loops": 20932,
-      "coverage": 0.556,
-      "hidden_faces_removed": 407
+      "loops": 21414,
+      "coverage": 0.55,
+      "hidden_faces_removed": 408
     },
     "Static_nd_exchange": {
       "loops": 3624,
@@ -106,13 +122,13 @@
       "hidden_faces_removed": 76
     },
     "Static_nd_junction": {
-      "loops": 11202,
-      "coverage": 0.726,
-      "hidden_faces_removed": 210
+      "loops": 12166,
+      "coverage": 0.718,
+      "hidden_faces_removed": 212
     },
     "Static_nd_den": {
-      "loops": 5360,
-      "coverage": 0.897,
+      "loops": 6632,
+      "coverage": 0.88,
       "hidden_faces_removed": 20
     },
     "Door_nd_lift": {
@@ -133,13 +149,13 @@
     }
   },
   "triangles": {
-    "static": 27518,
+    "static": 28890,
     "doors": 708,
-    "dynamic": 4884
+    "dynamic": 5172
   },
-  "colliders": 84,
-  "interactables": 36,
+  "colliders": 88,
+  "interactables": 37,
   "zones": 6,
-  "glb_bytes": 2702176,
-  "total_seconds": 1712.8
+  "glb_bytes": 2858260,
+  "total_seconds": 1963.9
 }

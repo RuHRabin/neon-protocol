@@ -89,12 +89,12 @@ describe('Network District metadata (real file)', () => {
       expect(inside, `${x},${z}`).toBe(true);
     }
   });
-  it('every interactable has a text and can be reached on foot, except the one behind the bars', () => {
+  it('every interactable has a text and can be reached on foot, except the two behind the bars', () => {
     const { spots } = flood(DOORS);
     for (const i of meta.interactables) {
       expect(ND_INTERACTABLES[i.id], i.id).toBeTruthy();
       const near = Math.min(...spots.map(([x, z]) => Math.hypot(x - i.pos[0], z - i.pos[2]))) - i.radius;
-      if (i.id !== 'nd_den_terminal') expect(near, i.id).toBeLessThan(1.6);
+      if (!['nd_den_terminal', 'nd_swan'].includes(i.id)) expect(near, i.id).toBeLessThan(1.6);
     }
     for (const id of Object.keys(ND_INTERACTABLES)) expect(meta.interactables.some((i) => i.id === id), `${id} is not in the scene`).toBe(true);
   });
@@ -257,7 +257,7 @@ describe('codex and saves', () => {
     const g = GameSession.fresh();
     g.recordRead('nd_map');
     const l = buildCodexData(g).lore.filter((e) => e.group === 'Found in the Network District');
-    expect(l).toHaveLength(ND_LORE.length);
+    expect(l).toHaveLength(ND_LORE.filter((e) => 'read' in e.unlock).length);
     expect(l.filter((e) => e.unlocked).map((e) => e.id)).toEqual(['found-nd_map']);
   });
   it('a save made here comes back here, with the network as it was left', () => {

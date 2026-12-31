@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.19
+
+- The Network District's five operations: `ping`, `ip`, `ssh`, `scp` and keys, from one machine to the next. The act has its ending, and the street its lamps back.
+- Missions can span several machines. It doesn't matter at which one you sit.
+- The shell and its tools behave more like the real ones: brace expansion, `&>`, `>|`, `|&`, pipes in their own shells, paths looked up as Linux does, exit codes of
+  `grep`, `echo -e` (#11 to #17).
+- A private key in `authorized_keys` opens nothing, as in OpenSSH.
+- A new rank, Pathfinder. Architect now takes 7000 XP.
+- Briefings and debriefs fit low laptop screens better; a long debrief starts at its beginning.
+
 ## 0.0.18
 
 - The Network District: a street of neon and rain, a radio repair shop, a telephone exchange and Junction 8. Take the lift after the third act, or open

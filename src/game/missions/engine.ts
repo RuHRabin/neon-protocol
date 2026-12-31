@@ -112,7 +112,8 @@ export const RANKS: readonly { xp: number; title: string }[] = [
   { xp: 500, title: 'Runner' },
   { xp: 1200, title: 'Specialist' },
   { xp: 2500, title: 'Ghost' },
-  { xp: 5000, title: 'Architect' },
+  { xp: 4500, title: 'Pathfinder' },
+  { xp: 7000, title: 'Architect' },
 ];
 
 export function rankFor(xp: number): { title: string; next: number | null; floor: number } {

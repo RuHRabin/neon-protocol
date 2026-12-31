@@ -1,12 +1,12 @@
 # Walkthrough
 
-[The Hideout](#operation-1-cold-boot) · [The Data Center](#the-data-center-act)
+[The Hideout](#operation-1-cold-boot) · [The Data Center](#the-data-center-act) · [The Security Facility](#security-facility-1-nobody-in-particular) · [The Network District](#network-district-1-whos-there)
 
 > **Spoilers.** This page solves every operation. Try the game's own hints first: each objective
 > has three, and the third one gives the exact command. They only cost a little bonus XP.
 
-In the first act, commands are typed in the ops terminal (E at ECHO's console on the ops floor); in the second, at the
-Data Center's two machines. Lines
+In the first act, commands are typed in the ops terminal (E at ECHO's console on the ops floor); after that, at the
+machines of each place. Lines
 starting with `$` are what you type; leave the `$` out. Remember: **any correct method passes**.
 These are just the shortest routes.
 
@@ -369,3 +369,94 @@ $ cat /srv/evidence/cell-3.slip
    room. The console is to the left of the ring. Press **E**.
 
 **Result:** see for yourself. **The act is complete.**
+
+## Network District 1: Who's There
+
+**At:** the city kiosk in Cable Street (on the right, past the exchange). **You learn:** `hostname`, `ip`, `ping`.
+
+```
+$ cat fault/FORM.txt
+$ hostname > fault/this-machine.txt
+$ ip -br addr >> fault/this-machine.txt
+$ cat /etc/hosts
+$ ping -c 1 exchange
+$ ping -c 1 radio
+$ ping -c 1 noodles
+$ ping -c 1 junction-8
+$ ping -c 1 lamps
+$ echo s9-lamps > fault/not-answering.txt
+```
+
+"Destination Host Unreachable" comes from the exchange: it looked for the lamps on its other side, and nobody was there.
+
+## Network District 2: Chair to Chair
+
+**At:** the kiosk again. **You learn:** `ssh`, `exit`.
+
+```
+$ ssh radio
+$ cat for-you.txt
+$ exit
+$ ssh exchange
+$ cat /srv/exchange/lost-property/0388.txt
+$ echo s9-kiosk > /srv/exchange/lost-property/answer.txt
+```
+
+**Nothing happens after the last line?** Look at your prompt: the file has to be made on `s9-exchange`.
+
+## Network District 3: Eight Notes
+
+**At:** the computer in the radio shop. **You learn:** `ip link`, `scp`.
+
+```
+$ sudo ip link set eth1 up
+$ scp old-set:eight-notes.txt .
+$ cat eight-notes.txt
+$ ssh exchange 'grep "up up down up down down up down" /srv/exchange/tones.txt'
+$ echo K > who.txt
+```
+
+## Network District 4: The Right Key
+
+**At:** the console in the telephone exchange. **You learn:** keys.
+
+```
+$ cat from-kestrel/LETTER.txt
+$ chmod 600 from-kestrel/kestrel_key
+$ scp -i from-kestrel/kestrel_key ~/.ssh/id_ed25519.pub kestrel@junction-8:
+$ ssh -i from-kestrel/kestrel_key kestrel@junction-8
+$ cat hello.txt
+$ cat id_ed25519.pub >> .ssh/authorized_keys
+$ exit
+$ ssh kestrel@junction-8 hostname
+$ rm -r from-kestrel
+```
+
+**Two arrows, not one:** `>` would empty the list first. **Still not done after `rm`?** There is another copy of the key somewhere.
+
+## Network District 5: The Way Back
+
+**At:** the kiosk, then on foot.
+
+1. ```
+   $ ssh exchange
+   $ ssh kestrel@junction-8
+   $ cat /srv/junction/lamps.txt
+   ```
+2. ```
+   $ ssh lamps-back
+   $ sudo ip link set eth0 up
+   ```
+3. **Now the lamps hear the street, and can't answer it.** They need a road for everything that isn't their own street.
+   ```
+   $ sudo ip route add default via 10.20.8.1
+   ```
+4. ```
+   $ echo on > /srv/lamps/street
+   $ echo open > /srv/lamps/door-8
+   ```
+5. **Go to Mira.** Leave the terminal and look up. Then under the arch, past the junction, through the door to the left of the barred window. Press **E** at the paper swan.
+
+**"File exists" at step 3?** There is a wrong road already: `sudo ip route replace default via 10.20.8.1`.
+
+**Result:** see for yourself. **The act is complete.** Don't leave without your noodles.

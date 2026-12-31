@@ -102,13 +102,14 @@ The red lamps swell slowly. If that bothers you, turn on **reduced motion** in t
 ### The Network District
 
 The lift at the checkpoint works once you have finished Act 3. It takes you up to **Cable Street**, in the rain: a noodle stall, a city kiosk, a radio repair
-shop (west), the telephone exchange (east) and, through the arch at the end, **Junction 8**. There are no operations here yet. There is a network to try:
+shop (west), the telephone exchange (east) and, through the arch at the end, **Junction 8**. The fourth act's **five operations** start at the
+kiosk; Kestrel, and in the end somebody else, tells you which machine is next. What is new here: there is more than one machine, with wires between them.
 
-- At the kiosk, type `cat WELCOME.txt`. It lists everything you need.
-- `ping -c 2 radio` asks the radio shop's computer whether it is there.
+- `ping -c 1 radio` asks the radio shop's computer whether it is there.
 - `ssh radio` takes you there without walking. The name after the `@` in the prompt is the machine you are on; `exit` brings you back.
-- `scp WELCOME.txt radio:` sends a file. Walk over and look: it is really there.
-- The radio shop's computer has a small puzzle: `cat bench.txt`.
+- `scp FILE radio:` sends a file. Walk over and look: it is really there.
+- You can walk to a machine or reach it through the wires. Operations don't mind which.
+- An open `ssh` isn't kept in a save. What you did on the other machines is.
 
 ## 4. Operations: how a mission works
 
@@ -182,7 +183,7 @@ Each objective has **three hints**: a nudge, then the idea, then the exact comma
 10 **bonus** XP. You always keep the operation's base XP, and nothing else is ever lost.
 
 XP builds your **rank**: Recruit, Operator (150), Runner (500), Specialist (1200), Ghost (2500),
-Architect (5000).
+Pathfinder (4500), Architect (7000).
 
 **Missions check what you did, not what you typed.** If an objective says "go to a folder", any
 way of getting there counts. If you find another correct method, it works.

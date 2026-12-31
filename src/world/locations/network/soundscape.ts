@@ -9,6 +9,7 @@ import { STREET_CHORDS, STREET_NEXT } from '../../../engine/audio-logic';
 import { ND_ROOM_TONE, ndSurfaceAt } from '../../../content/network/soundscape';
 import { LocationSoundscape } from '../../kit/soundscape-base';
 import { inRect, OUTDOORS, rainAt } from './lights';
+import { EIGHT_NOTES } from '../../../content/network/song';
 
 export interface NdSoundSources {
   markers: Map<string, { x: number; y: number; z: number }>;
@@ -21,6 +22,8 @@ export class NetworkSoundscape extends LocationSoundscape {
   private rain: { gain: GainNode; filter: BiquadFilterNode } | null = null;
   private neon: { id: string; gain: GainNode; base: number }[] = [];
   private next = { relay: 0, voice: 0, drip: 0, far: 0 };
+  private shelf: GainNode | null = null;
+  private flags = new Set<string>();
 
   constructor(audio: AudioEngine, private readonly src: NdSoundSources) {
     super(audio, { rooms: ND_ROOM_TONE, surfaceAt: ndSurfaceAt, chords: STREET_CHORDS, next: STREET_NEXT, seed: 8088 });
@@ -135,11 +138,85 @@ export class NetworkSoundscape extends LocationSoundscape {
     for (let i = 0; i < n; i++) this.audio.burst({ bus: 'ambience', filter: 'bandpass', freq: 1300 + this.rand() * 500, q: 2.2, duration: 0.022, gain: 0.5, attack: 0.001, delay: i * 0.095, pos, reverb: 0.25, priority: 0.5 });
   }
 
-  /** The radios: eight soft notes between two stations. */
+  /** The radios: the eight notes, between two stations. Whoever listens closely can write them down. */
   farVoice(pos: Vec3): void {
-    [440, 493.9, 392, 440, 392, 329.6, 392, 293.7].forEach((f, i) =>
-      this.audio.tone({ bus: 'ambience', freq: f, to: f * 0.995, duration: 0.42, gain: 0.09, type: 'triangle', lowpass: 1100, attack: 0.06, delay: i * 0.4, pos, reverb: 0.2, priority: 0.6 }));
+    EIGHT_NOTES.forEach((up, i) =>
+      this.audio.tone({ bus: 'ambience', freq: up ? 440 : 329.6, to: (up ? 440 : 329.6) * 0.995, duration: 0.42, gain: 0.09, type: 'triangle', lowpass: 1100, attack: 0.06, delay: i * 0.4, pos, reverb: 0.2, priority: 0.6 }));
     this.audio.burst({ bus: 'ambience', filter: 'bandpass', freq: 1700, q: 0.6, duration: 3.4, gain: 0.035, attack: 0.4, pos, reverb: 0.1, priority: 0.4 });
+  }
+
+  // ---------------------------------------------------------------- the act's reactions
+
+  /** What a save already has: no fanfare. */
+  restore(flag: string): void {
+    this.flags.add(flag);
+    if (flag === 'radios-wake') this.shelfOn();
+  }
+
+  /** The exchange's sign finds its missing current: a click, and the buzz settles on its note. */
+  signMends(pos: Vec3): void {
+    this.flags.add('street-answers');
+    this.audio.burst({ bus: 'sfx', filter: 'lowpass', freq: 1500, duration: 0.04, gain: 0.35, attack: 0.002, pos, reverb: 0.5, priority: 4 });
+    [200, 300, 400].forEach((f, i) => this.audio.tone({ bus: 'sfx', freq: f, duration: 1.6, gain: 0.22 - i * 0.05, type: 'triangle', lowpass: 900, attack: 0.25, delay: 0.1 + i * 0.12, pos, reverb: 0.6, priority: 4 }));
+  }
+
+  /** An old telephone: two short rings and a rest, three times. */
+  phoneRings(pos: Vec3): void {
+    for (let k = 0; k < 6; k++) {
+      const at = Math.floor(k / 2) * 2.1 + (k % 2) * 0.55;
+      for (const f of [523.3, 659.3]) this.audio.tone({ bus: 'sfx', freq: f, duration: 0.42, gain: 0.27, type: 'triangle', lowpass: 1900, attack: 0.02, delay: at, pos, reverb: 0.6, priority: 4 });
+    }
+  }
+
+  /** Every radio on the shelf finds the same place between the stations, and they sing it together. */
+  radiosWake(pos: Vec3): void {
+    this.flags.add('radios-wake');
+    this.audio.burst({ bus: 'sfx', filter: 'bandpass', freq: 1500, sweepTo: 900, q: 0.7, duration: 1.3, gain: 0.12, attack: 0.3, pos, reverb: 0.2, priority: 4 });
+    this.sing(pos, 1.2, 0.25);
+    this.shelfOn();
+  }
+
+  /** The eight notes, a third below as well, so that it sounds like more than one voice. */
+  private sing(pos: Vec3 | undefined, delay: number, gain: number): void {
+    EIGHT_NOTES.forEach((up, i) => {
+      for (const [f, g] of [[up ? 440 : 329.6, 1], [up ? 349.2 : 261.6, 0.55], [up ? 880 : 659.3, 0.16]] as const)
+        this.audio.tone({ bus: 'sfx', freq: f, duration: 0.55, gain: gain * g, type: 'triangle', lowpass: 1500, attack: 0.05, delay: delay + i * 0.42, ...(pos ? { pos } : {}), reverb: 0.55, priority: 5 });
+    });
+  }
+
+  private shelfOn(): void {
+    const at = this.where('nd_radios');
+    if (!at || this.shelf || !this.audio.ctx || !this.hooks.started) return;
+    this.shelf = this.tones(at, [[220, 'triangle', 0.5], [261.6, 'triangle', 0.35], [329.6, 'triangle', 0.3]], 650, 0.035, 0.2);
+  }
+
+  /** Three shut lines of the junction open, one after another, each a step higher. */
+  junctionOpens(pos: Vec3): void {
+    [220, 293.7, 440].forEach((f, i) => {
+      this.audio.tone({ bus: 'sfx', freq: 130, to: 84, duration: 0.16, gain: 0.35, type: 'triangle', lowpass: 700, attack: 0.003, delay: i * 0.5, pos, reverb: 0.8, priority: 5 });
+      this.audio.tone({ bus: 'sfx', freq: f, duration: 2.6 - i * 0.4, gain: 0.13, type: 'triangle', lowpass: 1400, attack: 0.06, delay: 0.05 + i * 0.5, pos, reverb: 0.8, priority: 5 });
+    });
+  }
+
+  /** Steps of the street lamps' timeline (reactions.ts, LAMP_EVENTS). */
+  lampEvent(name: string, pos: Vec3): void {
+    if (name === 'dip') this.audio.tone({ bus: 'sfx', freq: 110, to: 62, duration: 0.9, gain: 0.3, type: 'triangle', lowpass: 420, attack: 0.05, reverb: 0.7, priority: 5 });
+    else if (name.startsWith('lamp:')) {
+      this.audio.burst({ bus: 'sfx', filter: 'lowpass', freq: 1300, duration: 0.05, gain: 0.5, attack: 0.002, pos, reverb: 0.7, priority: 5 });
+      this.audio.tone({ bus: 'sfx', freq: 98, duration: 1.1, gain: 0.3, type: 'triangle', lowpass: 500, attack: 0.02, pos, reverb: 0.7, priority: 5 });
+    } else if (name === 'done') [293.7, 440, 587.3].forEach((f, i) => this.audio.tone({ bus: 'sfx', freq: f, duration: 2.6, gain: 0.1 - i * 0.02, type: 'triangle', lowpass: 1600, attack: 0.15, delay: i * 0.16, reverb: 0.9, priority: 4 }));
+  }
+
+  /** Door 8 slides away on a rail somebody keeps oiled. */
+  doorEight(pos: Vec3): void {
+    this.audio.burst({ bus: 'sfx', filter: 'lowpass', freq: 420, sweepTo: 260, duration: 1.1, gain: 0.4, attack: 0.12, pos, reverb: 0.7, priority: 4, brown: true });
+    this.audio.tone({ bus: 'sfx', freq: 92, to: 60, duration: 0.3, gain: 0.35, type: 'triangle', lowpass: 420, attack: 0.004, delay: 1.05, pos, reverb: 0.8, priority: 4 });
+  }
+
+  /** The end of the act: the whole district hears the eight notes, and this time they are answered. */
+  goodMorning(pos: Vec3): void {
+    this.sing(pos, 0.3, 0.3);
+    [220, 277.2, 329.6, 440].forEach((f, i) => this.audio.tone({ bus: 'sfx', freq: f, duration: 3.2, gain: 0.09, type: 'triangle', lowpass: 1300, attack: 0.3, delay: 3.9 + i * 0.12, reverb: 0.9, priority: 4 }));
   }
 
   /** Water from a gutter. */

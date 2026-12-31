@@ -4,7 +4,7 @@
  * No DOM and no three.js, so it is unit-tested directly.
  */
 import { Session, Shell, runningClock, type Machine, type RunResult } from '../sim/index';
-import type { Clock } from '../sim/machine';
+import { fixedClock, type Clock } from '../sim/machine';
 import { buildMachine } from '../sim/image';
 import { HIDEOUT_START, NULL_OPS } from '../content/hideout/null-ops';
 import { ACTS, ALL_MISSIONS } from '../content/acts';
@@ -71,7 +71,8 @@ export class GameSession {
   static fromSave(s: SaveData, now: () => number = Date.now): GameSession {
     const ms = s.machines['null-ops'];
     if (!ms) throw new SaveError('The save has no ops-terminal machine.');
-    const machine = buildMachine(NULL_OPS, runningClock(ms.simNow, now));
+    // one clock for every machine: missions compare times across machines
+    const machine = buildMachine(NULL_OPS, runningClock(Math.max(...Object.values(s.machines).map((m) => m.simNow)), now));
     try {
       machine.vfs.restore(ms.vfs);
     } catch {
@@ -85,7 +86,7 @@ export class GameSession {
     g.location = s.location ?? 'hideout';
     for (const [host, m] of Object.entries(s.machines)) {
       if (host === 'null-ops' || !STATIONS[host]) continue;
-      const st = g.buildStation(host, m.simNow, now);
+      const st = g.buildStation(host, machine.clock);
       try {
         st.machine.vfs.restore(m.vfs);
       } catch {
@@ -94,7 +95,7 @@ export class GameSession {
       st.session.restore(m.session);
       g.stations.set(host, st);
     }
-    g.wire(s.machines, now);
+    g.wire(s.machines);
     s.learned.forEach((c) => g.learned.add(c));
     s.world.forEach((w) => g.world.add(w));
     g.playMs = s.playMs;
@@ -107,7 +108,7 @@ export class GameSession {
 
   /** A machine still exactly as its image is needs no place in the save: it is built again when needed. */
   private untouched(host: string, s: Station): boolean {
-    const fresh = this.buildStation(host, s.machine.clock.now(), () => 0);
+    const fresh = this.buildStation(host, fixedClock(s.machine.clock.now()));
     const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     if (!same(s.session.snapshot(), fresh.session.snapshot()) || !same(s.machine.vfs.snapshot(), fresh.machine.vfs.snapshot())) return false;
     if (!s.machine.net) return true;
@@ -116,6 +117,7 @@ export class GameSession {
   }
 
   toSave(player: PlayerPlace, doors: string[]): SaveData {
+    const simNow = this.machine.clock.now();
     const touched = [...this.stations].filter(([host, s]) => !this.untouched(host, s));
     return {
       v: SAVE_VERSION,
@@ -130,7 +132,7 @@ export class GameSession {
       world: [...this.world],
       missions: Object.fromEntries(this.missions),
       machines: Object.fromEntries(
-        [['null-ops', this] as const, ...touched].map(([host, m]) => [host, { simNow: m.machine.clock.now(), vfs: m.machine.vfs.snapshot(), session: m.session.snapshot(), ...(m.machine.net ? { net: m.machine.net.snapshot() } : {}) }]),
+        [['null-ops', this] as const, ...touched].map(([host, m]) => [host, { simNow, vfs: m.machine.vfs.snapshot(), session: m.session.snapshot(), ...(m.machine.net ? { net: m.machine.net.snapshot() } : {}) }]),
       ),
       codex: { uses: Object.fromEntries(this.uses), read: [...this.read] },
     };
@@ -140,9 +142,9 @@ export class GameSession {
   station(host: string): Station {
     let s = this.stations.get(host);
     if (!s) {
-      s = this.buildStation(host, this.machine.clock.now(), Date.now);
+      s = this.buildStation(host, this.machine.clock);
       this.stations.set(host, s);
-      if (STATIONS[host]?.net) this.wire({}, Date.now);
+      if (STATIONS[host]?.net) this.wire({});
     }
     return s;
   }
@@ -151,13 +153,13 @@ export class GameSession {
    * Plugs the district's machines into one network, as soon as one of them is in use: the missing ones are
    * switched on, so there is somebody to answer. `saved`: their cards and roads as a save has them.
    */
-  private wire(saved: Record<string, { net?: unknown }>, now: () => number): void {
+  private wire(saved: Record<string, { net?: unknown }>): void {
     const hosts = Object.keys(STATIONS).filter((h) => STATIONS[h]!.net);
     if (!hosts.some((h) => this.stations.has(h))) return;
     const net = new Network(ND_LATENCY);
     for (const host of hosts) {
       let st = this.stations.get(host);
-      if (!st) this.stations.set(host, (st = this.buildStation(host, this.machine.clock.now(), now)));
+      if (!st) this.stations.set(host, (st = this.buildStation(host, this.machine.clock)));
       net.connect(st.machine, STATIONS[host]!.net!);
       const kept = saved[host]?.net;
       if (kept === undefined) continue;
@@ -169,13 +171,13 @@ export class GameSession {
     }
   }
 
-  /** File ages count back from the start of the story; the clock then runs from `simNow`. */
-  private buildStation(host: string, simNow: number, now: () => number): Station {
+  /** File ages count back from the start of the story; then the machine runs on the game's one clock. */
+  private buildStation(host: string, clock: Clock): Station {
     const image = STATIONS[host]?.image;
     if (!image) throw new Error(`no machine called ${host}`);
-    let clock: Clock = { now: () => HIDEOUT_START };
-    const machine = buildMachine(image, { now: () => clock.now() });
-    clock = runningClock(simNow, now);
+    let t: Clock = { now: () => HIDEOUT_START };
+    const machine = buildMachine(image, { now: () => t.now() });
+    t = clock;
     const session = new Session(machine, 1000);
     return { machine, session, shell: new Shell(session) };
   }
@@ -188,8 +190,19 @@ export class GameSession {
     // check first: a file that was moved to the right place is progress, not damage
     const events = this.check();
     const now = this.active();
-    const echo = now && now.def === a?.def && now.def.machine === host ? repairMission(now.def, now.p, { ...this.on(host), world: this.world }) : null;
+    const echo = now && now.def === a?.def && this.reaches(host, now.def.machine) ? repairMission(now.def, now.p, this.context(now.def)) : null;
     return { result, events, echo };
+  }
+
+  /** Can a terminal on `host` change `machine`? The same one can, and so can any on the same network. */
+  private reaches(host: string, machine: string): boolean {
+    return host === machine || !!(STATIONS[host]?.net && STATIONS[machine]?.net);
+  }
+
+  /** What a mission's checks and repairs look at. */
+  private context(def: MissionDef) {
+    const { machine, session } = this.on(def.machine);
+    return { machine, session, world: this.world, at: (host: string) => (host === 'null-ops' ? this.machine : (this.stations.get(host)?.machine ?? null)) };
   }
 
   private count(line: string, result: RunResult): void {
@@ -232,6 +245,7 @@ export class GameSession {
     if (!p || !def || p.status !== 'available') return;
     const { machine } = this.on(def.machine);
     if (def.files) ensureFiles(machine, def.files);
+    def.prepare?.(this.context(def));
     startMission(p, machine.clock.now());
   }
 
@@ -246,7 +260,8 @@ export class GameSession {
       const p = this.missions.get(d.id)!;
       p.status = 'complete';
       p.current = d.objectives.length;
-      d.applyOnComplete?.(this.on(d.machine).machine);
+      const c = this.context(d);
+      d.applyOnComplete?.(c.machine, c.at);
       for (const o of d.objectives) if (o.sets) this.world.add(o.sets);
       if (d.worldReaction) this.world.add(d.worldReaction);
       d.learned.forEach((l) => this.learned.add(l.command));
@@ -262,15 +277,15 @@ export class GameSession {
   check(): MissionEvent[] {
     const a = this.active();
     if (!a) return [];
-    const { machine, session } = this.on(a.def.machine);
-    const events = evaluate(a.def, a.p, { machine, session, world: this.world });
+    const ctx = this.context(a.def);
+    const events = evaluate(a.def, a.p, ctx);
     for (const e of events) {
       if (e.type === 'objective') {
         const sets = a.def.objectives[e.index]!.sets;
         if (sets) this.world.add(sets);
         continue;
       }
-      a.def.applyOnComplete?.(machine);
+      a.def.applyOnComplete?.(ctx.machine, ctx.at);
       this.xp += e.xp;
       a.def.learned.forEach((l) => this.learned.add(l.command));
       if (a.def.worldReaction) this.world.add(a.def.worldReaction);

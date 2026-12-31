@@ -54,6 +54,8 @@ export interface NetSpec {
 export interface NetSnapshot {
   ifaces: { name: string; up: boolean; used: boolean; addrs: string[] }[];
   routes: { to: string; via: string | null; dev: string; proto: 'kernel' | 'boot'; src: string | null; metric: number }[];
+  /** Who has answered this machine, and when (ms). */
+  heard?: [ip: string, at: number][];
 }
 
 export type NetError = 'exists' | 'no-such' | 'bad-gateway' | 'bad-prefix' | 'addr-exists' | 'addr-missing' | 'down';
@@ -74,6 +76,8 @@ export class NetStack {
   routes: Route[] = [];
   readonly forwarding: boolean;
   readonly ports: ReadonlySet<number>;
+  /** Addresses that have answered this machine, and when last (as a neighbour table remembers them). */
+  readonly heard = new Map<number, number>();
 
   constructor(spec: NetSpec) {
     this.forwarding = spec.forwarding ?? false;
@@ -183,6 +187,7 @@ export class NetStack {
     return {
       ifaces: this.ifaces.map((i) => ({ name: i.name, up: i.up, used: i.used, addrs: i.addrs.map(formatCidr) })),
       routes: this.routes.map((r) => ({ to: formatCidr(r.to), via: r.via === null ? null : formatIp(r.via), dev: r.dev, proto: r.proto, src: r.src === undefined ? null : formatIp(r.src), metric: r.metric })),
+      ...(this.heard.size ? { heard: [...this.heard].map(([ip, at]): [string, number] => [formatIp(ip), at]) } : {}),
     };
   }
 
@@ -201,6 +206,12 @@ export class NetStack {
         ...(r.src === null ? {} : { src: need(parseIp(r.src), r.src) }),
       };
     });
+    const heard = (Array.isArray(o.heard) ? o.heard : []).map(([ip, at]): [number, number] => {
+      if (typeof at !== 'number' || !Number.isFinite(at)) throw new Error('bad network snapshot');
+      return [need(parseIp(String(ip)), ip), at];
+    });
+    this.heard.clear();
+    for (const [ip, at] of heard) this.heard.set(ip, at);
     for (const x of ifaces) Object.assign(this.iface(x.name)!, x);
     this.routes = routes;
   }
@@ -284,6 +295,7 @@ export class Network {
     const src = from.net!.lookup(dst)!.src;
     const back = there.machine === from ? there : this.send(there.machine, src);
     if (!back.ok || back.machine !== from) return { ok: false, why: 'silent' };
+    if (there.machine !== from) from.net!.heard.set(dst, from.clock.now());
     return { ok: true, machine: there.machine, ttl: back.ttl, ms: there.ms + back.ms };
   }
 

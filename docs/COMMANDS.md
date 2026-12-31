@@ -120,8 +120,8 @@ The Network District's machines have every program of the earlier acts and the s
 | `s9-radio` | 10.20.1.20 | terminal in the radio shop; the same. A second card, `eth1`, is switched off |
 | `s9-exchange` | 10.20.1.1, 10.20.8.1 | terminal in the exchange; the same. The router between street and junction |
 | `noodles` | 10.20.1.30 | answers `ping`; refuses ssh connections |
-| `junction-8` | 10.20.8.8 | answers `ping`; doesn't accept your key |
-| `s9-lamps` | 10.20.8.40 | is in every `/etc/hosts` and doesn't exist |
+| `junction-8` | 10.20.8.8 | answers `ping`; its account is `kestrel`, and it knows one key |
+| `s9-lamps` | 10.20.8.40 | is in every `/etc/hosts` and doesn't answer: its card is switched off |
 
 ## Shell syntax
 

@@ -1,14 +1,14 @@
 # Roadmap
 
-Five acts, each with its own place and its own part of Linux. Three are finished.
+Five acts, each with its own place and its own part of Linux. Four are finished.
 
 | Act | Place | Linux | Status |
 | --- | --- | --- | --- |
 | 1 | Underground Hideout | where am I (`pwd`), looking (`ls`), moving (`cd`), reading (`cat`, `man`, `history`), making (`mkdir -p`, `touch`, `echo > file`, `rmdir`), logs | ✅ done |
 | 2 | Abandoned Data Center | copying, moving, deleting, searching (`cp mv rm find grep`), pipes and wildcards | ✅ done |
 | 3 | NEXUS Security Facility | users, groups, permissions (`chmod chown chgrp whoami id groups sudo`) | ✅ done |
-| 4 | Network District | several machines, networking basics (`ping`, `ip`, `ssh`, `scp`, hosts) | open to explore, with several machines on a network; its operations are next |
-| 5 | NEXUS Mainframe | processes and services (`ps top kill systemctl journalctl`), shell scripts, the finale | planned |
+| 4 | Network District | several machines, networking basics (`ping`, `ip`, `ssh`, `scp`, hosts, keys) | ✅ done |
+| 5 | NEXUS Mainframe | processes and services (`ps top kill systemctl journalctl`), shell scripts, the finale | next |
 
 ## Also planned
 

@@ -5,12 +5,14 @@
  *   s9-radio     10.20.1.20   the radio shop's computer; a second card to the old set on the bench, switched off
  *   noodles      10.20.1.30   the stall's till: answers ping, nothing else
  *   s9-exchange  10.20.1.1 and 10.20.8.1   the router between the street and the junction
- *   junction-8   10.20.8.8    answers, and lets nobody in who has no key it knows (M8c)
- *   s9-lamps     10.20.8.40   in everybody's /etc/hosts, and not there
+ *   junction-8   10.20.8.8    lets in only who brings a key it knows: Kestrel's. A second card to the lamps' back door
+ *   s9-lamps     10.20.8.40   in everybody's /etc/hosts, and not there: its card to the junction is switched off
+ *                10.44.8.2    its back door, wired to junction 8 and nothing else
  *   old-set      10.44.0.2    behind the radio shop's second card
  *
  * The first three have terminals; the others are reached over the network or not at all. You are
- * "runner" on all of them, the login Null Sector's couriers use. All the act's commands are here.
+ * "runner" on those, the login Null Sector's couriers use, and "kestrel" on junction-8 and s9-lamps. What the
+ * act's operations put on them is in missions/.
  */
 import type { ImageEntry, MachineImage } from '../../sim/image';
 import type { NetSpec } from '../../sim/network/network';
@@ -27,7 +29,11 @@ const CUT = before('2089-11-03T06:00:00Z');
 export const ND_BINARIES = [...SF_BINARIES, 'hostname', 'ip', 'ping', 'scp', 'ssh', 'ssh-keygen'].sort();
 
 const HOME = '/home/runner';
-const key = (host: string) => `${playKey(`runner on ${host}`)} runner@${host}`;
+/** The public key of a login, as its .pub file has it. */
+export const keyOf = (user: string, host: string) => `${playKey(`${user} on ${host}`)} ${user}@${host}`;
+const key = (host: string) => keyOf('runner', host);
+/** The first key Kestrel ever made. It is the only one junction 8 knows. */
+export const KESTREL_KEY = `${playKey('kestrel 2083')} kestrel@home`;
 
 const HOSTS = (self: string) => `127.0.0.1    localhost
 127.0.1.1    ${self}
@@ -42,6 +48,18 @@ const HOSTS = (self: string) => `127.0.0.1    localhost
 10.20.8.8    junction-8 j8
 10.20.8.40   s9-lamps lamps
 `;
+
+/** A login's .ssh folder: its own key, and the keys that open it. */
+export function sshFiles(user: string, host: string, accepts: readonly string[]): ImageEntry[] {
+  const dir = `/home/${user}/.ssh`;
+  const age = { owner: user, ageMinutes: DAY * 7 };
+  return [
+    { path: dir, type: 'dir', mode: 0o700, ...age },
+    { path: `${dir}/id_ed25519`, type: 'file', mode: 0o600, content: privateKeyFile(keyOf(user, host)), ...age },
+    { path: `${dir}/id_ed25519.pub`, type: 'file', content: `${keyOf(user, host)}\n`, ...age },
+    ...(accepts.length ? [{ path: `${dir}/authorized_keys`, type: 'file' as const, mode: 0o600, content: accepts.map((k) => `${k}\n`).join(''), ...age }] : []),
+  ];
+}
 
 interface Person { uid: number; name: string; full: string }
 const RUNNER: Person = { uid: 1000, name: 'runner', full: 'Courier' };
@@ -59,10 +77,7 @@ function base(hostname: string, motd: string, people: Person[], extra: string, k
     { path: '/etc/group', type: 'file', content: ['root:x:0:', ...all.map((p) => `${p.name}:x:${p.uid}:`)].join('\n') + '\n', ageMinutes: DAY * 60 },
     { path: '/home', type: 'dir', ageMinutes: DAY * 300 },
     ...all.map((p): ImageEntry => ({ path: `/home/${p.name}`, type: 'dir', owner: p.name, mode: p.uid === 1000 ? 0o755 : 0o700, ageMinutes: DAY * 7 })),
-    { path: `${HOME}/.ssh`, type: 'dir', owner: 'runner', mode: 0o700, ageMinutes: DAY * 7 },
-    { path: `${HOME}/.ssh/id_ed25519`, type: 'file', owner: 'runner', mode: 0o600, content: privateKeyFile(key(hostname)), ageMinutes: DAY * 7 },
-    { path: `${HOME}/.ssh/id_ed25519.pub`, type: 'file', owner: 'runner', content: `${key(hostname)}\n`, ageMinutes: DAY * 7 },
-    ...(keys.length ? [{ path: `${HOME}/.ssh/authorized_keys`, type: 'file' as const, owner: 'runner', mode: 0o600, content: keys.map((h) => `${key(h)}\n`).join(''), ageMinutes: DAY * 7 }] : []),
+    ...sshFiles('runner', hostname, keys.map(key)),
     { path: '/root', type: 'dir', mode: 0o700, ageMinutes: DAY * 300 },
     { path: '/srv', type: 'dir', ageMinutes: DAY * 300 },
     { path: '/tmp', type: 'dir', mode: 0o1777, ageMinutes: CUT },
@@ -80,8 +95,10 @@ const identity = (people: Person[]) => ({
   commands: ND_BINARIES,
 });
 
-const TRIO = ['s9-kiosk', 's9-radio', 's9-exchange'];
+/** The machines with terminals, whose logins open to each other. */
+export const TRIO = ['s9-kiosk', 's9-radio', 's9-exchange'];
 const TEODORA: Person = { uid: 1001, name: 'teodora', full: 'T. Marsh, night operator' };
+const KESTREL: Person = { uid: 1001, name: 'kestrel', full: 'k' };
 const JUNO: Person = { uid: 1001, name: 'juno', full: 'Juno, radio repair' };
 const file = (path: string, content: string, ageMinutes: number, owner?: string): ImageEntry => ({ path, type: 'file', content, ageMinutes, ...(owner ? { owner } : {}) });
 
@@ -111,7 +128,7 @@ Your key opens the kiosk, the radio shop and the exchange. If a machine says
 "Permission denied", it is there, and it does not know you.
 `, DAY * 7, 'runner'),
     { path: '/srv/city', type: 'dir', ageMinutes: DAY * 30 },
-    file('/srv/city/news.txt', '3 Nov: the districts have been separated for your safety.\n4 Nov: this is only for one night.\n9 Nov: this is only for one week.\n', DAY * 1),
+    file('/srv/city/news.txt', '3 Nov: the districts have been separated for your safety.\n3 Nov: this is only for one night.\n4 Nov: this is only for one more night.\n', 60 * 4),
     file('/srv/city/map.txt', 'lift -> Cable Street -> archway -> junction 8\neast: telephone exchange     west: radio repair, noodles\n', DAY * 200),
     file('/var/log/kiosk.log', '2089-11-03 04:12:20 question at the screen: "which way is junction 8"\n2089-11-03 06:00:01 lost: s9-lamps\n2089-11-03 06:00:01 lost: mainframe\n', CUT),
   ],
@@ -170,7 +187,7 @@ The road to the towers used to be in that table. WARDEN took it out.
 `, DAY * 7, 'runner'),
     { path: '/srv/exchange', type: 'dir', ageMinutes: DAY * 7 },
     file('/srv/exchange/streets.txt', '10.20.1.0/24   Cable Street\n10.20.8.0/24   the junction\n10.20.9.0/24   the towers (no road since 3 Nov)\n', CUT),
-    file('/var/log/router.log', '2089-11-03 06:00:00 route to 10.20.9.0/24 deleted by warden\n2089-11-04 04:10:02 junction-8 -> everywhere: 8 packets\n2089-11-05 04:10:02 junction-8 -> everywhere: 8 packets\n', DAY * 1),
+    file('/var/log/router.log', '2089-11-03 06:00:00 route to 10.20.9.0/24 deleted by warden\n2089-11-04 04:10:02 junction-8 -> everywhere: 8 packets\n', 60 * 22),
   ],
 };
 
@@ -178,8 +195,23 @@ The road to the towers used to be in that table. WARDEN took it out.
 const NOODLES: MachineImage = { hostname: 'noodles', ...identity([]), entries: base('noodles', '', [], '', []) };
 const JUNCTION: MachineImage = {
   hostname: 'junction-8',
-  ...identity([]),
-  entries: base('junction-8', '\n  junction-8. you are early.\n', [], '', []),
+  ...identity([KESTREL]),
+  entries: [
+    ...base('junction-8', '\n  junction-8. you are early.\n', [KESTREL], '\n# the back door, one wire, nobody else is on it\n10.44.8.2    lamps-back\n', []),
+    ...sshFiles('kestrel', 'junction-8', [KESTREL_KEY]),
+    { path: '/srv/junction', type: 'dir', owner: 'kestrel', ageMinutes: DAY * 3 },
+  ],
+};
+/** Only what brings the lamps back: the card's switch, and the road home. The back door can't be shut from inside. */
+const LAMPS_SUDO: SudoRule[] = [{ who: 'kestrel', run: ['/usr/bin/ip link set eth0 up', '/usr/bin/ip link set eth0 down', '/usr/bin/ip route add default *', '/usr/bin/ip route replace default *', '/usr/bin/ip route del default*'] }];
+const LAMPS: MachineImage = {
+  hostname: 's9-lamps',
+  ...identity([KESTREL]),
+  sudoers: LAMPS_SUDO,
+  entries: [
+    ...base('s9-lamps', '\n  S9-LAMPS  //  street lighting, sector 9\n  LAMPS: off     ORDERED BY: warden     LAST VISITOR: nobody\n', [KESTREL], '', []),
+    ...sshFiles('kestrel', 's9-lamps', [keyOf('kestrel', 'junction-8')]),
+  ],
 };
 const OLD_SET: MachineImage = {
   hostname: 'old-set',
@@ -190,7 +222,7 @@ const OLD_SET: MachineImage = {
   ],
 };
 
-export const ND_IMAGES: readonly MachineImage[] = [KIOSK, RADIO, EXCHANGE, NOODLES, JUNCTION, OLD_SET];
+export const ND_IMAGES: readonly MachineImage[] = [KIOSK, RADIO, EXCHANGE, NOODLES, JUNCTION, LAMPS, OLD_SET];
 
 const card = (name: string, segment: string, addr: string, up = true) => ({
   name, segment, addr, up,
@@ -204,11 +236,12 @@ export const ND_NET: Readonly<Record<string, NetSpec>> = {
   's9-radio': { interfaces: [card('eth0', 'street', '10.20.1.20/24'), card('eth1', 'bench', '10.44.0.1/24', false)], routes: VIA_EXCHANGE('10.20.1.1'), ports: [22] },
   's9-exchange': { interfaces: [card('eth0', 'street', '10.20.1.1/24'), card('eth1', 'junction', '10.20.8.1/24')], forwarding: true, ports: [22] },
   noodles: { interfaces: [card('eth0', 'street', '10.20.1.30/24')], routes: VIA_EXCHANGE('10.20.1.1') },
-  'junction-8': { interfaces: [card('eth0', 'junction', '10.20.8.8/24')], routes: VIA_EXCHANGE('10.20.8.1'), ports: [22] },
+  'junction-8': { interfaces: [card('eth0', 'junction', '10.20.8.8/24'), card('eth1', 'backdoor', '10.44.8.1/24')], routes: VIA_EXCHANGE('10.20.8.1'), ports: [22] },
+  's9-lamps': { interfaces: [card('eth0', 'junction', '10.20.8.40/24', false), card('eth1', 'backdoor', '10.44.8.2/24')], ports: [22] },
   'old-set': { interfaces: [card('eth0', 'bench', '10.44.0.2/24')], ports: [22] },
 };
 /** One-way milliseconds of each cable. */
-export const ND_LATENCY: Readonly<Record<string, number>> = { street: 0.3, junction: 1.1, bench: 0.15 };
+export const ND_LATENCY: Readonly<Record<string, number>> = { street: 0.3, junction: 1.1, bench: 0.15, backdoor: 0.2 };
 
 export const ND_TERMINALS: Readonly<Record<string, { image: MachineImage; title: string }>> = {
   nd_kiosk_terminal: { image: KIOSK, title: 'city kiosk' },
@@ -232,6 +265,6 @@ export const ND_ECHO: Readonly<Record<string, string[]>> = {
   ],
   's9-exchange': [
     'A router: one machine in two networks. ip -br addr shows both cards, ip route shows who goes where.',
-    'junction-8 answers a ping and turns down your key. So somebody there decides who comes in. Remember that for later.',
+    'A machine that turns down your key isn’t broken. Somebody there decides who comes in: the list is ~/.ssh/authorized_keys. Yours is worth a look.',
   ],
 };

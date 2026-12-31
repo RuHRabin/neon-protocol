@@ -26,7 +26,7 @@ function neon(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
 }
 
 export function networkSign(full: string): Sign {
-  const id = full.replace(/_(b|\d)$/, '');
+  const id = full === 'ad_after' ? full : full.replace(/_(b|\d)$/, '');
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
   let level = 1.25;
@@ -145,6 +145,45 @@ export function networkSign(full: string): Sign {
       for (let k = 0; k <= 6; k++) ctx.lineTo(438 + Math.cos((k * Math.PI) / 3 + Math.PI / 6) * 40, 200 + Math.sin((k * Math.PI) / 3 + Math.PI / 6) * 40);
       ctx.stroke();
       level = 1;
+      break;
+    }
+    case 'ad_after': { // somebody else has the billboard now
+      size(512, 282, '#071420');
+      const g = ctx.createLinearGradient(0, 0, 512, 282);
+      g.addColorStop(0, '#9fd4f2');
+      g.addColorStop(0.55, '#5f9fce');
+      g.addColorStop(1, '#e0b98a');
+      ctx.fillStyle = g;
+      ctx.fillRect(8, 8, 496, 266);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#04121e';
+      ctx.font = `700 52px ${TITLE}`;
+      ctx.fillText('good morning.', 34, 84);
+      ctx.font = `500 27px ${TITLE}`;
+      ctx.fillText('the lamps are back.', 36, 140);
+      ctx.fillText('the doors are yours.', 36, 176);
+      ctx.font = `500 17px ${MONO}`;
+      ctx.globalAlpha = 0.75;
+      ctx.fillText('this message was not approved', 36, 240);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#ffffff'; // a small bird, in chalk
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(392, 188);
+      ctx.quadraticCurveTo(430, 214, 462, 176);
+      ctx.quadraticCurveTo(440, 178, 424, 160);
+      ctx.quadraticCurveTo(404, 150, 392, 188);
+      ctx.moveTo(462, 176);
+      ctx.lineTo(480, 170);
+      ctx.moveTo(392, 188);
+      ctx.lineTo(372, 164);
+      ctx.moveTo(424, 206);
+      ctx.lineTo(420, 224);
+      ctx.moveTo(434, 206);
+      ctx.lineTo(434, 224);
+      ctx.stroke();
+      level = 0.85;
       break;
     }
     case 'notices':

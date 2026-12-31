@@ -2,10 +2,11 @@
 import type { MissionDef } from '../game/missions/types';
 import { HIDEOUT_MISSIONS } from './hideout/missions/index';
 import { DATACENTER_MISSIONS } from './datacenter/missions/index';
+import { NETWORK_MISSIONS } from './network/missions/index';
 import { SECURITY_MISSIONS } from './security/missions/index';
 
 export interface Act {
-  id: 'hideout' | 'datacenter' | 'security';
+  id: 'hideout' | 'datacenter' | 'security' | 'network';
   name: string;
   /** "In the Hideout": the heading over what a mission changed. */
   where: string;
@@ -43,8 +44,19 @@ export const ACTS: readonly Act[] = [
     missions: SECURITY_MISSIONS,
     ending: {
       lead: 'The ring is yours. The alarm is silent, the cameras rest, and WARDEN has to ask before it does anything here. The lift to the street is unlocked. It goes to the Network District, and to Mira.',
-      next: 'The lift is at the checkpoint, and it answers now. The Network District is open to explore, with a real network to practise on. Its operations are still being built, so keep your save.',
+      next: 'Go on when you’re ready: the lift is at the checkpoint, and it answers now. It takes you up into the rain. Kestrel has work for you at the city kiosk in Cable Street. Everything below stays yours to come back to.',
       back: 'Back to the Security Facility',
+    },
+  },
+  {
+    id: 'network',
+    name: 'The Network District',
+    where: 'In the Network District',
+    missions: NETWORK_MISSIONS,
+    ending: {
+      lead: 'The lamps are on, from the lift to the junction. You found Mira, and Oren, and what was opening doors for her. Up in the towers is the other one: the same program with two letters more.',
+      next: 'There’s a bowl waiting at the noodle stall. After that: the NEXUS Mainframe. That act is still being built, so keep your save. The street stays yours to walk in, and so does its network.',
+      back: 'Back to the street',
     },
   },
 ];
