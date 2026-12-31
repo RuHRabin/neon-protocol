@@ -1180,6 +1180,7 @@ try {
     check('M8a: Ctrl+D logs out, and exit at the terminal\u2019s own prompt leaves it', /operator@null-ops/.test(afterD ?? '') && (await G()).screen === 'codex', String(afterD));
     await page.click('.cdx__tab >> text=Sandbox').catch(() => undefined);
     await page.waitForSelector('.term.is-open', { timeout: 3000 });
+    await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 3000 }); // it takes the keyboard one frame later
     await page.keyboard.press('Escape');
     await page.waitForSelector('.cdx.is-on', { timeout: 3000 });
     check('M5b: the sandbox is a separate practice copy (nothing reaches the game)', /sandbox-only/.test(sandboxOut) && (await G()).screen === 'codex' && !(await page.evaluate(() => JSON.stringify(window.__NEON__.game).includes('sandbox-only'))));
@@ -1673,7 +1674,7 @@ try {
     await page.reload();
     await ready();
     const rl = await G();
-    check('M6c: after a reload everything stays won, at once', rl.explore.dc.relay === 'done' && rl.explore.dc.racks === 75 && Object.entries(rl.game.missions).every(([k, m]) => k.startsWith('security') || m.status === 'complete'), JSON.stringify(rl.explore.dc));
+    check('M6c: after a reload everything stays won, at once', rl.explore.dc.relay === 'done' && rl.explore.dc.racks === 75 && Object.entries(rl.game.missions).every(([k, m]) => /^(security|network)-/.test(k) || m.status === 'complete'), JSON.stringify(rl.explore.dc));
     const bytes = await page.evaluate(() => (localStorage.getItem(`neon-protocol:save:${localStorage.getItem('neon-protocol:save:last')}`) ?? '').length);
     check('M6c: the finished save is still small', bytes > 0 && bytes < 100_000, `${bytes} characters`);
     await lookAt(0, -1.3, pos('dc_exit'));
@@ -2079,7 +2080,7 @@ try {
     check('M7c: the lift answers now, and offers the way up', /Network District/.test((await page.textContent('.hud-prompt')) ?? ''));
     await use('sf_gate_terminal');
     await typing();
-    check('M7c: ECHO says that the district is open, up in the lift', /Network District is open to explore, up in the lift/.test(await echo()));
+    check('M7c: ECHO says where the next act starts: up in the lift', /lift at the checkpoint works.*Who’s There.*city kiosk/.test(await echo()), (await echo()).slice(0, 300));
     await leave();
     await page.reload();
     await ready();
@@ -2153,6 +2154,11 @@ try {
       const p = pos(id);
       await lookAt(p[0] + dx, p[2] + dz, p);
       await page.keyboard.press('e');
+      await page.waitForSelector('.brief.is-on, .term.is-open .echo', { timeout: 5000 });
+      if (await page.$('.brief.is-on')) { // the act's first operation starts at the kiosk (M8c, below)
+        await page.keyboard.press('Space');
+        await page.keyboard.press('Enter');
+      }
       await page.waitForSelector('.term.is-open .echo', { timeout: 5000 });
       await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 5000 });
     };
@@ -2251,6 +2257,238 @@ try {
       check(`M8b ${quality}: the busiest frame of the whole route, every door open, stays within 150 draw calls and 40,000 triangles`, bench.peakCalls > 0 && bench.peakCalls <= 150 && bench.peakTriangles < 40000, `${bench.peakCalls} draw calls, ${bench.peakTriangles} triangles`);
       check(`M8b ${quality}: the benchmark names the place`, /Network District, full route/.test(bench.report));
     }
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- M8c: the Network District's five operations, played
+  if (existsSync(join(OUT, 'act3-save.json'))) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    const nd = JSON.parse(readFileSync(join(ROOT, 'public/models/network/network-meta.json'), 'utf8'));
+    const pos = (id) => nd.interactables.find((i) => i.id === id).pos;
+    const G = () => page.evaluate(() => window.__NEON__);
+    const IDS = ['network-01-whos-there', 'network-02-chair-to-chair', 'network-03-eight-notes', 'network-04-right-key', 'network-05-way-back'];
+    const M = async (n) => (await G()).game.missions[IDS[n - 1]];
+    const ready = () => page.waitForFunction(() => window.__NEON__?.explore?.zone && window.__NEON_DEBUG__?.teleport && window.__NEON__.game?.flow && !window.__NEON__.travel?.busy, null, { timeout: 120000 });
+    const shot = (n) => page.screenshot({ path: join(OUT, n) });
+    const lookAt = async (x, z, [tx, ty, tz], wait = 350) => {
+      await page.evaluate((a) => window.__NEON_DEBUG__.teleport(...a), [x, z, Math.atan2(-(tx - x), -(tz - z)), Math.atan2(ty - 1.62, Math.hypot(tx - x, tz - z))]);
+      await page.waitForTimeout(wait);
+    };
+    const STAND = { nd_kiosk_terminal: [-1.0, 0], nd_shop_terminal: [0.05, 1.05], nd_exchange_terminal: [0.75, 0.75] };
+    const use = async (id) => {
+      const p = pos(id);
+      await lookAt(p[0] + STAND[id][0], p[2] + STAND[id][1], p);
+      await page.keyboard.press('e');
+    };
+    const typing = async () => {
+      await page.waitForSelector('.term.is-open .echo', { timeout: 5000 });
+      await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 5000 });
+    };
+    const tall = [];
+    const begin = async (id, name) => {
+      await use(id);
+      await page.waitForSelector('.brief.is-on', { timeout: 5000 });
+      await page.keyboard.press('Space');
+      if (name) {
+        await page.waitForTimeout(700);
+        await shot(name);
+      }
+      const from = (await page.textContent('.brief__from')) ?? '';
+      tall.push(await page.evaluate(() => { const b = document.querySelector('.brief').getBoundingClientRect(); return b.top >= 0 && b.bottom <= window.innerHeight && document.querySelector('.brief').scrollHeight <= document.querySelector('.brief').clientHeight + 1; }));
+      await page.keyboard.press('Enter');
+      await typing();
+      return from;
+    };
+    const type = async (...lines) => {
+      for (const line of lines) {
+        await page.keyboard.type(line, { delay: 2 });
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(170);
+      }
+    };
+    const leave = async () => {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.__NEON__?.state === 'location', null, { timeout: 3000 });
+      await page.waitForTimeout(300);
+    };
+    const ends = [];
+    const debrief = async (name) => {
+      await page.waitForSelector('.deb.is-on', { timeout: 25000 });
+      await page.waitForTimeout(400);
+      ends.push(await page.evaluate(() => { const d = document.querySelector('.deb'); const b = d.querySelector('.deb__actions').getBoundingClientRect(); return d.scrollTop === 0 && b.bottom <= window.innerHeight; }));
+      if (name) await shot(name);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(600);
+    };
+    const term = async () => (await page.textContent('.term.is-open .term__output')) ?? '';
+    const echo = async () => (await page.textContent('.term.is-open .echo')) ?? '';
+    const cardFits = () => page.evaluate(() => { const e = document.querySelector('.term.is-open .echo'); return e.scrollWidth <= e.clientWidth + 1; });
+    const start = JSON.parse(readFileSync(join(OUT, 'act3-save.json'), 'utf8'));
+    start.location = 'network';
+    start.player = { x: 0, z: -8, yaw: 0 };
+    start.doors = [];
+    await page.addInitScript((s) => {
+      if (localStorage.getItem('neon-protocol:save:last')) return;
+      localStorage.setItem('neon-protocol:save:1', s);
+      localStorage.setItem('neon-protocol:save:last', '1');
+    }, JSON.stringify(start));
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug`);
+    await ready();
+    await page.mouse.click(640, 360);
+    const first = await G();
+    check('M8c: after Act 3 the act\'s first operation waits, and nothing here has changed yet', first.game.missions[IDS[0]]?.status === 'available' && JSON.stringify(first.explore.nd) === JSON.stringify({ sign: false, radios: false, junction: false, lamps: 'off', bake: 'base' }), JSON.stringify(first.explore.nd));
+    await use('nd_exchange_terminal');
+    await typing();
+    check('M8c: at another machine, ECHO says where the first operation is', /starts at the city kiosk in Cable Street/.test(await echo()));
+    await leave();
+
+    // ---- 1: Who's There
+    await begin('nd_kiosk_terminal', '130-m1-briefing.png');
+    await type('cat fault/FORM.txt', 'hostname > fault/this-machine.txt', 'ip -br addr >> fault/this-machine.txt', 'cat /etc/hosts', 'ping -c 1 exchange', 'ping -c 1 radio', 'ping -c 1 noodles', 'ping -c 1 lamps', 'ping -c 1 junction-8');
+    check('M8c Mission 1: a form, a name and an address, five questions and four answers', (await M(1)).current === 3 && /Destination Host Unreachable/.test(await term()), JSON.stringify(await M(1)));
+    check('M8c: the longest card fits its panel', await cardFits());
+    await shot('131-m1-ping.png');
+    await type('echo s9-lamps > fault/not-answering.txt');
+    await debrief('132-m1-debrief.png');
+    check('M8c Mission 1: the report is right, and the exchange\'s sign is mended', (await M(1)).status === 'complete' && (await G()).explore.nd.sign === true, JSON.stringify(await M(1)));
+
+    // ---- 2: Chair to Chair
+    await begin('nd_kiosk_terminal');
+    await type('ssh radio', 'cat for-you.txt', 'ssh exchange', 'cat /srv/exchange/lost-property/0388.txt');
+    check('M8c Mission 2: from the kiosk to the shop and on to the exchange, without getting wet', (await M(2)).current === 2 && /runner@s9-exchange/.test(await term()), JSON.stringify(await M(2)));
+    await shot('133-m2-lost-property.png');
+    await type('echo s9-kiosk > /srv/exchange/lost-property/answer.txt');
+    await debrief();
+    const booth = pos('nd_booth');
+    await lookAt(booth[0] + 0.35, booth[2] + 1.0, booth, 500);
+    check('M8c Mission 2: she has her answer, and the phone box can be answered', (await M(2)).status === 'complete' && /Answer/.test((await page.textContent('.hud-prompt')) ?? ''), JSON.stringify(await M(2)));
+    await page.keyboard.press('e');
+    await page.waitForTimeout(400);
+    await shot('134-phone-box.png');
+    await page.keyboard.press('e');
+    await page.waitForTimeout(300);
+
+    // ---- 3: Eight Notes
+    await begin('nd_shop_terminal');
+    await type('sudo ip link set eth1 up', 'scp old-set:eight-notes.txt .', 'cat eight-notes.txt', `ssh exchange 'grep "up up down up down down up down" /srv/exchange/tones.txt'`);
+    check('M8c Mission 3: a card switched on, a recording fetched, one line of the table', (await M(3)).current === 2 && / {2}K {3}up up down up/.test(await term()), JSON.stringify(await M(3)));
+    await shot('135-m3-eight-notes.png');
+    await type('echo K > who.txt');
+    await debrief();
+    check('M8c Mission 3: the radios wake up', (await M(3)).status === 'complete' && (await G()).explore.nd.radios === true, JSON.stringify(await M(3)));
+    await lookAt(-6.4, -14.2, [-11, 1.3, -16.6], 900);
+    await shot('136-radios-awake.png');
+
+    // ---- 4: The Right Key
+    await begin('nd_exchange_terminal');
+    await type('cat from-kestrel/LETTER.txt', 'ssh -i from-kestrel/kestrel_key kestrel@junction-8');
+    check('M8c Mission 4: ssh refuses a private key that others can read, and ECHO says what to do', /UNPROTECTED PRIVATE KEY FILE/.test(await term()) && /chmod 600/.test((await page.textContent('.term.is-open .echo__tip')) ?? ''));
+    await type('chmod 600 from-kestrel/kestrel_key', 'scp -i from-kestrel/kestrel_key .ssh/id_ed25519.pub kestrel@junction-8:', 'ssh -i from-kestrel/kestrel_key kestrel@junction-8', 'cat hello.txt');
+    await shot('137-m4-wren.png');
+    await type('cat id_ed25519.pub >> .ssh/authorized_keys', 'exit', 'ssh kestrel@junction-8 hostname', 'rm -r from-kestrel');
+    await debrief('138-m4-debrief.png');
+    check('M8c Mission 4: in with her key, your own on the list, hers deleted; the junction opens its lines', (await M(4)).status === 'complete' && (await G()).explore.nd.junction === true, JSON.stringify(await M(4)));
+
+    // ---- 5: The Way Back, with a reload in the middle
+    await page.reload();
+    await ready();
+    await page.mouse.click(640, 360);
+    const mid = (await G()).explore;
+    check('M8c: a reload keeps every change, at once', mid.nd.sign && mid.nd.radios && mid.nd.junction && mid.nd.lamps === 'off' && (mid.doors.door_nd_den ?? 0) === 0, JSON.stringify(mid.nd));
+    const from = await begin('nd_kiosk_terminal', '139-m5-briefing-mira.png');
+    check('M8c: the last briefing is Mira\'s', /MIRA/.test(from), from);
+    check('M8c: all five briefings fit a 720-pixel screen', tall.length === 5 && tall.every(Boolean), tall.join());
+    await type('ssh exchange', 'ssh kestrel@junction-8', 'cat /srv/junction/lamps.txt', 'ssh lamps-back', 'sudo ip link set eth0 up', 'ip route');
+    check('M8c Mission 5: four machines deep, the card is on and the way back is missing', (await M(5)).current === 2 && /kestrel@s9-lamps/.test(await term()), JSON.stringify(await M(5)));
+    await type('sudo ip route add default via 10.20.8.1', 'cd /srv/lamps', 'cat README', 'echo on > street');
+    await shot('140-m5-lamps.png');
+    check('M8c Mission 5: the street gets its answer; one switch of two is not enough', (await M(5)).current === 3, JSON.stringify(await M(5)));
+    await type('echo open > door-8');
+    check('M8c Mission 5: both switches', (await M(5)).current === 4 && (await G()).explore.nd.lamps === 'off', JSON.stringify((await G()).explore.nd));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.__NEON__?.state === 'location', null, { timeout: 3000 });
+    await lookAt(0.6, -9.2, [-0.4, 2.6, -22], 500);
+    check('M8c: outside, the lamps start to come on in front of the player', (await G()).explore.nd.lamps === 'run', JSON.stringify((await G()).explore.nd));
+    await page.waitForFunction(() => window.__NEON__.explore.nd.lamps === 'done', null, { timeout: 30000 });
+    await page.waitForTimeout(1800);
+    const lit = (await G()).explore;
+    check('M8c: the street is in its second light, and the door with the bird has opened', lit.nd.bake === 'lit' && lit.doors.door_nd_den > 0.9, JSON.stringify([lit.nd, lit.doors.door_nd_den]));
+    await shot('141-street-lit.png');
+    await lookAt(-3.6, -25.2, [1.8, 3.2, -31], 500);
+    await shot('142-junction-lit.png');
+    await page.evaluate(() => window.__NEON_DEBUG__.teleport(-2.5, -34.4, 0, 0));
+    await page.keyboard.down('w');
+    await page.waitForTimeout(1500);
+    await page.keyboard.up('w');
+    check('M8c: the player walks in through Door 8', (await G()).explore.zone === 'nd_den', JSON.stringify((await G()).explore.pos));
+    const swan = pos('nd_swan');
+    await lookAt(swan[0] - 0.75, swan[2] + 0.75, swan, 500);
+    check('M8c: the swan can be unfolded', /Unfold it/.test((await page.textContent('.hud-prompt')) ?? ''), (await G()).explore.target ?? 'no target');
+    await shot('143-the-tenth-swan.png');
+    await page.keyboard.press('e');
+    await page.waitForTimeout(300);
+    check('M8c Mission 5: unfolding it completes the act\'s last operation', (await M(5)).status === 'complete', JSON.stringify(await M(5)));
+    await debrief('144-m5-debrief.png');
+    check('M8c: all five debriefs start at their beginning, with the button in view', ends.length === 5 && ends.every(Boolean), ends.join());
+    await page.waitForSelector('.act.is-on', { timeout: 5000 });
+    const act = (await page.textContent('.act')) ?? '';
+    check('M8c: the act-complete screen is the Network District\'s', /Network District/.test(act) && /5\/5/.test(act), act.slice(0, 160));
+    await page.waitForTimeout(500);
+    await shot('145-act-4-complete.png');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    const stall = pos('nd_noodles');
+    await lookAt(stall[0] + 1.3, stall[2] + 0.2, stall, 400);
+    await page.keyboard.press('e');
+    await page.waitForTimeout(400);
+    check('M8c: there is a bowl with your name on it', /OPERATOR/.test((await page.textContent('body')) ?? ''));
+    await shot('146-three-bowls.png');
+    await page.keyboard.press('e');
+    await page.waitForTimeout(300);
+    await use('nd_kiosk_terminal');
+    await typing();
+    check('M8c: ECHO says that the last act is still being built', /last act, up in the towers, is still being built/.test(await echo()));
+    await type('ping -c 1 lamps');
+    check('M8c: and from the kiosk, the lamps answer', /1 received/.test(await term()));
+    await leave();
+    await page.reload();
+    await ready();
+    const rl = await G();
+    check('M8c: after a reload everything stays won: twenty operations, the lamps, the open door', rl.explore.nd.lamps === 'done' && rl.explore.nd.bake === 'lit' && rl.explore.doors.door_nd_den === 1 && Object.values(rl.game.missions).filter((m) => m.status === 'complete').length === 20, JSON.stringify(rl.explore.nd));
+    const bytes = await page.evaluate(() => (localStorage.getItem(`neon-protocol:save:${localStorage.getItem('neon-protocol:save:last')}`) ?? '').length);
+    check('M8c: the finished save stays within its budget of 256 KB', bytes > 0 && bytes < 256 * 1024, `${bytes} characters`);
+    writeFileSync(join(OUT, 'act4-save.json'), await page.evaluate(() => localStorage.getItem(`neon-protocol:save:${localStorage.getItem('neon-protocol:save:last')}`)));
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+    await page.click('.pm .np-btn >> text=Codex');
+    await page.waitForSelector('.cdx.is-on', { timeout: 3000 });
+    await page.click('.cdx__tab >> text=Record');
+    await page.waitForTimeout(300);
+    const rec = (await page.textContent('.cdx__record')) ?? '';
+    check('M8c: the codex record lists four acts, twenty operations complete', /Network District/.test(rec) && (rec.match(/Complete/g) ?? []).length === 20, String((rec.match(/Complete/g) ?? []).length));
+    await shot('147-codex-four-acts.png');
+    check('M8c: no console errors through the whole act', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  {
+    // ---- Medium, every reaction on: the frame budget at its busiest
+    const { ctx, page, errors } = await open({ width: 1280, height: 720 }, `${BASE}?scene=network&quality=medium&debug&bench=6`);
+    await page.waitForFunction(() => window.__NEON__?.explore?.zone && window.__NEON_DEBUG__, null, { timeout: 120000 });
+    await page.evaluate(() => {
+      for (const f of ['street-answers', 'phone-rings', 'radios-wake', 'junction-open', 'street-lit', 'good-morning']) window.__NEON_DEBUG__.react(f);
+      window.__NEON_DEBUG__.teleport(0.6, -5.2, 0.08, 0.03);
+    });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: join(OUT, '148-street-lit-medium.png') });
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+    await page.click('.pm .np-btn >> text=Run benchmark');
+    const bench = await page.evaluate(() => new Promise((r) => window.addEventListener('neon:benchmark', (e) => r(e.detail), { once: true })));
+    check('M8c medium: with every reaction on, the busiest frame stays within 150 draw calls and 40,000 triangles', errors.length === 0 && bench.peakCalls > 0 && bench.peakCalls <= 150 && bench.peakTriangles < 40000, `${bench.peakCalls} draw calls, ${bench.peakTriangles} triangles`);
     await ctx.close();
   }
 

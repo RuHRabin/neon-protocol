@@ -43,6 +43,6 @@
 
 ## Missions
 
-- **The Network District has no operations yet.** It is open to explore, and one door there stays shut.
+- **An open `ssh` is not kept in a save.** What was done on the other machines is.
 - **A finished operation can't be replayed on its own.** Start a new game in another slot.
-- **ECHO only puts back what the current operation needs.** Other files you delete stay deleted.
+- **ECHO only puts back what the current operation needs,** your logins included. Other files you delete stay deleted.

@@ -56,7 +56,7 @@ export class Debrief {
     host.append(this.backdrop, this.root);
     requestAnimationFrame(() => {
       this.root.classList.add('is-on');
-      cont.focus();
+      cont.focus({ preventScroll: true }); // a long message starts at its beginning
     });
     if (!opts.reduced) {
       // count up after the panel has appeared: about 1 s, ticking every ~25 XP

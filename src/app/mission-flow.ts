@@ -62,15 +62,17 @@ export const WORLD_ACTIONS: Readonly<Record<string, string>> = {
   breaker_c: 'breaker-c-reset', hatch: 'hatch-opened',
   dc_drive: 'tape-taken', dc_pump: 'valve-closed', dc_vault: 'relay-taken',
   sf_auth_console: 'ring-taken',
+  nd_swan: 'swan-unfolded',
 };
 
 /** Where each machine's terminal stands, for "go there" lines. */
 const PLACE: Readonly<Record<string, string>> = {
   'null-ops': 'the ops console in the Hideout', 's9-store-03': 'the storage server in the server hall', 's9-noc-01': 'the workstation in the operations room',
   's9-gate-01': 'the desk in the checkpoint', 's9-watch-01': 'the desk in the watch room',
+  's9-kiosk': 'the city kiosk in Cable Street', 's9-radio': 'the computer in the radio shop', 's9-exchange': 'the console in the telephone exchange',
 };
 /** How long each reaction plays before the debrief comes up (seconds). */
-const REACTION_SECONDS: Readonly<Record<string, number>> = { 'power-on': 6.5, 'hatch-open': 4.5, 'evidence-out': 2.5, 'relay-ours': 7, 'ring-ours': 7 };
+const REACTION_SECONDS: Readonly<Record<string, number>> = { 'power-on': 6.5, 'hatch-open': 4.5, 'evidence-out': 2.5, 'relay-ours': 7, 'ring-ours': 7, 'good-morning': 6 };
 
 export class MissionFlow {
   private terminals = new Map<string, { view: TerminalView; panel: EchoPanel }>();
@@ -395,15 +397,13 @@ export class MissionFlow {
     const next = this.game.nextAvailable();
     const hideoutDone = ACTS[0]!.missions.every((m) => this.game.missions.get(m.id)?.status === 'complete');
     const lines: string[] = [];
-    if (!next) {
-      const inside = this.game.location === 'network';
-      lines.push(inside ? 'No operations here yet: they are still being built. Look around, and practise on the network.' : 'Every operation there is so far is complete. The Network District is open to explore, up in the lift at the checkpoint.');
-    }
-    else if (next.machine === this.host_) lines.push('No operation running.', `Kestrel has the next one ready: “${next.title}”. Leave the terminal (Esc) and use it again to hear it.`);
+    if (!next) lines.push('Every operation there is so far is complete. The last act, up in the towers, is still being built. Every machine you’ve used is yours to practise on.');
+    else if (next.machine === this.host_) lines.push('No operation running.', `${next.briefing.from} has the next one ready: “${next.title}”. Leave the terminal (Esc) and use it again to hear it.`);
     else {
       if (this.host_ === 'null-ops' && hideoutDone && next.id === ACTS[1]!.missions[0]!.id) lines.push('The Hideout act is complete. The hatch is open.');
       if (this.game.location !== 'security' && next.id === ACTS[2]!.missions[0]!.id) lines.push('The door on the server hall\u2019s east side is open. It leads to the Security Facility.');
-      lines.push(`Kestrel has the next operation ready: “${next.title}”. It starts at ${PLACE[next.machine] ?? next.machine}.`);
+      if (this.game.location !== 'network' && next.id === ACTS[3]!.missions[0]!.id) lines.push('The lift at the checkpoint works. It goes up to the Network District.');
+      lines.push(`${next.briefing.from} has the next operation ready: “${next.title}”. It starts at ${PLACE[next.machine] ?? next.machine}.`);
     }
     if (this.host_ === 'null-ops') lines.push(hideoutDone ? 'This terminal is yours to practise on. Everything you made is still here: ls /srv/relay/outbox' : 'Look around. Nothing here can break your own computer: this machine is simulated.');
     return [...lines, ...(STATIONS[this.host_]?.echo ?? [])];

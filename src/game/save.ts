@@ -15,7 +15,7 @@ export const SAVE_VERSION = 1;
 export const SLOTS = [1, 2, 3] as const;
 export type Slot = (typeof SLOTS)[number];
 /** The plan's budget for one save. */
-export const SAVE_BUDGET_BYTES = 150 * 1024;
+export const SAVE_BUDGET_BYTES = 256 * 1024;
 
 export interface MachineSave {
   /** Simulated clock at save time (ms). */

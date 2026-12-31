@@ -8,6 +8,10 @@
  * neon signs have bad tubes. With reduced motion the rain is still there in the wet road and the haze, but nothing falls
  * and nothing flickers.
  *
+ * World reactions (react()): the exchange's sign is mended, the shelf of radios wakes up, the shut lines of the
+ * junction open, and at the end the street lamps come on: street and junction change to their second bake, and the
+ * billboard stops speaking for NEXUS.
+ *
  * Low has everything the others have, with fewer raindrops.
  */
 import * as THREE from 'three';
@@ -16,12 +20,14 @@ import type { QualityPreset } from '../../../engine/quality';
 import { loadBakedLocation } from '../../kit/baked-location';
 import { applyDrawOrder, type Ordered } from '../../kit/draw-order';
 import { HaloBatch, type HaloSpot } from '../../kit/halo-batch';
-import { emissiveMaterial, staticMaterial } from '../../kit/materials';
+import { emissiveMaterial, LIGHTMAP_INTENSITY, staticMaterial } from '../../kit/materials';
 import { haloTexture } from '../../kit/procedural-textures';
 import { LiveScreen, type ScreenKind } from '../../kit/screens';
 import type { LocationWorld } from '../location';
+import { crossed } from '../hideout/reactions';
 import { zoneAt, type LocationMeta } from '../meta';
 import { FAULTY, inRect, lampReaches, neonLevel, OUTDOORS } from './lights';
+import { LAMP_EVENTS, lampState, LATE_LAMPS, type LampState } from './reactions';
 import { networkSign } from './signs';
 import { ND_ZONES, visibleZones } from './visibility';
 import { Weather, WetStreaks, type WetLamp } from './weather';
@@ -31,13 +37,23 @@ const SCREEN_KINDS: ScreenKind[] = ['login', 'code'];
 const LAMP: Readonly<Record<string, string>> = {
   warm: '#ffc070', amber: '#ffb020', orange: '#ff7a2a', green: '#46ffa0', blue: '#4f8dff', cyan: '#22e3ff', cold: '#dfe9ff', magenta: '#ff2e88', red: '#ff3a2a',
 };
+/** Glowing parts that change with the story: their name in the scene → the flag, and the colour before (null: dark) and after. */
+const LATE: readonly (readonly [prefix: string, flag: string, before: string | null, after: string])[] = [
+  ['emit_warm_late_lamp_', 'street-lit', null, 'emit_warm'],
+  ['emit_amber_late_dial_', 'radios-wake', null, 'emit_amber'],
+  ['emit_amber_port_', 'junction-open', 'emit_amber', 'emit_cyan'],
+];
+/** Street and junction: the zones with a second bake. */
+const OPEN_AIR = ['Static_nd_street', 'Static_nd_junction'];
+/** The billboard's light afterwards. */
+const AD_AFTER = '#bfe6ff';
 /** Raindrops for each preset's particle budget: 160 on Low, 440 on Medium, 900 on High. */
 const dropsFor = (maxParticles: number) => Math.min(900, Math.round(maxParticles * 0.73) + 14);
-/** Which faulty sign a lamp belongs to, by how near it hangs. */
 interface Lamp {
   at: THREE.Vector3;
   zone: string;
   color: THREE.Color;
+  /** What sets its strength: a faulty sign, or something the story switches. */
   sign: string | null;
 }
 
@@ -64,13 +80,24 @@ export class NetworkDistrict implements LocationWorld {
   private weather: Weather | null = null;
   private streaks: WetStreaks | null = null;
   private steam: { points: THREE.Points; base: Float32Array } | null = null;
+  private flags = new Set<string>();
+  private late: { flag: string; color: THREE.Color; before: THREE.Color; after: THREE.Color }[] = [];
+  /** The baked surfaces in the open air, and their light in both states. */
+  private openAir: { mats: THREE.MeshLambertMaterial[]; maps: Map<string, THREE.Texture>; variant: string }[] = [];
+  private ad: { mat: THREE.MeshBasicMaterial; level: number; ours: boolean } | null = null;
+  private lampRun: { mode: 'off' | 'run' | 'done'; t0: number; prev: number } = { mode: 'off', t0: 0, prev: 0 };
+  private lampNow: LampState = lampState(-1);
+  /** Steps of the last reaction (sounds, notes). */
+  onEvent: ((name: string) => void) | null = null;
 
   constructor(private readonly preset: QualityPreset, private readonly reducedMotion = false) {}
 
   async load(baseUrl: string, onProgress?: (fraction: number) => void): Promise<void> {
-    const { meta, gltf, lightmaps } = await loadBakedLocation(baseUrl, { scene: 'network.glb', meta: 'network-meta.json' }, this.preset, onProgress);
+    const { meta, gltf, lightmaps, variants } = await loadBakedLocation(baseUrl, { scene: 'network.glb', meta: 'network-meta.json' }, this.preset, onProgress);
     this.meta = meta;
-    for (const t of lightmaps.values()) this.track(t);
+    for (const vs of variants.values()) for (const t of vs.values()) this.textures.push(this.track(t));
+    const second = new Map(OPEN_AIR.map((mesh) => [mesh, { mats: [] as THREE.MeshLambertMaterial[], maps: variants.get(mesh)!, variant: 'base' }]));
+    this.openAir = [...second.values()];
     this.scene.background = new THREE.Color('#0b111c');
     this.scene.fog = new THREE.FogExp2('#0d1523', 0.03);
 
@@ -79,6 +106,7 @@ export class NetworkDistrict implements LocationWorld {
     const surfaces = new Map<string, THREE.Material>();
     const lit = new Map<string, THREE.BufferGeometry[]>();
     const panes = new Map<string, THREE.BufferGeometry[]>();
+    const waiting = new Map<string, THREE.BufferGeometry[]>();
     const gone: THREE.Mesh[] = [];
     let animatedLeft = this.preset.maxAnimatedScreens;
     const owner = (o: THREE.Object3D): string | null => {
@@ -100,6 +128,7 @@ export class NetworkDistrict implements LocationWorld {
         if (!mat) {
           mat = this.track(staticMaterial(src, lightmaps.get(baked)!, this.preset));
           surfaces.set(key, mat);
+          second.get(baked)?.mats.push(mat as THREE.MeshLambertMaterial);
           const map = (mat as THREE.MeshLambertMaterial).map;
           if (map) this.textures.push(map);
         }
@@ -114,19 +143,21 @@ export class NetworkDistrict implements LocationWorld {
       }
       const at = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
       const zone = zoneAt(this.meta.zones, at.x, at.z)?.id ?? 'nd_junction';
+      const late = LATE.find(([p]) => name.startsWith(p));
       if (/^(unlit_|emit_|glass_|screen_dead_win_)/.test(name)) {
         const g = obj.geometry.clone().applyMatrix4(obj.matrixWorld);
         for (const a of Object.keys(g.attributes)) if (a !== 'position') g.deleteAttribute(a);
         const glass = name.startsWith('glass_');
-        if (!glass) {
+        if (!glass && !late) {
           const c = name.startsWith('unlit_') ? dark : name.startsWith('screen_') ? pane : emissiveMaterial(src).color;
           const n = g.getAttribute('position').count;
           const col = new Float32Array(n * 3);
           for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
           g.setAttribute('color', new THREE.BufferAttribute(col, 3));
         }
-        const into = glass ? panes : lit;
-        (into.get(zone) ?? into.set(zone, []).get(zone)!).push(g);
+        const into = glass ? panes : late ? waiting : lit;
+        const where = late ? `${late[0]}|${zone}` : zone;
+        (into.get(where) ?? into.set(where, []).get(where)!).push(g);
         gone.push(obj);
       } else if (name.startsWith('sign_')) {
         this.addSign(obj, name.slice(5), at);
@@ -156,6 +187,19 @@ export class NetworkDistrict implements LocationWorld {
         this.inZone(zone, mesh);
       }
     }
+    for (const [key, geos] of waiting) {
+      const [prefix, zone] = key.split('|') as [string, string];
+      const [, flag, before, after] = LATE.find(([p]) => p === prefix)!;
+      const g = mergeGeometries(geos.map((x) => (x.index ? x.toNonIndexed() : x)));
+      geos.forEach((x) => x.dispose());
+      if (!g) continue;
+      const mat = this.track(new THREE.MeshBasicMaterial({ color: before ? emissiveMaterial(before).color : dark, side: THREE.DoubleSide }));
+      this.late.push({ flag, color: mat.color, before: mat.color.clone(), after: emissiveMaterial(after).color.clone() });
+      const mesh = new THREE.Mesh(this.track(g), mat);
+      mesh.name = `merged_${key}`;
+      this.scene.add(mesh);
+      this.inZone(zone, mesh);
+    }
     this.scene.add(root);
 
     for (const d of meta.doors) {
@@ -163,7 +207,13 @@ export class NetworkDistrict implements LocationWorld {
       if (!obj) throw new Error(`network.glb has no door ${d.mesh}`);
       const home = obj.position.clone();
       const slide = new THREE.Vector3(...d.slide);
-      this.doors.set(d.id, (a) => obj.position.copy(home).addScaledVector(slide, a));
+      // the bird is chalk on Door 8: it goes where the door goes
+      const drawing = d.id === 'door_nd_den' ? root.getObjectByName('sign_mark') : undefined;
+      const at = drawing?.position.clone();
+      this.doors.set(d.id, (a) => {
+        obj.position.copy(home).addScaledVector(slide, a);
+        if (drawing && at) drawing.position.copy(at).addScaledVector(slide, a);
+      });
     }
     const cam = gltf.cameras.find((c) => c.name === 'Cam_StyleFrame') as THREE.PerspectiveCamera | undefined;
     if (cam) {
@@ -185,8 +235,50 @@ export class NetworkDistrict implements LocationWorld {
     this.doors.get(id)?.(amount);
   }
 
-  /** How bright each faulty sign is now (the sound follows it). */
+  /**
+   * Shows a world flag's effect. `animate`: it happens now, in front of the player; else it is simply
+   * how the place is (a save loading). Unknown flags belong to other locations.
+   */
+  react(flag: string, animate: boolean): void {
+    if (this.flags.has(flag)) return;
+    this.flags.add(flag);
+    if (flag === 'street-lit') this.lampRun = animate ? { mode: 'run', t0: -1, prev: -1 } : { mode: 'done', t0: 0, prev: 0 };
+    else for (const l of this.late) if (l.flag === flag) l.color.copy(l.after);
+  }
+
+  /** What is showing (tests). */
+  get reactions(): { sign: boolean; radios: boolean; junction: boolean; lamps: string; bake: string } {
+    const has = (f: string) => this.flags.has(f);
+    return { sign: has('street-answers'), radios: has('radios-wake'), junction: has('junction-open'), lamps: this.lampRun.mode, bake: this.openAir[0]?.variant ?? '' };
+  }
+
+  /** The street lamps' timeline: which bakes are in use and their light, the lamps, and the billboard. */
+  private applyLamps(e: number): void {
+    const s = (this.lampNow = lampState(e));
+    for (const b of this.openAir) {
+      const want = s.lit && b.maps.has('lit') ? 'lit' : 'base';
+      for (const m of b.mats) {
+        if (want !== b.variant) m.lightMap = b.maps.get(want)!;
+        m.lightMapIntensity = LIGHTMAP_INTENSITY * s.outdoors;
+      }
+      b.variant = want;
+    }
+    const heads = s.lamps.reduce((a, b) => a + b, 0) / s.lamps.length;
+    for (const l of this.late) if (l.flag === 'street-lit') l.color.lerpColors(l.before, l.after, heads);
+    if (!this.ad) return;
+    if (s.lit && !this.ad.ours) {
+      const sign = networkSign('ad_after');
+      this.textures.push(this.track(sign.texture));
+      this.ad.mat.map = sign.texture;
+      this.ad.level = sign.level;
+      this.ad.ours = true;
+    }
+    this.ad.mat.color.setScalar(this.ad.level * (this.ad.ours ? s.adOurs : s.ad));
+  }
+
+  /** How bright each faulty sign is now (the sound follows it). The exchange's gets mended. */
   signLevel(id: string, t: number): number {
+    if (id === 'exchange' && this.flags.has('street-answers')) return 1;
     return this.reducedMotion ? 1 : neonLevel(t, id.length * 3 + id.charCodeAt(0), FAULTY[id] ?? 0);
   }
 
@@ -197,7 +289,16 @@ export class NetworkDistrict implements LocationWorld {
       this.show(visibleZones(here, (id) => (this.open.get(id) ?? 0) > 0.001));
     }
     for (const s of this.screens) if (this.drawn.has(s.zone)) s.screen.update(t);
-    const level = new Map<string, number>();
+    if (this.lampRun.mode === 'run') {
+      // the clock starts with the first frame the player sees: world time stands still behind a terminal
+      if (this.lampRun.t0 < 0) this.lampRun.t0 = t;
+      const e = t - this.lampRun.t0;
+      for (const n of crossed(LAMP_EVENTS, this.lampRun.prev, e)) this.onEvent?.(n);
+      this.lampRun.prev = e;
+      if (e >= LAMP_EVENTS.at(-1)![1]) this.lampRun.mode = 'done';
+      this.applyLamps(this.lampRun.mode === 'done' ? Infinity : e);
+    } else if (this.lampRun.mode === 'done' && !this.lampNow.lit) this.applyLamps(Infinity);
+    const level = new Map<string, number>([['ad', this.lampNow.ad], ['ad_after', this.lampNow.adOurs], ...LATE_LAMPS.map((n, i) => [`late_${n}`, this.lampNow.lamps[i]!] as const)]);
     for (const f of this.faulty) {
       const l = this.signLevel(f.id, t);
       level.set(f.id, l);
@@ -254,6 +355,7 @@ export class NetworkDistrict implements LocationWorld {
     obj.material = mat;
     this.track(obj.geometry);
     if (name === 'skyline') obj.renderOrder = -1; // behind everything, after the solid rooms
+    if (name === 'ad') this.ad = { mat, level: s.level, ours: false };
     const id = name.replace(/_b$/, '');
     if (!FAULTY[id]) return;
     const f = this.faulty.find((x) => x.id === id);
@@ -283,15 +385,20 @@ export class NetworkDistrict implements LocationWorld {
     for (const [name, at] of this.markers) {
       const m = /^fx_(?:glow_([a-z]+)|strip)_/.exec(name);
       if (!m) continue;
-      const sign = this.faulty.find((f) => f.at.distanceTo(at) < 0.5)?.id ?? null;
+      const sign = m[1] === 'magenta' ? 'ad' : (this.faulty.find((f) => f.at.distanceTo(at) < 0.5)?.id ?? null);
       this.lamps.push({ at, zone: zoneAt(this.meta.zones, at.x, at.z)?.id ?? 'nd_street', color: new THREE.Color(LAMP[m[1] ?? 'cold'] ?? LAMP.cold), sign });
+      if (sign === 'ad') this.lamps.push({ at, zone: 'nd_junction', color: new THREE.Color(AD_AFTER), sign: 'ad_after' });
+    }
+    for (const n of LATE_LAMPS) {
+      const at = this.markers.get(`fx_late_${n}`);
+      if (at) this.lamps.push({ at, zone: zoneAt(this.meta.zones, at.x, at.z)?.id ?? 'nd_street', color: new THREE.Color(LAMP.warm), sign: `late_${n}` });
     }
     for (const zone of ND_ZONES) {
       const lamps = this.lamps.filter((l) => l.zone === zone);
       if (!lamps.length) continue;
       const spots: HaloSpot[] = lamps.map((l) => {
         const big = l.at.y > 2.4 && OUTDOORS.some((r) => inRect(l.at.x, l.at.z, r));
-        const ad = l.color.getHexString() === new THREE.Color(LAMP.magenta).getHexString();
+        const ad = l.sign === 'ad' || l.sign === 'ad_after';
         return { at: l.at, size: ad ? [9, 6] : big ? [3.2, 2.4] : [1.3, 1.1], opacity: glow * (ad ? 0.3 : big ? 0.42 : 0.4), tint: l.color };
       });
       const batch = this.track(new HaloBatch(halo, '#ffffff', spots));

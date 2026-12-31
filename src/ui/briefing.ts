@@ -120,7 +120,7 @@ export class Briefing {
     if (!el) {
       this.done = true;
       this.root.classList.add('is-done');
-      this.accept.focus();
+      this.accept.focus({ preventScroll: true });
       return;
     }
     el.classList.add('is-on');

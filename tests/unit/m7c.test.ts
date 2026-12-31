@@ -73,14 +73,14 @@ describe('the Security Facility act', () => {
       }
       expect(Object.keys(m.teach)).toHaveLength(m.objectives.length);
     }
-    expect(new Set(ALL_MISSIONS.map((m) => m.id)).size).toBe(15);
+    expect(new Set(ALL_MISSIONS.map((m) => m.id)).size).toBe(ALL_MISSIONS.length);
     expect(actOf(IDS[2]!).id).toBe('security');
     expect(ACTS[2]!.missions).toBe(SECURITY_MISSIONS);
   });
   it('following only the last hints plays the whole act; the save stays small and reloads', () => {
     const { g, solve } = at(IDS[4]!);
     solve(SECURITY_MISSIONS[4]!);
-    expect(g.nextAvailable()).toBeNull();
+    expect(g.nextAvailable()?.id).toBe('network-01-whos-there'); // Act 4 (M8c)
     for (const f of FLAGS) expect(g.world.has(f), f).toBe(true);
     expect(g.xp).toBe(SECURITY_MISSIONS.reduce((a, m) => a + m.xp.base + m.xp.bonus, 0));
     const text = serializeSave(g.toSave({ x: 0, z: -28, yaw: 0 }, []));

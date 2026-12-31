@@ -6,14 +6,14 @@
 
 [![Publish](https://github.com/RuHRabin/neon-protocol/actions/workflows/deploy.yml/badge.svg)](https://github.com/RuHRabin/neon-protocol/actions/workflows/deploy.yml)
 
-**A free, open-source game for learning the Linux command line.** Practise `ls`, `cd`, `cat`, `find`, `grep`, `cp`, `mv`, `rm`, `chmod`, `chown` and `sudo` in a safe,
-simulated terminal, and go from machine to machine with `ping`, `ssh` and `scp`, inside a first-person 3D story. It runs in the browser: nothing to install, no account.
+**A free, open-source game for learning the Linux command line.** Practise `ls`, `cd`, `cat`, `find`, `grep`, `cp`, `mv`, `rm`, `chmod`, `chown`, `sudo`, `ping`, `ssh` and `scp`
+in a safe, simulated terminal, inside a first-person 3D story. It runs in the browser: nothing to install, no account.
 
 | | |
 | --- | --- |
 | ![Linux terminal in the game, with ls and cat, an objective and a hint](public/media/neon-protocol-linux-terminal.webp) | ![Server racks in the abandoned data center](public/media/neon-protocol-data-center.webp) |
 | ![Security checkpoint under red alarm lamps](public/media/neon-protocol-security-facility.webp) | ![A mission solved with grep and a pipe in the bash-style shell](public/media/neon-protocol-grep-mission.webp) |
-| ![A street of neon signs in the rain](public/media/neon-protocol-network-district.webp) | ![Going from one machine to another with ssh and ping](public/media/neon-protocol-ssh.webp) |
+| ![A street of neon signs in the rain](public/media/neon-protocol-network-district.webp) | ![A mission: asking every machine in the street whether it is there, with ping](public/media/neon-protocol-ping-mission.webp) |
 
 ## The story
 
@@ -25,9 +25,9 @@ You walk a first-person, fully lit underground hideout, the dead data center bey
 simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
 the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
 
-> **Status: v0.0.18.** Three of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
-> Data Center** and the **NEXUS Security Facility**, fifteen operations from `pwd` to `sudo`. The **Network District** is open
-> to explore, with several machines joined by a network; its operations come next. See [the roadmap](docs/ROADMAP.md).
+> **Status: v0.0.19.** Four of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
+> Data Center**, the **NEXUS Security Facility** and the **Network District**, twenty operations from `pwd` to `ssh`. The last act,
+> the **NEXUS Mainframe**, is next. See [the roadmap](docs/ROADMAP.md).
 
 ---
 
@@ -100,11 +100,11 @@ log into, and things to read. It changes as you play: racks wake, screens come b
 room with its camera wall, a ransacked records room, six holding cells, and the key room at the end. Two more machines,
 and people's rights to find your way around.
 
-**The Network District (Act 4, open to explore)**: up in the open air for the first time. A street of neon signs, a noodle stall, a radio repair
+**The Network District (Act 4)**: up in the open air for the first time. A street of neon signs, a noodle stall, a radio repair
 shop, a telephone exchange and Junction 8, all in the rain. Three machines to sit down at and more behind them: go from one to the next with `ssh`,
-send files with `scp`. Its operations are not there yet.
+send files with `scp`. At the end of the act, somebody switches the street lamps back on: you.
 
-**Fifteen operations**, from "where am I?" to borrowing somebody else's rights:
+**Twenty operations**, from "where am I?" to a machine that hears you and can't find the way back:
 
 | # | Operation | You learn | The world changes |
 | --- | --- | --- | --- |
@@ -123,6 +123,11 @@ send files with `scp`. Its operations are not there yet.
 | 13 | The Closed Folder | rights on folders, shared folders | the camera wall plays a recording |
 | 14 | Borrowed Rights | `sudo -l`, `sudo -u`, `chown` | the cell locks let go |
 | 15 | The Ring | all of it together | the alarm stops, and the red leaves the building |
+| 16 | Who’s There | `hostname`, `ip -br addr`, `ping`, names in `/etc/hosts` | the sign over the exchange stops flickering |
+| 17 | Chair to Chair | `ssh`, the prompt, `exit`, one command on another machine | a telephone rings at the junction |
+| 18 | Eight Notes | `ip link` with `sudo`, `scp` | every radio on the shelf wakes up |
+| 19 | The Right Key | private and public keys, `ssh -i`, `authorized_keys` | three lines of the junction open |
+| 20 | The Way Back | all of it together, four machines deep: there, and back | the street lamps come on, and a door opens |
 
 **NeonOS**: a simulated Linux system written for the game: files, owners and permissions, a
 bash-style shell (quotes, variables, wildcards, pipes, redirection, `&&` `||` `;`), Tab completion,
@@ -226,7 +231,7 @@ npm run check       # type check, lint, unit tests, production build, browser sm
 How the code is organised, how to add a mission or a command, and how a release is checked:
 the [Developer guide](docs/DEVELOPMENT.md).
 
-**Tests:** 1504 unit tests and 319 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+**Tests:** 1694 unit tests and 351 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
 
 ---
 

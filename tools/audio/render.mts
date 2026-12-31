@@ -22,6 +22,7 @@ import { HideoutSoundscape } from '../../src/world/locations/hideout/soundscape.
 import { DataCenterSoundscape } from '../../src/world/locations/datacenter/soundscape.ts';
 import { SecuritySoundscape } from '../../src/world/locations/security/soundscape.ts';
 import { NetworkSoundscape } from '../../src/world/locations/network/soundscape.ts';
+import { LAMP_EVENTS as ND_LAMP_EVENTS } from '../../src/world/locations/network/reactions.ts';
 import { FAULTY, neonLevel } from '../../src/world/locations/network/lights.ts';
 import { RING_EVENTS as SF_RING_EVENTS } from '../../src/world/locations/security/reactions.ts';
 import { RELAY_EVENTS } from '../../src/world/locations/datacenter/reactions.ts';
@@ -320,5 +321,16 @@ await ndShot('nd-relays', 1.4, (sc) => sc.relays(front));
 await ndShot('nd-far-voice', 5, (sc) => sc.farVoice(front));
 await ndShot('nd-drip', 0.8, (sc) => sc.drip(front));
 await ndShot('nd-far-train', 6.5, (sc) => sc.farTrain(front));
+// ---- the act's reactions (M8c)
+await ndShot('nd-sign-mends', 2.6, (sc) => sc.signMends(front));
+await ndShot('nd-phone-rings', 6.5, (sc) => sc.phoneRings(front));
+await ndShot('nd-radios-wake', 6, (sc) => sc.radiosWake(front));
+await ndShot('nd-junction-opens', 4, (sc) => sc.junctionOpens(front));
+await render('nd-lamps', 6.5, (_u, _s, at, engine) => {
+  const sc = ndSound(engine);
+  for (const [name, t] of ND_LAMP_EVENTS) at(0.1 + t, () => sc.lampEvent(name, front));
+  at(3.4, () => sc.doorEight(front));
+});
+await ndShot('nd-good-morning', 8, (sc) => sc.goodMorning(front));
 
 if (!ONLY) console.log(`wav files in ${OUT}`);

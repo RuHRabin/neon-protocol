@@ -26,6 +26,7 @@ import { HideoutSoundscape } from '../world/locations/hideout/soundscape';
 import { DataCenterSoundscape } from '../world/locations/datacenter/soundscape';
 import { SecurityFacility } from '../world/locations/security/security';
 import { SecuritySoundscape } from '../world/locations/security/soundscape';
+import { NetworkDistrict } from '../world/locations/network/network';
 import { NetworkSoundscape } from '../world/locations/network/soundscape';
 import { CollisionWorld } from '../game/collision';
 import { PlayerController, PLAYER } from '../game/player';
@@ -96,6 +97,8 @@ export interface ExploreHooks {
   dc?: DataCenter['reactions'];
   /** What the Security Facility shows of Act 3, or undefined elsewhere. */
   sf?: SecurityFacility['reactions'];
+  /** What the Network District shows of Act 4, or undefined elsewhere. */
+  nd?: NetworkDistrict['reactions'];
   audio?: SoundscapeHooks & { context: string; played: number; skipped: number; buses: Record<string, number> };
 }
 
@@ -199,6 +202,14 @@ export class ExploreController {
     return this.soundscape instanceof SecuritySoundscape ? this.soundscape : null;
   }
 
+  private get nd(): NetworkDistrict | null {
+    return this.world instanceof NetworkDistrict ? this.world : null;
+  }
+
+  private get ndSound(): NetworkSoundscape | null {
+    return this.soundscape instanceof NetworkSoundscape ? this.soundscape : null;
+  }
+
   private get dcSound(): DataCenterSoundscape | null {
     return this.soundscape instanceof DataCenterSoundscape ? this.soundscape : null;
   }
@@ -214,6 +225,7 @@ export class ExploreController {
     if (this.hideout) this.hideout.onEvent = (reaction, name) => this.onWorldEvent(reaction, name);
     if (this.dc) this.dc.onEvent = (name) => this.onDataCenterEvent(name);
     if (this.sf) this.sf.onEvent = (name) => this.onSecurityEvent(name);
+    if (this.nd) this.nd.onEvent = (name) => this.onNetworkEvent(name);
 
     const start = resume ?? { x: meta.spawn.pos[0], z: meta.spawn.pos[2], yaw: meta.spawn.yaw, doors: [] };
     // an old save may stand in the workshop, which is now shuttered until the power is on
@@ -368,6 +380,7 @@ export class ExploreController {
     const world = this.hideout;
     if (this.dc) return this.reactDataCenter(flag, animate);
     if (this.sf) return this.reactSecurity(flag, animate);
+    if (this.nd) return this.reactNetwork(flag, animate);
     if (!world) return;
     if (flag === 'echo-awake') {
       world.setEchoAwake(true, animate);
@@ -405,9 +418,9 @@ export class ExploreController {
     }
   }
 
-  /** The relay's or the ring's timeline is running (it owns the picture for six seconds). */
+  /** The relay's, the ring's or the street lamps' timeline is running (it owns the picture for some seconds). */
   get reacting(): boolean {
-    return this.dc?.reactions.relay === 'run' || this.sf?.reactions.ring === 'run';
+    return this.dc?.reactions.relay === 'run' || this.sf?.reactions.ring === 'run' || this.nd?.reactions.lamps === 'run';
   }
 
   /** Act 2: what a flag does to the Data Center. */
@@ -500,6 +513,46 @@ export class ExploreController {
   private onSecurityEvent(name: string): void {
     this.sfSound?.ringEvent(name, this.world.markers.get('fx_keys') ?? this.itemPosById('sf_auth_console'));
     if (name === 'done') this.hud.showNote('The alarm has stopped. The ring is yours.', 5);
+  }
+
+  /** Act 4: what a flag does to the Network District. */
+  private reactNetwork(flag: string, animate: boolean): void {
+    const sc = this.ndSound;
+    this.nd!.react(flag, animate);
+    if (!animate) {
+      if (flag === 'street-lit') this.openDoorNow('door_nd_den');
+      return sc?.restore(flag);
+    }
+    switch (flag) {
+      case 'street-answers':
+        sc?.signMends({ x: 4, y: 4.2, z: -7.9 });
+        this.hud.showNote('The sign over the exchange stops flickering.', 4);
+        break;
+      case 'phone-rings':
+        sc?.phoneRings(this.itemPosById('nd_booth'));
+        this.hud.showNote('Somewhere past the arch, a telephone starts to ring.', 5);
+        break;
+      case 'radios-wake':
+        sc?.radiosWake(this.itemPosById('nd_radios'));
+        this.hud.showNote('Every radio on the shelf lights up, and they all sing the same eight notes.', 5);
+        break;
+      case 'junction-open':
+        sc?.junctionOpens(this.itemPosById('nd_junction'));
+        this.hud.showNote('At the junction, three amber lamps turn blue.', 4);
+        break;
+      case 'good-morning':
+        sc?.goodMorning(this.itemPosById('nd_junction'));
+    }
+  }
+
+  private onNetworkEvent(name: string): void {
+    const lamp = name.startsWith('lamp:') ? this.world.markers.get(`fx_late_${name.slice(5)}`) : undefined;
+    this.ndSound?.lampEvent(name, lamp ?? this.itemPosById('nd_lamp'));
+    if (name !== 'done') return;
+    const d = this.doors.get('door_nd_den');
+    if (d) d.target = 1;
+    this.ndSound?.doorEight(this.itemPosById('nd_door8'));
+    this.hud.showNote('The street lamps are on. Past the arch, a door slides open.', 5);
   }
 
   /** A door opened by the story, not by the player (saves, reactions). */
@@ -886,6 +939,7 @@ export class ExploreController {
     if (this.world.drawn) hk.drawn = [...this.world.drawn];
     if (this.dc) hk.dc = this.dc.reactions;
     if (this.sf) hk.sf = this.sf.reactions;
+    if (this.nd) hk.nd = this.nd.reactions;
     if (!this.hideout) return;
     hk.echoAwake = this.hideout.echoAwake;
     hk.reactions = this.hideout.reactions;
@@ -910,7 +964,7 @@ export class ExploreController {
       canvas: `${size.x}x${size.y}`,
       bloom: this.out?.bloom ?? false,
       userAgent: navigator.userAgent,
-      scene: `${this.kit.name}, full route (draw calls and triangles are the peak frame) · flashlight ${this.flashOn ? 'on' : 'off'}${this.hideout ? ` · world: power ${this.hideout.powered ? 'on' : 'battery'}, relay ${this.hideout.reactions.relay === 'off' ? 'down' : 'up'}, hatch ${this.hideout.reactions.hatch === 'off' ? 'shut' : 'open'}` : ''}${this.dc ? ` · world: ${this.dc.reactions.racks} racks up, relay ${this.dc.reactions.relay === 'off' ? 'WARDEN’s' : 'ours'}` : ''}${this.sf ? ` · world: ring ${this.sf.reactions.ring === 'off' ? 'WARDEN’s' : 'ours'}` : ''}`,
+      scene: `${this.kit.name}, full route (draw calls and triangles are the peak frame) · flashlight ${this.flashOn ? 'on' : 'off'}${this.hideout ? ` · world: power ${this.hideout.powered ? 'on' : 'battery'}, relay ${this.hideout.reactions.relay === 'off' ? 'down' : 'up'}, hatch ${this.hideout.reactions.hatch === 'off' ? 'shut' : 'open'}` : ''}${this.dc ? ` · world: ${this.dc.reactions.racks} racks up, relay ${this.dc.reactions.relay === 'off' ? 'WARDEN’s' : 'ours'}` : ''}${this.sf ? ` · world: ring ${this.sf.reactions.ring === 'off' ? 'WARDEN’s' : 'ours'}` : ''}${this.nd ? ` · world: street lamps ${this.nd.reactions.lamps === 'off' ? 'dead' : 'on'}` : ''}`,
     });
     // Put the world back as the player left it.
     for (const d of this.doors.values()) d.open = d.target;

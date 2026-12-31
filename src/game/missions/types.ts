@@ -17,6 +17,8 @@ export interface MissionContext {
   startedAt: number;
   /** Facts about the game world set by actions in it (a breaker thrown by hand, a hatch opened). */
   world: ReadonlySet<string>;
+  /** Another machine of the game by host name (Act 4: several machines on one network), or null. */
+  at?: (host: string) => Machine | null;
 }
 
 export interface Objective {
@@ -49,12 +51,14 @@ export interface MissionDef {
   /** Files put on the machine when the mission starts, where they are missing. */
   files?: readonly ImageEntry[];
   /**
-   * After every command, on machines with rm and mv: puts back anything the current objective still
+   * After every command, on machines with rm and mv (Act 4: on any machine of the network): puts back anything the current objective still
    * needs. Returns what ECHO says about it, or null. Missions can't be failed.
    */
   repair?: (ctx: MissionContext, current: number) => string | null;
-  /** What finishing changes on the machine itself (new files, a status flipping). */
-  applyOnComplete?: (machine: Machine) => void;
+  /** Sets up other machines than `machine` when the mission starts. */
+  prepare?: (ctx: Omit<MissionContext, 'startedAt'>) => void;
+  /** What finishing changes on the machine itself (new files, a status flipping), and on others through `at`. */
+  applyOnComplete?: (machine: Machine, at?: MissionContext['at']) => void;
   /** Name of the world reaction the app plays on completion (lights, holograms, doors). */
   worldReaction?: string;
   /** ECHO's teaching card for each objective, shown in the terminal's side panel. */

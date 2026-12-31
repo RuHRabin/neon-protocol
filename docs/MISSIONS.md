@@ -1,8 +1,9 @@
 # Missions
 
-> **Status:** three acts are written and playable, fifteen operations. The Hideout: Mission 1, Missions 2–5
+> **Status:** four acts are written and playable, twenty operations. The Hideout: Mission 1, Missions 2–5
 >. The Data Center: all five (v0.0.13). [Jump to it](#data-center-act).
 > The Security Facility: all five (v0.0.16). [Jump to it](#security-facility-act).
+> The Network District: all five (v0.0.19). [Jump to it](#network-district-act).
 
 ## Hideout act
 
@@ -157,7 +158,7 @@ rejected" when the file holds a wrong one.
 `tests/unit/m5.test.ts` plays each mission with real commands in NeonOS:
 
 - the intended path; following only the typed level-3 hints; the whole act in one session
-  (XP = sum of all missions, the end save stays under the 150 KB budget and reloads);
+  (XP = sum of all missions, the end save stays under the 256 KB budget and reloads);
 - alternatives: relative paths, standing deeper inside a folder, reading every log, making
   folders one at a time, `>>` instead of `>`, `cat < file`;
 - wrong attempts: wrong folders and case, decoys, folders instead of files, the expired code,
@@ -329,3 +330,73 @@ The briefing names no command on purpose.
 `tests/unit/m7c.test.ts` plays each mission with real commands: the intended path, only the last hints, other correct methods, wrong modes and groups,
 attempts to stretch the sudo rules (`..`, other owners, other commands), and deleted or overwritten files. It also plays the act on a save made with
 v0.0.15. `tests/smoke/smoke.mjs` plays the whole act in Chrome through the real interface, with a reload in the middle.
+
+## Network District act
+
+Two start at the city kiosk `s9-kiosk`, one in the radio shop (`s9-radio`), one in the telephone exchange (`s9-exchange`), and the last at the kiosk again.
+You are `runner` on those three, and `kestrel` on the two machines behind them. What counts is what the machines look like afterwards, wherever it was typed.
+
+| # | Mission | Goal in the world | Linux skills | World result |
+| --- | --- | --- | --- | --- |
+| 1 | Who's There | Finish a fault report: who still answers? | `hostname`, `ip -br addr`, `ping`, `/etc/hosts` | The exchange's sign is mended |
+| 2 | Chair to Chair | Follow Mira's trail over the wires, and answer her | `ssh`, the prompt, `exit`, `ssh HOST COMMAND` | A phone rings at the junction |
+| 3 | Eight Notes | Find out what sings at ten past four | `ip link` with `sudo`, `scp`, `grep` over there | The radios wake up |
+| 4 | The Right Key | Get into junction 8, and stay honest about it | key pairs, `chmod 600`, `ssh -i`, `authorized_keys`, `>>` | The junction's shut lines open |
+| 5 | The Way Back | Bring the lamps' machine back, and light the street | all of it, unprompted; a default route | The street lamps come on, Door 8 opens |
+
+**The story it tells.** What has been opening doors for Mira is WREN, the first program Kestrel ever wrote. It sits by a door and opens it for whoever lives there. NEXUS bought it and
+added two letters, A and D: that is WARDEN. The first copy was thrown away and lives on forgotten disks; every night at 04:10 it sings the eight notes that mean K. Mira hides behind Door 8
+at the junction. When the lamps come on she sees Oren behind the noodle stall's counter, and goes for noodles.
+
+### 1 — Who's There (275 + up to 60 XP)
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Read the unfinished fault report | `~/fault/FORM.txt` was read | `cat` |
+| 2 | Write this machine's name and address into this-machine.txt | the file has `s9-kiosk` and `10.20.1.10` | `hostname > …`, `ip -br addr >> …` |
+| 3 | Ask everybody in the address book | the kiosk has had an answer from the four that can give one | `cat /etc/hosts`, `ping -c 1 NAME` |
+| 4 | Write down the one that doesn't answer | the file names the lamps and nobody who answers | `echo s9-lamps > …` |
+
+### 2 — Chair to Chair (300 + up to 60 XP)
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Find what Juno left on the radio shop's computer | `for-you.txt` was read there | `ssh radio`, `cat` |
+| 2 | Look through the exchange's lost property | `0388.txt` was read there | `ssh exchange`, `cat` |
+| 3 | Leave Mira an answer | `answer.txt` beside it names one of the street's three machines | `echo s9-kiosk > …` over there |
+
+### 3 — Eight Notes (300 + up to 75 XP)
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Switch on the second network card | `eth1` is up | `sudo -l`, `sudo ip link set eth1 up` |
+| 2 | Copy the recording here | a whole copy anywhere in your home, any name | `scp old-set:eight-notes.txt .` |
+| 3 | Find the letter, and write it into who.txt | the file says K and no other letter | `ssh exchange 'grep "…" /srv/exchange/tones.txt'` |
+
+### 4 — The Right Key (350 + up to 100 XP)
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Read Kestrel's letter | it was read | `cat` |
+| 2 | Make her private key yours alone | group and others have no rights on it | `chmod 600` |
+| 3 | Go into junction 8 with it, and read what waits there | `hello.txt` was read there | `ssh -i KEY kestrel@junction-8` |
+| 4 | Let your own key in | the list there has the public key of one of the street's logins | `cat … >> .ssh/authorized_keys` |
+| 5 | Delete her key | no copy is left on any machine you use | `rm` |
+
+### 5 — The Way Back (450 + up to 120 XP; the act's finale)
+
+The briefing names no command on purpose. It is Mira's.
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Read Mira's note on junction 8 | it was read there | `ssh exchange`, `ssh kestrel@junction-8`, `cat` |
+| 2 | Switch the lamps' card on, by the back door | `eth0` of `s9-lamps` is up | `ssh lamps-back`, `sudo ip link set eth0 up` |
+| 3 | Give it a way back | a question from the kiosk gets its answer | `sudo ip route add default via 10.20.8.1` |
+| 4 | Lamps on, Door 8 open | the two files say `on` and `open` | `echo on > street`, `echo open > door-8` |
+| 5 | Go to Mira | world flag `swan-unfolded` | on foot; **E** at the paper swan |
+
+### Tested
+
+`tests/unit/m8c.test.ts` plays each mission with real commands from machine to machine: the intended path, only the last hints, other correct methods, answers that must not count, and players who
+delete keys, notes and logins or empty `authorized_keys`. It also plays the act on a save made with v0.0.18, and goes on from a save made four machines deep. `tests/smoke/smoke.mjs` plays the
+whole act in Chrome through the real interface, with a reload in the middle.

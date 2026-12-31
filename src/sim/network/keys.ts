@@ -102,9 +102,13 @@ export function keyIn(text: string): { key: string; comment: string; secret: boo
   return m ? { key: `ssh-ed25519 ${m[1]}`, comment: m[2] ?? 'no comment', secret } : null;
 }
 
-/** Is `key` one of the lines of an authorized_keys file? */
+/** Is `key` one of the lines of an authorized_keys file? A private key pasted into it opens nothing, as in OpenSSH. */
 export function authorises(text: string, key: string): boolean {
+  let inside = false;
   return text.split('\n').some((l) => {
+    if (l === HEAD) inside = true;
+    else if (l.startsWith('-----END')) inside = false;
+    if (inside) return false;
     const m = KEY.exec(l.trim());
     return m !== null && `ssh-ed25519 ${m[1]}` === key;
   });

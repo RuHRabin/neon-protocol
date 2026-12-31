@@ -40,6 +40,8 @@
   display: grid;
   grid-template-columns: 190px 1fr;
   gap: 28px;
+  max-height: 96vh;
+  overflow: auto;
   padding: 28px 30px 22px;
 }
 .brief__tx {
@@ -177,6 +179,16 @@
 .deb .deb__actions {
   opacity: 1;
 }
+/* the buttons stay in view when the rest has to scroll */
+.brief__actions,
+.deb__actions {
+  position: sticky;
+  bottom: -22px;
+  padding: 6px 0;
+  background: rgb(8, 11, 18);
+  opacity: 1;
+}
+.brief:not(.is-done) .brief__actions button { opacity: 0.4; }
 .brief__skip {
   margin-top: 10px;
   font-size: 11px;
@@ -205,12 +217,15 @@
   font-size: 15px;
   line-height: 1.6;
 }
+.deb__from {
+  margin-top: 10px;
+}
 .deb__sig {
   color: var(--np-text-dim);
 }
 .deb__grid {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: 1fr 1.8fr;
   gap: 24px;
   margin: 8px 0 6px;
 }
@@ -246,7 +261,7 @@
 }
 .deb__cmd {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 176px 1fr;
   gap: 10px;
   padding: 5px 0;
   font-size: 13px;
@@ -561,6 +576,31 @@
   font-size: 11px;
 }
 
+/* laptop screens: a 768-pixel display with the browser's bars leaves about 620 to 720 */
+@media (max-height: 780px) {
+  .brief {
+    width: min(960px, 94vw);
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    padding: 18px 24px 14px;
+  }
+  .brief__actions,
+  .deb__actions { bottom: -14px; }
+  .brief .tx-wave { height: 64px; }
+  .brief__title { margin: 2px 0 8px; font-size: 28px; }
+  .brief__lines { min-height: 120px; }
+  .brief__line { margin-bottom: 7px; font-size: 14px; line-height: 1.5; }
+  .brief__objhead { margin-top: 8px; }
+  .brief__objs { margin: 4px 0 8px; font-size: 14px; }
+  .brief__obj { margin: 2px 0; }
+  .brief__skip { margin-top: 4px; }
+  .deb { width: min(900px, 94vw); padding: 16px 24px 14px; }
+  .deb__title { margin: 2px 0 8px; font-size: 28px; }
+  .deb__grid { margin: 4px 0; }
+  .deb__row, .deb__cmd { padding: 3px 0; }
+  .deb__world p { margin: 4px 0 8px; font-size: 14px; }
+  .deb__from p { margin-bottom: 6px; font-size: 14px; line-height: 1.5; }
+}
 @media (max-width: 760px) {
   .brief { grid-template-columns: 1fr; }
   .brief__tx { display: none; }

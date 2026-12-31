@@ -11,11 +11,14 @@ metres, X right, Y north, Z up:
     EXCHANGE  x[  4.9, 12.9]  y[ 6.0, 14.0]  the telephone exchange (east)
     SHOP      x[-11.9, -4.9]  y[12.4, 19.4]  a radio repair shop, seen through its window (west)
     JUNCTION  x[ -7.0,  7.0]  y[23.4, 35.4]  junction 8: every cable of the district ends here; open to the sky
-    DEN       x[ -3.5,  3.5]  y[35.8, 41.0]  somebody's room: seen through bars, opened by the story (M8c)
+    DEN       x[ -3.5,  3.5]  y[35.8, 41.0]  somebody's room: seen through bars, opened at the end of the act
 
 Light (ART_BIBLE section 3): the city's own. Every colour comes from a sign, a stall or a window,
 and there is a lot of dark between them. Magenta only where NEXUS is: one billboard over the junction.
 The game adds the rain, the wet streaks under the signs, and the haze.
+
+The "lit" variant (M8c) is street and junction at the end of the act: four dead street lamps are on again,
+and the billboard is no longer NEXUS's.
 """
 import argparse
 import math
@@ -132,6 +135,32 @@ def strip(name, x, y, z, watts, along="y", length=1.4, color="cold"):
     L.box(f"emit_{color}_{name}", (0.1, length, 0.02), (x, y, z - 0.006), E[color], rot, 0)
     L.empty(f"fx_strip_{name}", (x, y, z - 0.02))
     L.area_light(f"light_strip_{name}", (x, y, z - 0.035), rot, L.srgb(HEX[color]), watts, (0.1, length))
+
+
+LATE = {"nd_street": [], "nd_junction": []}  # lights that are off until the end of the act
+
+
+def late(o):
+    """Glows only once the story switches it on: exported, not part of the first bake."""
+    o.hide_render = True
+    return o
+
+
+def street_lamp(k, x, y, zone, on=False):
+    """A lamp post with its arm over the road. Off: it can be lit later (emit_warm_late_lamp_*, fx_late_*)."""
+    s = 1 if x > 0 else -1
+    st(L.cylinder(f"lamp_{k}", 0.055, 4.4, (x, y, 2.2), M["steel_dark"], vertices=10))
+    st(L.box(f"lamp_arm_{k}", (1.2, 0.07, 0.07), (x - s * 0.55, y, 4.36), M["steel_dark"], bevel=0.01))
+    st(L.box(f"lamp_head_{k}", (0.6, 0.2, 0.09), (x - s * 1.1, y, 4.34), M["steel_dark"], bevel=0.02))
+    collide(x, y, 0.16, 0.16)
+    color = "cold" if on else "warm"
+    head = L.box(f"emit_cold_lamp_{k}" if on else f"emit_warm_late_lamp_{k}", (0.5, 0.13, 0.02), (x - s * 1.1, y, 4.29), E[color], bevel=0)
+    light = L.area_light(f"light_lamp_{k}", (x - s * 1.1, y, 4.26), (0, 0, 0), L.srgb(HEX[color]), 210 if on else 330, (0.5, 0.2))
+    if on:
+        glow("cold", x - s * 1.1, y, 4.27, 0)
+    else:
+        L.empty(f"fx_late_{k}", (x - s * 1.1, y, 4.27))
+        LATE[zone] += [late(head), late(light)]
 
 
 def pipe(name, x, y, z0, z1, r=0.05, mat="steel"):
@@ -296,17 +325,10 @@ for k in range(7):
 st(L.box("balcony_rail", (0.05, 3.0, 0.05), (3.54, 14.8, 4.96), M["steel_dark"], bevel=0.005))
 st(L.box("washing", (0.02, 1.1, 0.8), (3.5, 14.5, 4.55), M["tarp"], bevel=0))
 blade("hotel", "red", 0.6, 2.8, -4.0, 20.7, 5.4, 90)
-# street lamps: one works
-for k, (x, y, on) in enumerate(((3.45, 7.1, True), (-3.45, 13.0 - 0.6, False))):
-    s = 1 if x > 0 else -1
-    st(L.cylinder(f"lamp_{k}", 0.055, 4.4, (x, y, 2.2), M["steel_dark"], vertices=10))
-    st(L.box(f"lamp_arm_{k}", (1.2, 0.07, 0.07), (x - s * 0.55, y, 4.36), M["steel_dark"], bevel=0.01))
-    st(L.box(f"lamp_head_{k}", (0.6, 0.2, 0.09), (x - s * 1.1, y, 4.34), M["steel_dark"], bevel=0.02))
-    collide(x, y, 0.16, 0.16)
-    if on:
-        L.box(f"emit_cold_lamp_{k}", (0.5, 0.13, 0.02), (x - s * 1.1, y, 4.29), E["cold"], bevel=0)
-        glow("cold", x - s * 1.1, y, 4.27, 0)
-        L.area_light(f"light_lamp_{k}", (x - s * 1.1, y, 4.26), (0, 0, 0), L.srgb(HEX["cold"]), 210, (0.5, 0.2))
+# street lamps: the one by the lift works
+street_lamp(0, 3.45, 7.1, "nd_street", on=True)
+street_lamp(1, -3.45, 12.4, "nd_street")
+street_lamp(2, 3.45, 18.75, "nd_street")
 interact("nd_lamp", "info", (-3.45, 12.4, 1.4), 0.4)
 # cables from house to house
 for k, (y, z, sag) in enumerate(((5.6, 6.6, 0.5), (10.4, 7.2, 0.7), (10.9, 6.2, 0.4), (15.6, 7.0, 0.6), (19.0, 6.4, 0.5), (22.2, 7.4, 0.6))):
@@ -383,6 +405,8 @@ def radio(name, x, y, z, w, rot, lit=None):
     st(L.cylinder(f"{name}_speaker", w * 0.2, 0.012, tuple(m @ Vector((-w * 0.2, -0.105, w * 0.33))), M["rubber"], (rad(90), 0, rad(rot)), vertices=14))
     if lit:
         L.box(f"emit_{lit}_{name}", (w * 0.34, 0.006, 0.03), tuple(m @ Vector((w * 0.22, -0.103, w * 0.46))), E[lit], e, 0)
+    else:
+        late(L.box(f"emit_amber_late_dial_{name}", (w * 0.34, 0.006, 0.03), tuple(m @ Vector((w * 0.22, -0.103, w * 0.46))), E["amber"], e, 0))
 
 
 for i, z in enumerate((0.55, 1.1, 1.65, 2.2)):  # shelves of radios along the west wall
@@ -467,8 +491,11 @@ for k in range(14):  # and the lines themselves, down from every roof
     L.cable(f"unlit_line_{k}", [(C[0] + math.cos(a) * 0.5, C[1] + math.sin(a) * 0.5, 4.35), ((C[0] + ex) / 2, (C[1] + ey) / 2, 5.0 + rng.uniform(-0.4, 0.6)), (ex, ey, 7.2 + rng.uniform(-1, 1.2))], rng.choice((0.025, 0.035, 0.05)), M["rubber"], 7)
 # the billboard: NEXUS is still speaking
 st(L.box("ad_frame", (0.22, 5.2, 3.0), (6.86, 29.6, 5.1), M["steel_dark"], bevel=0.03))
-L.plane("sign_ad", (4.9, 2.7), (6.74, 29.6, 5.1), S["magenta"], WEST)
+AD = L.plane("sign_ad", (4.9, 2.7), (6.74, 29.6, 5.1), S["magenta"], WEST)
 glow("magenta", 6.6, 29.6, 5.0, 230, 0.8, (5.6, 29.6, 4.7))
+AD_AFTER = late(L.point_light("light_ad_after", (5.6, 29.6, 4.7), L.srgb("#bfe6ff"), 210, 0.8))
+street_lamp(3, -4.7, 25.3, "nd_junction")
+street_lamp(4, 4.2, 33.4, "nd_junction")
 interact("nd_ad", "read", (6.6, 29.6, 2.6), 1.6)
 # a phone box that still has power, benches, a dry fountain of umbrellas
 st(L.box("booth_back", (1.0, 0.06, 2.4), (-5.6, 34.6, 1.2), M["steel_dark"], bevel=0.01))
@@ -537,8 +564,21 @@ collide(0.2, 40.5, 2.7, 0.85)
 for k, (x, z, kind) in enumerate(((-0.6, 1.14, "code"), (0.2, 1.14, "code"), (1.0, 1.14, "login"), (-0.2, 1.68, "dead"), (0.6, 1.68, "code"))):
     st(L.box(f"den_mon_{k}", (0.7, 0.05, 0.46), (x, 40.62, z), M["steel_dark"], bevel=0.012))
     L.plane(f"screen_{kind}_den{k}", (0.64, 0.4), (x, 40.59, z), SC[kind], SOUTH)
-interact("nd_den_terminal", "info", (0.2, 40.2, 1.1), 0.7)
-L.point_light("light_den_screens", (0.2, 39.9, 1.4), L.srgb(HEX["green"]), 16, 0.4)
+interact("nd_den_terminal", "info", (0.2, 40.5, 1.3), 0.7)
+st(L.box("den_chair_seat", (0.46, 0.46, 0.06), (0.35, 39.45, 0.5), M["fabric"], (0, 0, rad(146)), 0.02))
+st(L.box("den_chair_back", (0.42, 0.05, 0.4), tuple(turn((0.35, 39.45, 0), (0, 0, 146)) @ Vector((0, -0.24, 0.8))), M["fabric"], (0, 0, rad(146)), 0.02))
+st(L.box("den_chair_spine", (0.05, 0.03, 0.4), tuple(turn((0.35, 39.45, 0), (0, 0, 146)) @ Vector((0, -0.24, 0.6))), M["steel_dark"], (0, 0, rad(146)), 0))
+st(L.cylinder("den_chair_post", 0.03, 0.44, (0.35, 39.45, 0.26), M["steel_dark"], vertices=8))
+for k in range(5):
+    a = rad(k * 72 + 10)
+    st(L.box(f"den_chair_foot_{k}", (0.26, 0.04, 0.03), (0.35 + math.cos(a) * 0.13, 39.45 + math.sin(a) * 0.13, 0.05), M["steel_dark"], (0, 0, a), 0))
+collide(0.35, 39.45, 0.42, 0.42)
+# the tenth swan, on the seat: a folded body, a neck, a wing
+SWAN = turn((0.35, 39.47, 0.53), (0, 0, 20))
+for nm, size, at, r in (("body", (0.2, 0.09, 0.07), (0, 0, 0.035), (0, 0, 20)), ("neck", (0.03, 0.03, 0.13), (0.1, 0, 0.1), (0, 18, 20)), ("wing", (0.13, 0.12, 0.015), (-0.03, 0, 0.09), (0, -24, 20))):
+    st(L.box(f"swan10_{nm}", size, tuple(SWAN @ Vector(at)), M["paper"], tuple(rad(v) for v in r), 0.004))
+interact("nd_swan", "info", (0.35, 39.47, 0.62), 0.45)
+L.point_light("light_den_screens", (0.2, 39.9, 1.4), L.srgb(HEX["green"]), 22, 0.4)
 L.point_light("light_den_screen2", (1.0, 39.9, 1.2), L.srgb(HEX["cyan"]), 12, 0.3)
 st(L.box("mattress", (0.95, 2.0, 0.2), (-2.9, 39.5, 0.1), M["fabric"], bevel=0.05))
 st(L.box("blanket", (0.9, 1.1, 0.07), (-2.88, 39.2, 0.23), M["tarp"], (0, 0, rad(6)), 0.03))
@@ -550,9 +590,9 @@ st(L.box("den_shelf", (0.35, 2.4, 0.04), (3.3, 38.4, 1.3), M["wood"], bevel=0.00
 for k in range(5):
     st(L.box(f"den_book_{k}", (0.22, 0.3, 0.05 + 0.03 * k), (3.3, 37.4 + k * 0.5, 1.36 + 0.015 * k), M[("paper", "crate", "steel", "hazard", "paper")[k]], bevel=0.004))
 L.cylinder("emit_warm_den", 0.07, 0.12, (1.9, 37.8, 2.1), E["warm"], vertices=12)
-glow("warm", 1.9, 37.8, 2.1, 30, 0.1, (1.9, 37.8, 1.95))
+glow("warm", 1.9, 37.8, 2.1, 85, 0.1, (1.9, 37.8, 1.95))
 L.cable("unlit_denlamp", [(1.9, 37.8, 2.16), (1.9, 37.8, 2.5), (1.9, 37.8, 2.8)], 0.006, M["rubber"], 1)
-L.point_light("light_den_fill", (-1.4, 37.6, 2.1), L.srgb("#c8a888"), 20, 0.4)
+L.point_light("light_den_fill", (-1.4, 37.6, 2.1), L.srgb("#c8a888"), 75, 0.4)
 DOOR_DEN = [L.box("door_den_panel", (0.98, 0.08, 2.18), (*DEN_DOOR, 1.09), M["steel_dark"], bevel=0.012),
             L.box("door_den_band", (0.9, 0.1, 0.1), (*DEN_DOOR, 0.5), M["steel"], bevel=0),
             L.box("door_den_slot", (0.4, 0.1, 0.08), (*DEN_DOOR, 1.35), M["rubber"], bevel=0)]
@@ -564,6 +604,13 @@ interact("nd_door8", "locked", (-2.5, 35.3, 1.2), 0.7)
 L.plane("sign_skyline", (64, 28), (0, 74, 19), S["print"], SOUTH)
 
 # =====================================================================================
+# LIT — the end of the act: the street lamps are back, and the billboard isn't NEXUS's any more
+# =====================================================================================
+AD_BEFORE = [AD, *(o for o in bpy.data.objects if o.name == "light_magenta_1")]
+assert len(AD_BEFORE) == 2
+loc.variants = [("nd_street", "lit", LATE["nd_street"] + LATE["nd_junction"] + [AD_AFTER], AD_BEFORE),
+                ("nd_junction", "lit", LATE["nd_street"] + LATE["nd_junction"] + [AD_AFTER], AD_BEFORE)]
+
 loc.bake_all()
 loc.export(
     "Gameplay data for network.glb, in three.js coordinates (x right, y up, z = -Blender y). Generated by tools/blender/network.py.",

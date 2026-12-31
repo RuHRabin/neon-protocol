@@ -73,6 +73,9 @@ Shell.execute(line) ─► parser (lexer → tree) ─► executor ─► expans
   Node network API is involved, and lint still forbids them. `NetStack.snapshot()/restore()` turn it into plain JSON.
 - **The district's network.** `STATIONS[host].net` holds a machine's cards and roads. The first use of one of them makes `GameSession` build them all and
   plug them into one `Network`. A save keeps each used machine's `NetStack.snapshot()`; one that doesn't fit is refused like any other damage.
+- **Missions over several machines.** `MissionContext.at(host)` gives a check any machine of the network, so it doesn't matter where a command was typed. `prepare`
+  sets the others up when a mission starts. After every command on any networked terminal `repair` runs, logins included: nobody can lock themselves out. All machines share one clock.
+- **Who answered.** `NetStack.heard` remembers which addresses answered and when, like a neighbour table. That is how "ask everybody" is checked without looking at what was typed.
 - **Rain and reflections.** `network/weather.ts`: rain is one mesh of lines and one of splashes that move with the player, moved in the vertex shader;
   `lights.ts` says where it falls (pure, shared with the sound). A reflection is a flat streak on the road at the point where a mirror would show the lamp, one mesh for all.
 - **Moving between machines.** `Shell` keeps a stack of sessions. `ssh` without a command asks for a login through `ctx.login`; `run()` then stops and
@@ -151,7 +154,7 @@ hideout.glb ─► Hideout (world)        hideout-meta.json ─► parseHideoutM
   learned commands, world flags, play time — built fresh or from a save, turned back into one.
 - **MissionFlow** (`app/mission-flow.ts`): console → briefing → terminal → debrief → reaction;
   autosaves through the App.
-- **Saves** (`game/save.ts`): versioned JSON (about 7 KB with one machine; budget 150 KB; machines nobody has touched are left out),
+- **Saves** (`game/save.ts`): versioned JSON (about 7 KB with one machine; budget 256 KB; machines nobody has touched are left out),
   three slots plus "last used", export/import. Every part is validated before anything is
   replaced; a damaged slot is kept untouched and a new game starts in another slot.
 - **App states:** `dialog` (briefing or debrief) added: `location ⇄ dialog`, `dialog → terminal`,

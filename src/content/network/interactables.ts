@@ -33,7 +33,7 @@ export const ND_INTERACTABLES: Record<string, InteractionView> = {
   nd_plate: { label: 'Brass plate', verb: 'Read', title: 'SECTOR 9 TELEPHONE EXCHANGE', text: 'Every line in this district passes through this building.\n\nPlease be kind to it.' },
   nd_vending: { label: 'Vending machine', verb: 'Inspect', text: 'It hums, it glows, and it hasn’t been able to ask anybody’s permission to sell you something since the third of November.' },
   nd_cart: { label: 'Delivery cart', verb: 'Inspect', text: 'It stopped in the middle of the road when the network did. Its lamp still blinks. The parcel inside is addressed to “J8, the door with the bird”.' },
-  nd_shutters: { label: 'Shutter', verb: 'Read', title: 'TAPED TO THE SHUTTER', text: 'Closed until we can phone our suppliers.\n\n(Underneath, in another hand:) It’s been seven weeks. Just open. People are hungry, not picky.' },
+  nd_shutters: { label: 'Shutter', verb: 'Read', title: 'TAPED TO THE SHUTTER', text: 'Closed until we can phone our suppliers.\n\n(Underneath, in another hand:) It’s been two days. Just open. People are hungry, not picky.' },
   nd_board: {
     label: 'Notice board',
     verb: 'Read',
@@ -53,7 +53,7 @@ export const ND_INTERACTABLES: Record<string, InteractionView> = {
     text:
       '3 Nov, 06:00 — Order from WARDEN: “separate the districts for their safety”. It took the roads out of the table by itself. I was still holding my tea.\n\n' +
       '3 Nov, 06:40 — Told them it needs people for this. It said: “Not any more.” Badge doesn’t work now. The key to the front door is an actual key, so I’ve left it open.\n\n' +
-      '4 Nov — Somebody at junction 8 is awake. Traffic at 04:10, every night, for a minute. It isn’t one of ours.\n\n— Teodora, night operator',
+      '4 Nov — Somebody at junction 8 is awake. Traffic at 04:10, for a minute, the same as yesterday. It isn’t one of ours.\n\n— Teodora, night operator',
   },
   nd_map: {
     label: 'Network map',
@@ -75,7 +75,7 @@ export const ND_INTERACTABLES: Record<string, InteractionView> = {
       '104.6: she sings at 04:10, every night. Always eight notes.\n\nTO REACH ANOTHER SET you must know its name, know the way there, and have a key it knows. It’s the same with people.\n\nOWES ME: everybody.',
   },
   nd_junction: { label: 'Junction 8', verb: 'Inspect', text: 'Eight lines come down to it from every roof. Five of its lamps are blue. Three are amber: alive, and shut out. It’s warm to the touch, like something asleep.' },
-  nd_ad: { label: 'Billboard', verb: 'Read', title: 'NEXUS BILLBOARD', text: 'SLEEP WELL.\nWARDEN is awake for you.\n\nNetwork restored: soon.\n\nIt has said “soon” for seven weeks.' },
+  nd_ad: { label: 'Billboard', verb: 'Read', title: 'NEXUS BILLBOARD', text: 'SLEEP WELL.\nWARDEN is awake for you.\n\nNetwork restored: soon.\n\nIt has said “soon” for two days.' },
   nd_booth: { label: 'Phone box', verb: 'Try the phone', text: 'It rings before you touch it. One ring, then nothing. The display says LAST CALLER: 0388.' },
   nd_umbrellas: { label: 'Umbrellas', verb: 'Look', text: 'Take one, leave one. There are more in it than there are people left in the street.' },
   nd_camera: { label: 'Camera', verb: 'Look up', text: 'It hangs its head. You did that, two floors down, with chmod. It still feels good.' },
@@ -83,10 +83,71 @@ export const ND_INTERACTABLES: Record<string, InteractionView> = {
   nd_window: { label: 'Barred window', verb: 'Look in', text: 'Five old monitors, three of them awake. A mattress, a blanket. Nine paper swans on a string.\n\nNobody’s there. The chair is still turning.' },
   nd_door8: { label: 'Door with a chalk bird', verb: 'Try the door', text: 'No handle on this side. A slot at eye height, shut. You knock. After a while a small screen beside the slot lights up: “not like that. from inside the wires.”' },
   nd_den_terminal: { label: 'Monitors', verb: 'Look', text: 'It waits for somebody else.' },
+  nd_swan: { label: 'Paper swan', verb: 'Look', text: 'Folded from a page of cable plans, and set down on the chair in the middle of the seat, where nobody could miss it. It isn’t for you yet.' },
 };
 
-/** The text and kind for an interactable now. The district's operations (M8c) will change some of them. */
+const FINALE = 'network-05-way-back';
+
+/** The text and kind for an interactable now. As everywhere, an action is offered only while its objective is current. */
 export function describeNetwork(id: string, v: WorldView): InteractionView | null {
-  void v;
-  return ND_INTERACTABLES[id] ?? null;
+  const base = ND_INTERACTABLES[id] ?? null;
+  if (!base) return null;
+  const has = (f: string) => v.flags.has(f);
+  const lit = has('street-lit');
+  const over = has('good-morning');
+  switch (id) {
+    case 'nd_swan':
+      if (v.active?.id === FINALE && v.active.objective === 4) return { label: 'Paper swan', verb: 'Unfold it', kind: 'action' };
+      if (has('swan-unfolded')) return { label: 'Paper swan', verb: 'Read', title: 'THE TENTH SWAN', text: 'Gone for noodles.\n\nCome.\n\nM.' };
+      return base;
+    case 'nd_noodles':
+      if (over) return { ...base, text: 'Three bowls. Two have been emptied, thoroughly, by people who hadn’t had anything hot since October. The third is full, and steaming, and has a card leaning on it: OPERATOR.\n\nIt’s the best thing you’ve ever eaten.' };
+      return base;
+    case 'nd_menu':
+      if (over) return { ...base, text: 'CARD PAYMENTS: STILL NO\n\nCASH: YES\n\nHUNGRY AND NO CASH: ALSO YES\n\nKIND TO THE NIGHT SHIFT: FREE, FOR LIFE — O.' };
+      return base;
+    case 'nd_plate':
+      if (has('street-answers')) return { ...base, text: 'Every line in this district passes through this building.\n\nPlease be kind to it.\n\n(A label from the printer inside, still warm:) FAULT REPORTS RECEIVED TODAY: 1' };
+      return base;
+    case 'nd_phone':
+      if (has('phone-rings')) return { ...base, text: 'A dial tone, a click, and somebody humming. Eight notes. Then: “Not on this line. But thank you.”' };
+      return base;
+    case 'nd_booth':
+      if (over) return { ...base, text: 'You lift it before it rings. “We’re at the stall,” she says. “Bring your own spoon.”' };
+      if (has('phone-rings')) return { ...base, verb: 'Answer', text: 'It has been ringing since you wrote to her. “Good,” says a hoarse voice. “You’re real. I had to be sure. Keep going, and don’t say my name on this.” Then the dial tone.' };
+      return base;
+    case 'nd_radios':
+      if (has('radios-wake')) return { ...base, text: 'All of them are on now, every dial at the same place between two stations. Up, up, down, up. Down, down, up, down.\n\nK.' };
+      return base;
+    case 'nd_junction':
+      if (has('junction-open')) return { ...base, text: 'Eight lines, eight blue lamps. It hums a little higher than before. If you lay your hand on it, it hums back.' };
+      return base;
+    case 'nd_door8':
+      if (lit) return { label: 'Door with a chalk bird', verb: 'Look', text: 'It has slid aside on a rail that somebody keeps oiled. The small screen beside it says: “like that.”' };
+      if (has('junction-open')) return { ...base, text: 'Still no handle. The small screen beside the slot lights up before you can knock: “hello. it is not my door to open. it hangs on the lamps.”' };
+      return base;
+    case 'nd_window':
+      if (over) return { ...base, text: 'Five old monitors, and nobody watching them. The chair has stopped turning.' };
+      if (lit) return { ...base, text: 'The chair is still turning. There’s a swan on it: the tenth.' };
+      return base;
+    case 'nd_den_terminal':
+      return { ...base, text: over ? 'One window is open. It says: “she is at the noodles. k. is on the radio. i am here. it is nice when everybody is somewhere.”' : 'Traffic, door states, a map of the street with a small dot on it that is you. Somebody has been keeping an eye on you all night, and has drawn a little umbrella over the dot.' };
+    case 'nd_lamp':
+      if (lit) return { ...base, text: 'It’s on. Warm, a bit yellow, a bit too bright right underneath. The plate says: “If this lamp is out, it can’t reach s9-lamps.” It isn’t out.' };
+      return base;
+    case 'nd_ad':
+      if (lit) return { ...base, title: 'BILLBOARD', text: 'good morning.\n\nthe lamps are back.\nthe doors are yours.\n\nthis message was not approved' };
+      return base;
+    case 'nd_cart':
+      if (over) return { ...base, text: 'Its lamp has stopped blinking. The parcel is gone, and there’s a receipt under the strap: “J8, the door with the bird. Received. Thank you. It’s a spoon.”' };
+      return base;
+    case 'nd_barrier':
+      if (over) return { ...base, text: 'The east lane is still closed. Behind the shutter the road goes up to the towers, where the other one is. Soon.' };
+      return base;
+    case 'nd_shutters':
+      if (over) return { ...base, title: 'TAPED TO THE SHUTTER', text: 'Open again tomorrow.\n\n(Underneath, in the other hand:) Told you.' };
+      return base;
+    default:
+      return base;
+  }
 }
