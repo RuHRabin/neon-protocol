@@ -269,6 +269,52 @@ export function networkSign(full: string): Sign {
       }
       level = 0.5;
       break;
+    case 'lane': {
+      // the east lane with its shutter rolled up: a white passage that climbs to the towers
+      const [w, h] = [416, 464];
+      size(w, h, '#14110d');
+      const [vx, vy] = [w * 0.5, h * 0.36]; // where everything runs to
+      const face = (pts: [number, number][], near: string, far: string) => {
+        const g = ctx.createRadialGradient(vx, vy, 8, vx, vy, w * 0.72);
+        g.addColorStop(0, far);
+        g.addColorStop(1, near);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        pts.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.fill();
+      };
+      const [l, r, t, b] = [vx - 34, vx + 34, vy - 42, vy + 30];
+      face([[0, 0], [w, 0], [r, t], [l, t]], '#26221b', '#8d7f62');
+      face([[0, 0], [l, t], [l, b], [0, h]], '#2b271f', '#b7a987');
+      face([[w, 0], [r, t], [r, b], [w, h]], '#2b271f', '#b7a987');
+      face([[0, h], [l, b], [r, b], [w, h]], '#0b0a09', '#3a3226');
+      face([[l, t], [r, t], [r, b], [l, b]], '#e9d9b0', '#fff2d0');
+      for (let i = 0; i < 15; i++) { // steps, closer together the further up they are
+        const k = (i / 15) ** 1.9;
+        const y = h + (b - h) * (1 - k);
+        const half = (w / 2) * k + 34 * (1 - k);
+        ctx.fillStyle = `rgba(${200 - i * 7},${176 - i * 7},${130 - i * 6},${0.75 - i * 0.03})`;
+        ctx.fillRect(vx - half, y, half * 2, 1 + k * 3);
+      }
+      for (const s of [-1, 1]) { // the gold lines of the towers begin here
+        ctx.strokeStyle = '#ffce7e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(vx + s * 30, b - 24);
+        ctx.lineTo(vx + s * (w / 2 - 4), h * 0.62);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#20242a'; // the rolled-up shutter, and its handle
+      ctx.fillRect(0, 0, w, 44);
+      ctx.fillStyle = '#343a42';
+      for (const y of [6, 18, 30]) ctx.fillRect(0, y, w, 5);
+      ctx.fillStyle = '#0c0d10';
+      ctx.fillRect(0, 42, w, 5);
+      ctx.fillStyle = '#c79a4a';
+      ctx.fillRect(vx - 22, 36, 44, 5);
+      level = 0.72;
+      break;
+    }
     default: {
       // the skyline: towers in the haze, most windows dark
       size(1024, 448, '#0a1019');

@@ -19,7 +19,9 @@ export type SurfaceKind =
   // the Security Facility
   | 'sec_panel' | 'sec_floor' | 'locker_front'
   // the Network District (M8b)
-  | 'asphalt' | 'brick' | 'shutter' | 'frame_block';
+  | 'asphalt' | 'brick' | 'shutter' | 'frame_block'
+  // the NEXUS Mainframe (M9b)
+  | 'marble' | 'marble_floor' | 'enamel' | 'gold' | 'mf_ceiling' | 'mf_cabinet' | 'mf_cabinet_off' | 'row_end' | 'carpet';
 
 /** Real-world size one texture tile covers (UV0 is in metres): width, or [width, height]. */
 export const TILE_METRES: Record<SurfaceKind, number | [number, number]> = {
@@ -30,6 +32,7 @@ export const TILE_METRES: Record<SurfaceKind, number | [number, number]> = {
   cooler: 1, pipe_wrap: 0.6, whiteboard: 1.2,
   sec_panel: [1.2, 2.4], sec_floor: 1.8, locker_front: [2.4, 2.1],
   asphalt: 4, brick: 1.6, shutter: 1.2, frame_block: [2.4, 2.1],
+  marble: 1.6, marble_floor: 3.2, enamel: [1.6, 3.25], gold: 1, mf_ceiling: [1.2, 1.0392], mf_cabinet: [1.8, 2.5], mf_cabinet_off: [1.8, 2.5], row_end: [5.88, 2.5], carpet: 1.2,
 };
 
 function rng(seed: number): () => number {
@@ -167,6 +170,67 @@ function drawRackFront(ctx: CanvasRenderingContext2D, x: number, w: number, h: n
   g.addColorStop(1, 'rgba(120,130,145,0.16)');
   ctx.fillStyle = g;
   ctx.fillRect(x, 0, w, h);
+}
+
+/** Black polished stone: a few pale veins, a breath of gold. Veins run over the tile's edge, so nothing shows where it repeats. */
+function marbleVeins(ctx: CanvasRenderingContext2D, s: number, count: number, seed: number): void {
+  const r = rng(seed);
+  ctx.lineCap = 'round';
+  for (let i = 0; i < count; i++) {
+    const [x0, y0, a] = [r() * s, r() * s, r() * Math.PI * 2];
+    const steps = 9 + Math.floor(r() * 9);
+    const path: [number, number][] = [[0, 0]];
+    let turn = a;
+    for (let k = 0; k < steps; k++) {
+      turn += (r() - 0.5) * 0.9;
+      const [px, py] = path[path.length - 1]!;
+      path.push([px + Math.cos(turn) * s * 0.045, py + Math.sin(turn) * s * 0.045]);
+    }
+    const gold = r() < 0.3;
+    for (const [w, al] of [[s / 90, 0.045], [s / 480, 0.27]] as const) {
+      ctx.strokeStyle = gold ? `rgba(206,160,86,${al})` : `rgba(190,196,210,${al * 0.8})`;
+      ctx.lineWidth = Math.max(0.7, w);
+      for (const dx of [-s, 0, s]) for (const dy of [-s, 0, s]) {
+        ctx.beginPath();
+        path.forEach(([px, py], k) => (k ? ctx.lineTo(x0 + px + dx, y0 + py + dy) : ctx.moveTo(x0 + px + dx, y0 + py + dy)));
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+/** One cabinet of the mainframe, 0.6 × 2.5 m: lacquered door, a grille, a slim window with something going on behind it. */
+function drawCabinet(ctx: CanvasRenderingContext2D, x: number, w: number, h: number, kind: number, on = true): void {
+  const r = rng(90 + kind * 13);
+  ctx.fillStyle = 'rgba(70,62,48,0.9)'; // joints
+  ctx.fillRect(x, 0, Math.max(1.5, w * 0.012), h);
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.fillRect(x + w * 0.02, 0, w * 0.012, h);
+  ctx.fillStyle = 'rgba(40,36,30,0.55)'; // plinth and head
+  ctx.fillRect(x, h * 0.965, w, h * 0.035);
+  ctx.fillRect(x, h * 0.062, w, Math.max(1, h * 0.003));
+  ctx.fillStyle = 'rgba(58,54,48,0.85)'; // grille: fine slots
+  const [g0, g1] = kind === 1 ? [0.5, 0.92] : [0.62, 0.92];
+  for (let y = h * g0; y < h * g1; y += h * 0.0125) ctx.fillRect(x + w * 0.14, y, w * 0.72, h * 0.0052);
+  ctx.fillStyle = '#14120f'; // the window
+  const [wy, wh] = kind === 1 ? [0.12, 0.33] : [0.12, 0.44];
+  ctx.fillRect(x + w * 0.14, h * wy, w * 0.72, h * wh);
+  const rows = Math.round(wh * 60);
+  for (let k = 0; k < rows; k++) {
+    const y = h * (wy + 0.012 + (k * (wh - 0.02)) / rows);
+    ctx.fillStyle = 'rgba(150,140,120,0.2)';
+    ctx.fillRect(x + w * 0.17, y, w * 0.66, h * 0.008);
+    for (let d = 0; d < 9; d++) {
+      if (r() < 0.55 || !on) continue;
+      ctx.fillStyle = r() < 0.16 ? 'rgba(255,70,140,0.85)' : 'rgba(255,214,140,0.85)';
+      ctx.fillRect(x + w * (0.2 + d * 0.066), y + h * 0.002, w * 0.024, h * 0.0034);
+    }
+  }
+  ctx.strokeStyle = '#b08a48';
+  ctx.lineWidth = Math.max(1, w * 0.014);
+  ctx.strokeRect(x + w * 0.14, h * wy, w * 0.72, h * wh);
+  ctx.fillStyle = '#b08a48'; // handle
+  ctx.fillRect(x + w * 0.91, h * 0.4, w * 0.03, h * 0.16);
 }
 
 const RECIPES: Record<SurfaceKind, Recipe> = {
@@ -610,6 +674,92 @@ const RECIPES: Record<SurfaceKind, Recipe> = {
         ctx.fillStyle = `rgba(120,64,34,${0.08 + r() * 0.2})`;
         ctx.fillRect(r() * s, r() * s, 1 + r() * 3, s * (0.02 + r() * 0.08));
       }
+    },
+  },
+  // ---------------------------------------------------------------- the NEXUS Mainframe
+  marble: { base: [44, 44, 50], vary: 0.3, octaves: [[3, 1], [12, 0.6], [64, 0.3]], detail: (ctx, s) => marbleVeins(ctx, s, 7, 5) },
+  marble_floor: {
+    base: [32, 32, 37], vary: 0.3, octaves: [[2, 1], [7, 0.7], [64, 0.3]],
+    detail: (ctx, s) => {
+      marbleVeins(ctx, s, 9, 23);
+      ctx.fillStyle = 'rgba(8,8,10,0.85)'; // hairline joints, 1.6 m slabs
+      const j = Math.max(1, s / 420);
+      for (const p of [0, s / 2]) {
+        ctx.fillRect(p, 0, j, s);
+        ctx.fillRect(0, p, s, j);
+      }
+    },
+  },
+  enamel: {
+    // lacquer on metal, warm white, in tall sheets
+    base: [212, 207, 196], vary: 0.045, octaves: [[2, 1], [48, 0.3]],
+    detail: (ctx, s) => {
+      const g = ctx.createLinearGradient(0, 0, s, 0);
+      g.addColorStop(0, 'rgba(255,250,236,0.12)');
+      g.addColorStop(0.5, 'rgba(255,250,236,0)');
+      g.addColorStop(1, 'rgba(60,48,26,0.06)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = 'rgba(84,70,44,0.62)';
+      ctx.fillRect(0, 0, Math.max(1, s / 380), s);
+      ctx.fillRect(0, 0, s, Math.max(1, s / 760));
+      ctx.fillStyle = 'rgba(255,252,242,0.5)';
+      ctx.fillRect(Math.max(1, s / 380), 0, Math.max(1, s / 512), s);
+    },
+  },
+  gold: {
+    // brushed brass, warm, with a few darker passes
+    base: [202, 156, 82], vary: 0.2, octaves: [[2, 1], [9, 0.5], [128, 0.3]],
+    detail: (ctx, s) => {
+      const r = rng(19);
+      for (let i = 0; i < 260; i++) {
+        ctx.fillStyle = `rgba(${r() > 0.5 ? '255,236,190' : '60,38,10'},${0.03 + r() * 0.06})`;
+        ctx.fillRect(0, r() * s, s, 1 + r() * 1.6);
+      }
+    },
+  },
+  mf_ceiling: {
+    // hexagons of dark felt, one period of the pattern
+    base: [62, 60, 58], vary: 0.18, octaves: [[4, 1], [64, 0.5]],
+    detail: (ctx, s) => {
+      const [a, w] = [1 / 3, 0.5]; // side and width of a hexagon, in tiles
+      ctx.strokeStyle = 'rgba(8,8,8,0.9)';
+      ctx.lineWidth = Math.max(1.5, s / 128);
+      const hex = (cx: number, cy: number) => {
+        ctx.beginPath();
+        for (let k = 0; k <= 6; k++) ctx.lineTo((cx + (Math.sin((k * Math.PI) / 3) * w) / Math.sqrt(3)) * s, (cy + Math.cos((k * Math.PI) / 3) * a) * s);
+        ctx.stroke();
+      };
+      for (let y = -1; y <= 3; y++) for (let x = -1; x <= 3; x++) hex((x + (y & 1 ? 0.5 : 0)) * w, y * a * 1.5);
+    },
+  },
+  mf_cabinet: { base: [206, 201, 190], vary: 0.05, octaves: [[3, 1], [48, 0.3]], detail: (ctx, s) => [0, 1, 2].forEach((k) => drawCabinet(ctx, (k * s) / 3, s / 3, s, k)) },
+  mf_cabinet_off: { base: [206, 201, 190], vary: 0.05, octaves: [[3, 1], [48, 0.3]], detail: (ctx, s) => [0, 1, 2].forEach((k) => drawCabinet(ctx, (k * s) / 3, s / 3, s, k, false)) },
+  row_end: {
+    // the seven row ends: a big thin number, and what the row does
+    base: [206, 201, 190], vary: 0.05, octaves: [[3, 1], [48, 0.3]],
+    detail: (ctx, s) => {
+      const w = s / 7;
+      const WORDS = ['DOORS', 'ROADS', 'EYES', 'CURFEW', 'SLEEP', 'NAMES', 'RESERVED'];
+      ctx.textAlign = 'center';
+      for (let k = 0; k < 7; k++) {
+        ctx.fillStyle = 'rgba(66,54,32,0.92)';
+        ctx.save(); // the texture is wider than it is high: letters are drawn narrower to come out right
+        ctx.translate(k * w + w / 2, 0);
+        ctx.scale(2.5 / 5.88, 1);
+        ctx.font = `500 ${s * 0.15}px "Chakra Petch", sans-serif`;
+        ctx.fillText(`0${k + 1}`, 0, s * 0.19);
+        ctx.font = `600 ${s * 0.036}px "JetBrains Mono", monospace`;
+        ctx.fillText(WORDS[k]!, 0, s * 0.89);
+        ctx.restore();
+      }
+    },
+  },
+  carpet: {
+    base: [70, 71, 80], vary: 0.3, octaves: [[4, 1], [128, 1.2]],
+    detail: (ctx, s) => {
+      ctx.fillStyle = 'rgba(186,146,78,0.22)'; // one thin woven line a tile
+      ctx.fillRect(0, s * 0.5, s, Math.max(1, s / 220));
     },
   },
   frame_block: {

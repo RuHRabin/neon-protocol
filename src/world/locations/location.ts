@@ -5,9 +5,9 @@
 import type * as THREE from 'three';
 import type { LocationMeta } from './meta';
 
-export type LocationId = 'hideout' | 'datacenter' | 'security' | 'network';
+export type LocationId = 'hideout' | 'datacenter' | 'security' | 'network' | 'mainframe';
 
-export const LOCATION_IDS: readonly LocationId[] = ['hideout', 'datacenter', 'security', 'network'];
+export const LOCATION_IDS: readonly LocationId[] = ['hideout', 'datacenter', 'security', 'network', 'mainframe'];
 
 export interface LocationWorld {
   readonly scene: THREE.Scene;
@@ -20,6 +20,8 @@ export interface LocationWorld {
   load(baseUrl: string, onProgress?: (fraction: number) => void): Promise<void>;
   /** Rooms drawn in the last frame, where a location leaves some out. */
   readonly drawn?: ReadonlySet<string>;
+  /** High's bloom, where the usual one is too much (see engine/post.ts). */
+  readonly glow?: { strength: number; from: number };
   /** Moves a door leaf: 0 shut … 1 open (eased by the caller). */
   setDoor(id: string, amount: number): void;
   /** Per frame. t = world time in seconds; eye = where the camera is, on the floor plan. */

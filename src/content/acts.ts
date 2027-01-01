@@ -55,7 +55,7 @@ export const ACTS: readonly Act[] = [
     missions: NETWORK_MISSIONS,
     ending: {
       lead: 'The lamps are on, from the lift to the junction. You found Mira, and Oren, and what was opening doors for her. Up in the towers is the other one: the same program with two letters more.',
-      next: 'There’s a bowl waiting at the noodle stall. After that: the NEXUS Mainframe. That act is still being built, so keep your save. The street stays yours to walk in, and so does its network.',
+      next: 'There’s a bowl waiting at the noodle stall. After that: the NEXUS Mainframe. The wren has asked the shutter behind the barrier at the junction, and it said yes. You can go up and look at everything there; what you’ll do there is still being built, so keep your save. The street stays yours, and so does its network.',
       back: 'Back to the street',
     },
   },

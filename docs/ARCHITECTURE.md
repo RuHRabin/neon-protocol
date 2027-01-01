@@ -90,6 +90,11 @@ Shell.execute(line) ─► parser (lexer → tree) ─► executor ─► expans
 - **Who answered.** `NetStack.heard` remembers which addresses answered and when, like a neighbour table. That is how "ask everybody" is checked without looking at what was typed.
 - **Rain and reflections.** `network/weather.ts`: rain is one mesh of lines and one of splashes that move with the player, moved in the vertex shader;
   `lights.ts` says where it falls (pure, shared with the sound). A reflection is a flat streak on the road at the point where a mirror would show the lamp, one mesh for all.
+- **The Mainframe's floor.** `mainframe/floor.ts`: no planar reflection. Glowing parts and plain stand-in boxes (`mirror_<kind>_*` in the bake) are merged per room and drawn upside down below the floor, darker
+  with their height; the floor's material is transparent by viewing angle (`polish()`), drawn after everything solid (`renderOrder` −20) and before glass and halos.
+- **Light along a line.** `fx_inlay_<path>_<n>` markers are the corners of gold lines in the floor. `lights.ts` joins paths that touch and counts metres along them (pure); one additive mesh and one shader move the light.
+- **The core and the hum.** `coreNote(t)` and `coreGlow(t)` in `mainframe/lights.ts` are the one clock for the eye's brightness and the building's note, so that picture and sound agree.
+- **Machines that were running before you came.** `services.running` in an image starts a unit in the past without a word; what it said until now is written by hand in `services.journal`, and belongs to run 1, the same as the unit.
 - **Moving between machines.** `Shell` keeps a stack of sessions. `ssh` without a command waits for a `login` (`shell/wait.ts`); the rest of its line goes on when that session ends.
   `Shell.session` is where the prompt is, `Shell.base` the terminal's own machine: **saves must use `base`**. Before each line the shell checks that every connection still has its way.
 - **Patterns.** `sim/commands/patterns.ts` translates find's wildcards and grep's POSIX basic

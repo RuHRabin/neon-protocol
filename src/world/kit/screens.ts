@@ -26,6 +26,8 @@ export class LiveScreen {
   awake = false;
   /** The rack map: how many racks are up (Data Center). */
   racksUp = 9;
+  /** Who is logged in (login screens). */
+  user = 'tech';
   /** A NEXUS screen taken over by Null Sector. */
   ours = false;
   /** What a taken-over NEXUS screen says under the crew's tag. */
@@ -216,7 +218,7 @@ export class LiveScreen {
     ctx.fillStyle = 'rgba(34,227,255,0.6)';
     ctx.fillText('maintenance console', 14 * s, 48 * s);
     ctx.fillStyle = '#c9fbff';
-    ctx.fillText('login: tech', 14 * s, h - 40 * s);
+    ctx.fillText(`login: ${this.user}`, 14 * s, h - 40 * s);
     ctx.fillText('$', 14 * s, h - 20 * s);
     if (Math.floor(t * 1.6) % 2 === 0) ctx.fillRect(28 * s, h - 30 * s, 8 * s, 13 * s);
   }

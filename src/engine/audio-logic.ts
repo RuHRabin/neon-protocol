@@ -127,6 +127,20 @@ export const STREET_NEXT: readonly (readonly number[])[] = [
   [0, 1],
 ];
 
+/** The Mainframe's chords (M9b): wide open fifths on A and E, white and too clean; the one warm note comes late. */
+export const TOWER_CHORDS: readonly (readonly number[])[] = [
+  [33, 45, 52, 59, 64], // A with a second and no third: nobody in the room
+  [30, 49, 52, 57, 61], // F sharp minor 7
+  [28, 47, 52, 57, 59], // E, held open
+  [26, 50, 57, 61, 66], // D major 7: a lamp somebody left on
+];
+export const TOWER_NEXT: readonly (readonly number[])[] = [
+  [1, 2],
+  [2, 3],
+  [0, 3],
+  [0, 1],
+];
+
 export const midiToHz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
 /** Small deterministic random source (mulberry32). */

@@ -17,6 +17,9 @@ import { SecurityFacility } from '../world/locations/security/security';
 import { SecuritySoundscape } from '../world/locations/security/soundscape';
 import { NetworkDistrict } from '../world/locations/network/network';
 import { NetworkSoundscape } from '../world/locations/network/soundscape';
+import { Mainframe } from '../world/locations/mainframe/mainframe';
+import { MainframeSoundscape } from '../world/locations/mainframe/soundscape';
+import { MF_INTERACTABLES, MF_ZONE_LABELS } from '../content/mainframe/interactables';
 import { ND_INTERACTABLES, ND_ZONE_LABELS } from '../content/network/interactables';
 import { SF_INTERACTABLES, SF_ZONE_LABELS } from '../content/security/interactables';
 import { INTERACTABLES, ZONE_LABELS, type InteractableText } from '../content/hideout/interactables';
@@ -100,8 +103,22 @@ export const LOCATIONS: Readonly<Record<LocationId, LocationKit>> = {
     interactables: [],
     doors: [],
     arrival: { x: 0, z: -0.95, yaw: 0 },
+    arrivalFrom: { mainframe: { x: 5.2, z: -32.1, yaw: Math.PI / 2 } }, // at the junction, the shutter behind you
+  },
+  mainframe: {
+    id: 'mainframe',
+    name: 'NEXUS Mainframe',
+    baseUrl: './models/mainframe',
+    world: (preset, reduced) => new Mainframe(preset, reduced),
+    sound: (audio, world, reduced) => new MainframeSoundscape(audio, { markers: world.markers, interactables: world.meta.interactables }, reduced),
+    zoneLabels: MF_ZONE_LABELS,
+    text: (id) => MF_INTERACTABLES[id] ?? null,
+    colliders: [],
+    interactables: [],
+    doors: [],
+    arrival: { x: 0, z: -1.05, yaw: 0 },
   },
 };
 
 /** World actions that lead to another location (interactable id → where). */
-export const PASSAGES: Readonly<Record<string, LocationId>> = { way_out: 'datacenter', dc_exit: 'hideout', dc_security: 'security', sf_exit: 'datacenter', sf_lift: 'network', nd_exit: 'security' };
+export const PASSAGES: Readonly<Record<string, LocationId>> = { way_out: 'datacenter', dc_exit: 'hideout', dc_security: 'security', sf_exit: 'datacenter', sf_lift: 'network', nd_exit: 'security', nd_barrier: 'mainframe', mf_exit: 'network' };

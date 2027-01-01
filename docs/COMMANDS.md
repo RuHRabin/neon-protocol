@@ -115,7 +115,7 @@ Keys in NeonOS are play keys: the public half has the right shape and a correct 
 
 ## Commands (Mainframe act)
 
-So far they are only in the codex **sandbox**, whose folder `practice/` has scripts to run and change, a service that failed and a service that comes back
+They are on the Mainframe's four machines and in the codex **sandbox**, whose folder `practice/` has scripts to run and change, a service that failed and a service that comes back
 when it is killed. The machines of the first four acts don't have the programs. What belongs to the shell itself (the second table) works on every machine, as in bash;
 `help` and Tab only offer it where this act's programs are.
 

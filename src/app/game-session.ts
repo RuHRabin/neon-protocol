@@ -291,13 +291,15 @@ export class GameSession {
     return host === 'null-ops' ? this : this.station(host);
   }
 
-  /** ?scene=datacenter and ?scene=security visits: the acts before that place are behind you. */
+  /** Visits (?scene=datacenter and the others): the acts before that place are behind you, as far as the world shows it. */
   finishAct(act: number): void {
     for (const d of ACTS[act]!.missions) {
       const p = this.missions.get(d.id)!;
       p.status = 'complete';
       p.current = d.objectives.length;
       const c = this.context(d);
+      if (d.files) ensureFiles(c.machine, d.files);
+      d.prepare?.(c);
       d.applyOnComplete?.(c.machine, c.at);
       for (const o of d.objectives) if (o.sets) this.world.add(o.sets);
       if (d.worldReaction) this.world.add(d.worldReaction);

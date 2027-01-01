@@ -407,6 +407,7 @@ export class Services {
     if (!u) throw new Error(`${this.machine.hostname}: no unit ${name}`);
     this.quiet = true;
     try {
+      this.state(name).run = 1; // the run the image's journal speaks of
       this.begin(u, this.state(name), { since, pid: pid ?? this.machine.procs.next() });
     } finally {
       this.quiet = false;

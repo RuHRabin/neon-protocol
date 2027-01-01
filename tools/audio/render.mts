@@ -22,6 +22,7 @@ import { HideoutSoundscape } from '../../src/world/locations/hideout/soundscape.
 import { DataCenterSoundscape } from '../../src/world/locations/datacenter/soundscape.ts';
 import { SecuritySoundscape } from '../../src/world/locations/security/soundscape.ts';
 import { NetworkSoundscape } from '../../src/world/locations/network/soundscape.ts';
+import { MainframeSoundscape } from '../../src/world/locations/mainframe/soundscape.ts';
 import { LAMP_EVENTS as ND_LAMP_EVENTS } from '../../src/world/locations/network/reactions.ts';
 import { FAULTY, neonLevel } from '../../src/world/locations/network/lights.ts';
 import { RING_EVENTS as SF_RING_EVENTS } from '../../src/world/locations/security/reactions.ts';
@@ -334,3 +335,20 @@ await render('nd-lamps', 6.5, (_u, _s, at, engine) => {
 await ndShot('nd-good-morning', 8, (sc) => sc.goodMorning(front));
 
 if (!ONLY) console.log(`wav files in ${OUT}`);
+
+// ---- the Mainframe: the building's own note, and what was left running
+const mfMeta = JSON.parse(readFileSync('public/models/mainframe/mainframe-meta.json', 'utf8')) as { interactables: { id: string; pos: [number, number, number] }[] };
+const mfSound = (e: AudioEngine) => new MainframeSoundscape(e, { markers: new Map([['fx_core', { x: 0, y: 3.3, z: -43.2 }]]), interactables: mfMeta.interactables }, false);
+for (const [name, zone, x, z] of [['mf-room-gate', 'mf_gate', 0, -1.2], ['mf-room-lobby', 'mf_lobby', 0, -9], ['mf-room-operations', 'mf_ops', -15, -12], ['mf-room-kitchen', 'mf_kitchen', 12, -8.4], ['mf-room-07', 'mf_room07', 11, -16.5], ['mf-room-hall', 'mf_hall', 0, -25], ['mf-room-glass', 'mf_hall', 0, -36.6], ['mf-room-core', 'mf_core', 0, -40]] as const) {
+  await renderRoom(name, zone, { ears: { x, y: 1.6, z }, build: mfSound });
+}
+const mfShot = (name: string, seconds: number, f: (sc: MainframeSoundscape) => void) =>
+  render(name, seconds, (_u, _s, at, engine) => {
+    const sc = mfSound(engine);
+    at(0.1, () => f(sc));
+  });
+await mfShot('mf-cup', 7, (sc) => sc.cup(front));
+await mfShot('mf-chime', 4.5, (sc) => sc.chime(front));
+await mfShot('mf-disk', 1.4, (sc) => sc.disk(front));
+await mfShot('mf-cabinet', 0.6, (sc) => sc.cabinet(front));
+await mfShot('mf-bell', 3.4, (sc) => sc.bell(front));

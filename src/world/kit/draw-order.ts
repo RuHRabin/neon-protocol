@@ -6,7 +6,7 @@
  */
 
 /** The big surfaces behind everything else in a room. */
-const SHELL = /^(concrete_|floor_tile|panel_wall|sec_floor|sec_panel|asphalt|brick)/;
+const SHELL = /^(concrete_|floor_tile|panel_wall|sec_floor|sec_panel|asphalt|brick|enamel|marble_floor|mf_ceiling|carpet)/;
 
 export interface Ordered {
   mesh: { renderOrder: number };

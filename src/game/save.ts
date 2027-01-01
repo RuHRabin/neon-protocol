@@ -35,7 +35,7 @@ export interface SaveData {
   build: string;
   playMs: number;
   /** Which location the player is in. Optional: older saves are all in the Hideout. */
-  location?: 'hideout' | 'datacenter' | 'security' | 'network';
+  location?: 'hideout' | 'datacenter' | 'security' | 'network' | 'mainframe';
   player: { x: number; z: number; yaw: number };
   doors: string[];
   xp: number;
@@ -89,7 +89,7 @@ export function parseSave(text: string): SaveData {
     savedAt: typeof o.savedAt === 'string' ? o.savedAt : new Date(0).toISOString(),
     build: typeof o.build === 'string' ? o.build : 'unknown',
     playMs: o.playMs,
-    location: o.location === 'datacenter' || o.location === 'security' || o.location === 'network' ? o.location : 'hideout',
+    location: o.location === 'datacenter' || o.location === 'security' || o.location === 'network' || o.location === 'mainframe' ? o.location : 'hideout',
     player: { x: p.x, z: p.z, yaw: p.yaw },
     doors: o.doors,
     xp: Math.floor(o.xp),

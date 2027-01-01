@@ -22,6 +22,8 @@ export function createFrameOutput(
   scene: THREE.Scene,
   camera: THREE.Camera,
   preset: QualityPreset,
+  /** How much the brightest pixels spill over, and from what brightness on. White rooms want less and later. */
+  glow: { strength: number; from: number } = { strength: 0.55, from: 0.82 },
 ): FrameOutput {
   if (!preset.bloom) {
     return {
@@ -35,7 +37,7 @@ export function createFrameOutput(
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   // Half resolution keeps the cost down; only the brightest pixels (bulbs, screens, neon) bloom.
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.55, 0.5, 0.82);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), glow.strength, 0.5, glow.from);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   return {

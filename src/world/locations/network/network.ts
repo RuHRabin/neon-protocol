@@ -244,6 +244,7 @@ export class NetworkDistrict implements LocationWorld {
     this.flags.add(flag);
     if (flag === 'street-lit') this.lampRun = animate ? { mode: 'run', t0: -1, prev: -1 } : { mode: 'done', t0: 0, prev: 0 };
     else for (const l of this.late) if (l.flag === flag) l.color.copy(l.after);
+    if (flag === 'good-morning') this.openLane();
   }
 
   /** What is showing (tests). */
@@ -337,6 +338,20 @@ export class NetworkDistrict implements LocationWorld {
   }
 
   // ---------------------------------------------------------------- pieces
+
+  /** The shutter in the east lane is up, and behind it the way climbs to the towers: one picture in front of the shut one. */
+  private openLane(): void {
+    const s = networkSign('lane');
+    s.texture.flipY = true; // a plane made here, not one from the glTF
+    this.textures.push(this.track(s.texture));
+    const mesh = new THREE.Mesh(this.track(new THREE.PlaneGeometry(2.6, 2.9)), this.track(new THREE.MeshBasicMaterial({ map: s.texture, color: new THREE.Color(s.level, s.level, s.level) })));
+    mesh.name = 'lane';
+    mesh.position.set(6.962, 1.45, -32.1);
+    mesh.rotation.y = -Math.PI / 2;
+    mesh.visible = this.drawn.has('nd_junction');
+    this.scene.add(mesh);
+    this.inZone('nd_junction', mesh);
+  }
 
   private show(zones: ReadonlySet<string>): void {
     if (zones.size === this.drawn.size && [...zones].every((z) => this.drawn.has(z))) return;

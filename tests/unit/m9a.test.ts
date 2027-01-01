@@ -395,7 +395,7 @@ describe('who has the commands of the last act', () => {
 
   it('no machine of the acts before lists them, or has their programs', () => {
     const g = GameSession.fresh();
-    for (const host of ['null-ops', ...Object.keys(STATIONS)]) {
+    for (const host of ['null-ops', ...Object.keys(STATIONS).filter((h) => !h.startsWith('nx-'))]) { // nx-…: the last act's own (M9b)
       const { shell } = g.on(host);
       expect(shell.commandNames().filter((n) => ACT5.includes(n)), host).toEqual([]);
       for (const c of ['ps', 'top', 'nano', 'systemctl', 'journalctl', 'sleep']) expect(g.runOn(host, c).result.exit, `${host} ${c}`).toBe(127);

@@ -252,7 +252,7 @@ export class ExploreController {
     spot.target.position.set(0.02, -0.06, -1);
     this.camera.add(spot, spot.target);
     this.flashlight = spot;
-    this.out = createFrameOutput(this.renderer, this.world.scene, this.camera, this.preset);
+    this.out = createFrameOutput(this.renderer, this.world.scene, this.camera, this.preset, this.world.glow);
     this.resize();
     this.renderer.compile(this.world.scene, this.camera);
     this.world.warm?.(this.renderer);
@@ -542,6 +542,7 @@ export class ExploreController {
         break;
       case 'good-morning':
         sc?.goodMorning(this.itemPosById('nd_junction'));
+        this.hud.showNote('Behind the barrier at the junction, a shutter rolls up by itself.', 6);
     }
   }
 

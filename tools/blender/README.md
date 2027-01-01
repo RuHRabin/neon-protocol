@@ -1,6 +1,6 @@
 # Blender pipeline
 
-The four places are built and lit by script. Blender runs as a Python module, without a window:
+The five places are built and lit by script. Blender runs as a Python module, without a window:
 
 ```bash
 pip install bpy
@@ -8,13 +8,14 @@ npm run bake:hideout       # about 40 minutes on 2 CPU cores
 npm run bake:datacenter    # about 30 minutes
 npm run bake:security      # about 95 minutes with its second light
 npm run bake:network       # about 33 minutes with its second light
+npm run bake:mainframe     # about 75 minutes
 ```
 
 | File | What it does |
 | --- | --- |
 | `bake_lib.py` | materials, shapes, lightmap layout, baking, denoising |
 | `location_lib.py` | what every place needs: zones, walls with openings, colliders, doors, gameplay data, export |
-| `hideout.py`, `datacenter.py`, `security.py`, `network.py` | one place each |
+| `hideout.py`, `datacenter.py`, `security.py`, `network.py`, `mainframe.py` | one place each |
 
 - Results go to `public/models/<place>/`: the scene (`.glb`), lightmaps in two sizes, gameplay data (`-meta.json`), a report. They are part of the
   repository, so building the game never needs Blender.

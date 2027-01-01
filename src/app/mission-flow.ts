@@ -70,6 +70,7 @@ const PLACE: Readonly<Record<string, string>> = {
   'null-ops': 'the ops console in the Hideout', 's9-store-03': 'the storage server in the server hall', 's9-noc-01': 'the workstation in the operations room',
   's9-gate-01': 'the desk in the checkpoint', 's9-watch-01': 'the desk in the watch room',
   's9-kiosk': 'the city kiosk in Cable Street', 's9-radio': 'the computer in the radio shop', 's9-exchange': 'the console in the telephone exchange',
+  'nx-front': 'the front desk in the tower’s lobby', 'nx-ops': 'the caretaker’s desk in operations', 'nx-07': 'the old computer in Room 07', 'nx-core': 'the console at the core',
 };
 /** How long each reaction plays before the debrief comes up (seconds). */
 const REACTION_SECONDS: Readonly<Record<string, number>> = { 'power-on': 6.5, 'hatch-open': 4.5, 'evidence-out': 2.5, 'relay-ours': 7, 'ring-ours': 7, 'good-morning': 6 };
@@ -398,7 +399,7 @@ export class MissionFlow {
     const next = this.game.nextAvailable();
     const hideoutDone = ACTS[0]!.missions.every((m) => this.game.missions.get(m.id)?.status === 'complete');
     const lines: string[] = [];
-    if (!next) lines.push('Every operation there is so far is complete. The last act, up in the towers, is still being built. Every machine you’ve used is yours to practise on.');
+    if (!next) lines.push(this.game.location === 'mainframe' ? 'No operation here yet: the last act is still being built. Until then, look around. Every machine in this building answers you.' : 'Every operation there is so far is complete. The way up to the towers is open, past the barrier at the junction. What you’ll do there is still being built. Every machine you’ve used is yours to practise on.');
     else if (next.machine === this.host_) lines.push('No operation running.', `${next.briefing.from} has the next one ready: “${next.title}”. Leave the terminal (Esc) and use it again to hear it.`);
     else {
       if (this.host_ === 'null-ops' && hideoutDone && next.id === ACTS[1]!.missions[0]!.id) lines.push('The Hideout act is complete. The hatch is open.');

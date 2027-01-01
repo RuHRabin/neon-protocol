@@ -1,0 +1,170 @@
+{
+  "blender": "5.3.1",
+  "samples": 384,
+  "scale": 1.0,
+  "lightmaps": {
+    "Static_mf_gate": {
+      "res": 256,
+      "seconds": 71.8,
+      "denoised": true,
+      "mean": 0.1836,
+      "peak": 8.8475,
+      "clipped_fraction": 0.0144
+    },
+    "Static_mf_lobby": {
+      "res": 1024,
+      "seconds": 1637.1,
+      "denoised": true,
+      "mean": 0.5459,
+      "peak": 9.3126,
+      "clipped_fraction": 0.0216
+    },
+    "Static_mf_ops": {
+      "res": 512,
+      "seconds": 332.5,
+      "denoised": true,
+      "mean": 0.3634,
+      "peak": 7.3226,
+      "clipped_fraction": 0.0108
+    },
+    "Static_mf_kitchen": {
+      "res": 512,
+      "seconds": 350.8,
+      "denoised": true,
+      "mean": 0.3615,
+      "peak": 7.4176,
+      "clipped_fraction": 0.0102
+    },
+    "Static_mf_room07": {
+      "res": 512,
+      "seconds": 220.8,
+      "denoised": true,
+      "mean": 0.2163,
+      "peak": 181.3033,
+      "clipped_fraction": 0.0172
+    },
+    "Static_mf_hall": {
+      "res": 1024,
+      "seconds": 1416.7,
+      "denoised": true,
+      "mean": 0.3634,
+      "peak": 7.3682,
+      "clipped_fraction": 0.0096
+    },
+    "Static_mf_core": {
+      "res": 512,
+      "seconds": 303.0,
+      "denoised": true,
+      "mean": 0.2281,
+      "peak": 7.5116,
+      "clipped_fraction": 0.0113
+    },
+    "Door_mf_gate": {
+      "res": 128,
+      "seconds": 24.9,
+      "denoised": true,
+      "mean": 0.3844,
+      "peak": 1.0349,
+      "clipped_fraction": 0.0
+    },
+    "Door_mf_ops": {
+      "res": 128,
+      "seconds": 28.9,
+      "denoised": true,
+      "mean": 0.3803,
+      "peak": 1.1236,
+      "clipped_fraction": 0.0
+    },
+    "Door_mf_07": {
+      "res": 128,
+      "seconds": 17.1,
+      "denoised": true,
+      "mean": 0.2546,
+      "peak": 0.5893,
+      "clipped_fraction": 0.0
+    },
+    "Door_mf_hall": {
+      "res": 128,
+      "seconds": 28.8,
+      "denoised": true,
+      "mean": 0.5057,
+      "peak": 1.1169,
+      "clipped_fraction": 0.0
+    },
+    "Door_mf_core": {
+      "res": 128,
+      "seconds": 17.0,
+      "denoised": true,
+      "mean": 0.1944,
+      "peak": 1.1754,
+      "clipped_fraction": 0.0
+    }
+  },
+  "uv": {
+    "Static_mf_gate": {
+      "loops": 1608,
+      "coverage": 0.864,
+      "hidden_faces_removed": 72
+    },
+    "Static_mf_lobby": {
+      "loops": 12966,
+      "coverage": 0.602,
+      "hidden_faces_removed": 270
+    },
+    "Static_mf_ops": {
+      "loops": 14574,
+      "coverage": 0.78,
+      "hidden_faces_removed": 67
+    },
+    "Static_mf_kitchen": {
+      "loops": 6434,
+      "coverage": 0.786,
+      "hidden_faces_removed": 51
+    },
+    "Static_mf_room07": {
+      "loops": 4674,
+      "coverage": 0.886,
+      "hidden_faces_removed": 58
+    },
+    "Static_mf_hall": {
+      "loops": 3028,
+      "coverage": 0.756,
+      "hidden_faces_removed": 58
+    },
+    "Static_mf_core": {
+      "loops": 3008,
+      "coverage": 0.783,
+      "hidden_faces_removed": 39
+    },
+    "Door_mf_gate": {
+      "loops": 264,
+      "coverage": 0.852
+    },
+    "Door_mf_ops": {
+      "loops": 432,
+      "coverage": 0.948
+    },
+    "Door_mf_07": {
+      "loops": 432,
+      "coverage": 0.897
+    },
+    "Door_mf_hall": {
+      "loops": 288,
+      "coverage": 0.809
+    },
+    "Door_mf_core": {
+      "loops": 120,
+      "coverage": 0.509
+    }
+  },
+  "triangles": {
+    "static": 23746,
+    "doors": 768,
+    "dynamic": 2548
+  },
+  "colliders": 133,
+  "interactables": 38,
+  "zones": 7,
+  "glb_bytes": 2375284,
+  "total_seconds": 4515.2
+}
