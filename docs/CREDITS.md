@@ -16,18 +16,12 @@ Licence texts ship in every build under `licenses/`.
 
 ## Made for this project (MIT, see [LICENSE](../LICENSE))
 
-- All textures in the boot corridor (`src/world/kit/procedural-textures.ts`): drawn in code.
-- All interface sounds (`src/engine/ui-sound.ts`): synthesized in code.
-- All Hideout sound and music (`src/engine/audio.ts`, `src/world/locations/hideout/soundscape.ts`):
-  room tones, hums, drips, footsteps, doors, the reverb's impulse response and the generative
-  ambient score are all synthesized in code. No recordings, samples or audio files.
-- All Data Center and Security Facility sound and music (`src/world/locations/datacenter/`, `security/`): the same way.
-- All Hideout, Data Center and Security Facility geometry and lighting (`tools/blender/hideout.py`, `datacenter.py`, `security.py`):
-  modelled and baked by script. The Data Center's signs and screens are drawn in code.
-- The Network District's geometry, light, signs, rain, sound and music (`tools/blender/network.py`, `src/world/locations/network/`): the same way.
-- The Mainframe's geometry, light, signs, sound and music (`tools/blender/mainframe.py`, `src/world/locations/mainframe/`): the same way.
-- All surface textures (`src/world/kit/surface-textures.ts`): drawn in code.
-- Favicon (`public/icons/favicon.ico`).
+- **The places** (the Hideout, the Data Center, the Security Facility, the Network District, the Mainframe): geometry and baked light, modelled by script (`tools/blender/`).
+- **Every texture, sign, screen and picture on a wall:** drawn in code (`src/world/kit/`, `src/world/locations/*/signs.ts`).
+- **Every sound and all music:** synthesized in code while the game runs (`src/engine/audio.ts`, `ui-sound.ts`, `src/world/locations/*/soundscape.ts`). There are no recordings, samples or audio files.
+- **NeonOS,** the simulated Linux: written for the game. Its output was compared with recordings of the real tools (`tests/unit/fixtures/`); none of their code is in it.
+- **Texts, names and the story.**
+- Favicon (`public/icons/favicon.ico`) and the pictures of the game (`public/media/`).
 
 ## Development tools (not shipped)
 

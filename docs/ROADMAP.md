@@ -12,6 +12,6 @@ Five acts, each with its own place and its own part of Linux. All of them can be
 
 ## Planned for 1.0 and after
 
-- A version for itch.io.
+- Reports from real computers, above all slow ones, and from Firefox.
 - Holographic figures for Kestrel and ECHO in the briefings.
 - Photographed CC0 materials in place of some of the textures drawn in code.

@@ -10,7 +10,9 @@
 
 ## Browser
 
-- **Chrome and Chromium are tested.** Firefox should work and is not tested.
+- **Chrome and Chromium are tested in full,** WebKit (the engine of Safari) in its main parts. Firefox should work and is not tested.
+- **Play in one tab.** Two tabs write to the same save slot, and the last one wins.
+- **On itch.io there is no offline play,** and its saves are not those of the website: export and import them.
 - **Phones and tablets are not supported:** the game needs a keyboard. A mouse is optional.
 - **No sound before the first click or key press.** Browsers forbid it.
 - **After walking to another place, the browser may want one click** before the mouse looks around again.

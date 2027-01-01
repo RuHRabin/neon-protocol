@@ -83,10 +83,15 @@ The terminal doesn't need 3D: the error screen offers **Open the terminal anyway
 
 ## The text is too small or too large
 
-Esc → Settings → **Terminal text size** (12–22 px), or **A−/A+** in the terminal's top bar. Browser
+Esc → Settings → **Text size** for the menus and notes, **Terminal text size** (12–28 px), or **A−/A+** in the terminal's top bar. Browser
 zoom (Ctrl + / Ctrl −) scales menus too.
 
 ## Motion makes me uncomfortable
 
 Esc → Settings → **Motion effects → Reduced**, and switch **Head-bob** off. A wider **Field of
 view** (up to 95°) helps some players.
+
+## "The picture is gone"
+
+The system has taken the graphics card away from the browser for a moment, mostly because memory ran low or a driver restarted. Wait a few seconds: the picture usually comes back. If not, press **Reload the game**; your progress is saved. If it happens
+again, close other tabs and programs and choose **Low** in the settings.

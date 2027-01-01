@@ -114,6 +114,7 @@
   left: 50%;
   bottom: 14%;
   transform: translateX(-50%);
+  width: max-content;
   max-width: min(640px, 86vw);
   padding: 10px 16px;
   background: rgba(6, 8, 13, 0.78);
@@ -162,6 +163,8 @@
   left: 50%;
   bottom: 24%;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: 86vw;
   padding: 8px 14px;
   border: 1px solid var(--np-line-strong);
   background: rgba(6, 8, 13, 0.7);
@@ -426,3 +429,8 @@
 }
 .np-reduced #scene { transition: none; }
 .np-reduced .hud-cross.is-pulse { animation: none; }
+
+/* a small window has no room for the list of keys: it is in the pause menu */
+@media (max-width: 760px) {
+  .hud-controls { display: none; }
+}

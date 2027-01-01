@@ -252,6 +252,11 @@ say which one was done.
 Without a graphics card (on most build servers) Chrome renders WebGL in software: screenshots made there show how things look,
 and frame rates measured there mean nothing for real hardware.
 
+### itch.io
+
+`npm run build:itch` makes `dist-itch/`. Zip what is in it (`cd dist-itch && zip -r ../neon-protocol-itch.zip .`): `index.html` has to be at the top of the archive. It leaves out the pages for search engines and offline play, and checks itch.io's
+limits (1,000 files, 500 MB, 200 MB for one file).
+
 ## 12. Releasing a version
 
 1. `npm run check` passes (type check, lint, unit tests, build, browser test).

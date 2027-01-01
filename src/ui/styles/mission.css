@@ -528,6 +528,8 @@
   left: 50%;
   top: 30px;
   transform: translate(-50%, -6px);
+  width: max-content;
+  max-width: 86vw;
   padding: 7px 14px;
   border: 1px solid var(--np-line-strong);
   background: rgba(6, 8, 13, 0.82);
