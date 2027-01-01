@@ -55,6 +55,8 @@ export interface ExploreHandlers {
   onAction?(id: string): void;
   /** Something was read (unlocks its codex entry). */
   onRead?(id: string): void;
+  /** Something was only looked at. */
+  onLook?(id: string): void;
 }
 
 /** Where the player stands, saved across a quality reload. */
@@ -928,6 +930,7 @@ export class ExploreController {
         if (item.id.startsWith('breaker_')) this.hideoutSound?.breakerStuck(this.itemPos(item));
         else this.sound.tick();
         this.hud.showNote(text.text ?? text.label);
+        this.handlers.onLook?.(item.id);
     }
   }
 

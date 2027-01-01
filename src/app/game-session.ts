@@ -13,6 +13,7 @@ import { evaluate, newProgress, nextHint, parseProgress, repairMission, startMis
 import type { MissionDef, MissionEvent, MissionProgress } from '../game/missions/types';
 import { SAVE_VERSION, SaveError, type SaveData } from '../game/save';
 import { commandsIn } from '../game/codex';
+import { featsIn } from '../game/feats';
 import { REGISTRY } from '../sim/index';
 
 import { LATENCY, STATIONS } from '../content/stations';
@@ -59,6 +60,9 @@ export class GameSession {
   /** Codex: successful uses per command, and the things read in the world. */
   readonly uses = new Map<string, number>();
   readonly read = new Set<string>();
+  /** Achievements earned (app/achievements.ts), and the noticed things that earn one. */
+  readonly earned = new Set<string>();
+  readonly feats = new Set<string>();
 
   /** The command that is being typed or running, by machine. */
   private readonly typed = new Map<string, string>();
@@ -120,6 +124,11 @@ export class GameSession {
     g.doors = s.doors;
     for (const [k, v] of Object.entries(s.codex?.uses ?? {})) g.uses.set(k, v);
     (s.codex?.read ?? []).forEach((r) => g.read.add(r));
+    // a feat and its achievement have the same id
+    for (const a of s.achievements ?? []) {
+      g.earned.add(a);
+      g.feats.add(a);
+    }
     return g;
   }
 
@@ -153,6 +162,7 @@ export class GameSession {
         [['null-ops', this] as const, ...touched].map(([host, m]) => [host, { simNow, vfs: m.machine.vfs.snapshot(), session: m.session.snapshot(), ...(m.machine.services ? { services: m.machine.services.snapshot() } : {}), ...(m.machine.net ? { net: m.machine.net.snapshot() } : {}) }]),
       ),
       codex: { uses: Object.fromEntries(this.uses), read: [...this.read] },
+      achievements: [...this.earned],
     };
   }
 
@@ -231,6 +241,8 @@ export class GameSession {
     const now = this.active();
     // a line that isn't finished may have a file in its hands
     const echo = !result.waiting && now && now.def === a?.def && (this.reaches(host, now.def.machine) || now.def.also?.includes(host)) ? repairMission(now.def, now.p, this.context(now.def)) : null;
+    if (echo) this.feats.add('clumsy');
+    if (this.on(host).shell.hops >= 3) this.feats.add('deep');
     return { result, events, echo };
   }
 
@@ -246,6 +258,7 @@ export class GameSession {
   }
 
   private count(line: string, result: RunResult): void {
+    for (const f of featsIn(line, result.exit)) this.feats.add(f);
     if (result.exit === 0) for (const c of commandsIn(line, KNOWN_COMMANDS)) this.uses.set(c, (this.uses.get(c) ?? 0) + 1);
   }
 

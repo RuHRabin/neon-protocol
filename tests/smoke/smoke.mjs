@@ -3102,6 +3102,126 @@ try {
     await ctx.close();
   }
 
+  // ---------------------------------------------------------------- M10a: achievements, with a save from before there were any
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    const mf = JSON.parse(readFileSync(join(ROOT, 'public/models/mainframe/mainframe-meta.json'), 'utf8'));
+    const G = () => page.evaluate(() => window.__NEON__);
+    const ready = () => page.waitForFunction(() => window.__NEON__?.explore?.zone && window.__NEON_DEBUG__?.teleport && window.__NEON__.game?.flow && !window.__NEON__.travel?.busy, null, { timeout: 120000 });
+    const shot = (n) => page.screenshot({ path: join(OUT, n) });
+    const card = (re, ms = 12000) => page.waitForFunction((s) => new RegExp(s).test(document.querySelector('.ach-note.is-on')?.textContent ?? ''), re.source, { timeout: ms }).then(() => true, () => false);
+    const gone = () => page.waitForFunction(() => !document.querySelector('.ach-note.is-on'), null, { timeout: 12000 });
+    const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('neon-protocol:save:1')).achievements ?? null);
+    const old = JSON.parse(readFileSync(join(ROOT, 'tests/unit/fixtures/save-m9b.json'), 'utf8'));
+    await page.addInitScript((s) => {
+      if (localStorage.getItem('neon-protocol:save:last')) return;
+      localStorage.setItem('neon-protocol:save:1', s);
+      localStorage.setItem('neon-protocol:save:last', '1');
+    }, JSON.stringify(old));
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug`);
+    await ready();
+    const all = await card(/\d+ are yours already/);
+    await page.waitForTimeout(350);
+    await shot('200-achievements-old-save.png');
+    const clear = await page.evaluate(() => { const a = document.querySelector('.ach-note').getBoundingClientRect(); const c = document.querySelector('.hud-controls.is-on')?.getBoundingClientRect(); return !c || a.top >= c.bottom || a.right <= c.left; });
+    check('M10a: the card doesn\'t cover the list of keys', clear);
+    const first = await kept();
+    check('M10a: a save from before the achievements gets them on one card, and keeps them', all && first?.includes('act-4') && !first.includes('act-5'), JSON.stringify(first));
+    await gone();
+
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+    await page.click('.pm .np-btn >> text=Codex');
+    await page.waitForSelector('.cdx.is-on', { timeout: 3000 });
+    await page.click('.cdx__tab >> text=Achievements');
+    const list = await page.$$eval('.cdx__ach li', (els) => els.map((e) => ({ id: e.dataset.id, earned: e.classList.contains('is-earned'), text: e.textContent })));
+    await shot('201-achievements-codex.png');
+    check('M10a: the codex lists twenty-five, with what is earned and how far the rest is', list.length === 25 && list.filter((a) => a.earned).length === first.length && /\d+ of 25/.test(list.find((a) => a.id === 'words-25').text), JSON.stringify(list.find((a) => a.id === 'words-25')));
+    check('M10a: a secret keeps what it is to itself', /A secret/.test(list.find((a) => a.id === 'cake').text) && !/cake/i.test(list.find((a) => a.id === 'cake').text));
+    await page.keyboard.press('ArrowRight');
+    const wrapped = await page.textContent('.cdx__tab.is-on');
+    await page.keyboard.press('Shift+Tab').catch(() => undefined);
+    await page.click('.cdx__tab >> text=Commands');
+    await page.focus('.cdx__tab.is-on');
+    await page.keyboard.press('ArrowLeft');
+    const back = await page.textContent('.cdx__tab.is-on');
+    check('M10a: the arrow keys go round all four pages', wrapped === 'Commands' && back === 'Achievements', `${wrapped} ${back}`);
+    for (const [w, h] of [[1024, 600], [800, 600]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(200);
+      const fit = await page.evaluate(() => { const r = document.querySelector('.cdx__record'); const head = document.querySelector('.cdx').getBoundingClientRect(); const x = [...document.querySelectorAll('.cdx__head button')].map((b) => b.getBoundingClientRect()); return r.scrollWidth <= r.clientWidth + 1 && r.getBoundingClientRect().right <= head.right + 1 && x.every((b) => b.right <= head.right + 1 && b.left >= head.left - 1) && x.every((b, i) => x.every((c, j) => i === j || b.left >= c.right - 1 || c.left >= b.right - 1 || b.top >= c.bottom - 1 || c.top >= b.bottom - 1)); });
+      check(`M10a: the page and its tabs fit at ${w}×${h}`, fit);
+      if (w === 800) await shot('202-achievements-800.png');
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    await page.click('.cdx__tab >> text=Sandbox');
+    await page.waitForSelector('.term.is-open', { timeout: 3000 });
+    await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 3000 });
+    await page.keyboard.type('pwd');
+    await page.keyboard.press('Enter');
+    const castle = await card(/Sandcastle/);
+    await page.waitForTimeout(350);
+    await shot('203-achievement-card-terminal.png');
+    const focus = await page.evaluate(() => document.activeElement?.classList.contains('term__input'));
+    check('M10a: trying something in the sandbox earns one, shown over the terminal, and typing goes on', castle && focus);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.__NEON__?.screen === null && window.__NEON__.state === 'location', null, { timeout: 5000 });
+    await gone();
+
+    const cake = mf.interactables.find((i) => i.id === 'mf_cake').pos;
+    const look = async () => {
+      await page.evaluate(([x, y, z]) => window.__NEON_DEBUG__.teleport(x + 1, z, Math.PI / 2, Math.atan2(y - 1.62, 1)), cake);
+      await page.waitForTimeout(500);
+      await page.keyboard.press('e');
+    };
+    await look();
+    const found = await card(/Second verse/);
+    await page.waitForTimeout(250);
+    await shot('204-achievement-card.png');
+    check('M10a: finding a secret shows its card, and saves the game', found && (await kept()).includes('cake') && (await G()).game.lastSave?.reason === 'achievement', JSON.stringify(await kept()));
+    await page.reload();
+    await ready();
+    await page.waitForTimeout(900);
+    await look();
+    check('M10a: after a reload it is kept, and not shown again', (await kept()).includes('cake') && !(await card(/./, 1800)));
+
+    // the first command of a new game, with ECHO's panel beside it
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug&new`);
+    await ready();
+    const ops = JSON.parse(readFileSync(join(ROOT, 'public/models/hideout/hideout-meta.json'), 'utf8')).interactables.find((i) => i.id === 'ops_terminal').pos;
+    await page.evaluate(([x, y, z]) => window.__NEON_DEBUG__.teleport(x - 0.85, z + 0.55, Math.atan2(-0.85, 0.55), Math.atan2(y - 1.62, 1)), ops);
+    await page.waitForTimeout(400);
+    await page.keyboard.press('e');
+    await page.waitForSelector('.brief.is-on', { timeout: 5000 });
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 5000 });
+    await page.keyboard.type('pwd');
+    await page.keyboard.press('Enter');
+    const words = await card(/First words/);
+    await page.waitForTimeout(350);
+    await shot('205-achievement-first.png');
+    const beside = await page.evaluate(() => document.querySelector('.ach-note').getBoundingClientRect().right <= document.querySelector('.term.is-open .echo').getBoundingClientRect().left);
+    check('M10a: a new game\'s first command earns the first, beside ECHO\'s panel', words && beside, `${words} ${beside}`);
+
+    // a visit earns nothing and keeps nothing
+    await page.goto(`${BASE}?scene=mainframe&quality=low&debug`); // (leaving the game saved it once more)
+    await ready();
+    const before = await page.evaluate(() => localStorage.getItem('neon-protocol:save:1'));
+    await look();
+    const silent = !(await card(/./, 1800));
+    check('M10a: a visit earns nothing, and leaves the save alone', silent && (await page.evaluate(() => localStorage.getItem('neon-protocol:save:1'))) === before);
+    check('M10a: no console errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+
   // ---------------------------------------------------------------- 5. opened from disk (file://)
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });

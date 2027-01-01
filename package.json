@@ -1,6 +1,6 @@
 {
   "name": "neon-protocol",
-  "version": "0.0.22",
+  "version": "0.0.23",
   "description": "Learn Linux by playing: a cyberpunk 3D browser game with a safe, simulated terminal",
   "keywords": ["linux", "learn-linux", "linux-commands", "terminal", "command-line", "bash", "educational-game", "browser-game", "cyberpunk", "threejs", "webgl", "typescript"],
   "scripts": {

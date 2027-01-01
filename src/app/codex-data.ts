@@ -3,19 +3,16 @@
  * mastery, lore unlocked, and the operator's record. Pure (no DOM): unit-tested.
  */
 import { REGISTRY, manPageData } from '../sim/index';
+import { achievementList } from './achievements';
 import { masteryFor } from '../game/codex';
 import { hintsUsed, rankFor } from '../game/missions/engine';
-import { LORE as HIDEOUT_LORE, loreUnlocked } from '../content/hideout/lore';
-import { DC_LORE } from '../content/datacenter/lore';
-import { MF_LORE } from '../content/mainframe/lore';
-import { ND_LORE } from '../content/network/lore';
-import { SF_LORE } from '../content/security/lore';
+import { loreUnlocked } from '../content/hideout/lore';
+import { LORE } from '../content/lore';
 import { actOf } from '../content/acts';
 import type { CodexData } from '../ui/codex';
 import type { GameSession } from './game-session';
 
-/** Every lore entry in the game, in codex order. */
-export const LORE = [...HIDEOUT_LORE, ...DC_LORE, ...SF_LORE, ...ND_LORE, ...MF_LORE];
+export { LORE };
 
 /** Command order in the codex: roughly the order the act teaches them. */
 const ORDER = ['pwd', 'ls', 'cd', 'cat', 'man', 'help', 'history', 'clear', 'echo', 'mkdir', 'touch', 'rmdir', 'cp', 'mv', 'rm', 'find', 'grep', 'whoami', 'id', 'groups', 'chmod', 'chown', 'chgrp', 'sudo', 'hostname', 'ip', 'ping', 'ssh', 'scp', 'ssh-keygen', 'exit', 'bash', 'ps', 'top', 'pgrep', 'pkill', 'kill', 'sleep', 'systemctl', 'journalctl', 'nano'];
@@ -50,6 +47,7 @@ export function buildCodexData(g: GameSession): CodexData {
   });
   const done = g.done();
   const lore = LORE.map((e) => ({ id: e.id, group: e.group, title: e.title, body: e.body, unlocked: loreUnlocked(e, done, g.read) }));
+  const achievements = achievementList(g);
   const rank = rankFor(g.xp);
   // a mission is visible once the one before it is done (or it is the first)
   let prevDone = true;
@@ -63,6 +61,7 @@ export function buildCodexData(g: GameSession): CodexData {
   return {
     commands,
     lore,
+    achievements,
     record: {
       rank: rank.title,
       xp: g.xp,
@@ -74,6 +73,8 @@ export function buildCodexData(g: GameSession): CodexData {
       commandsTotal: commands.length,
       loreFound: lore.filter((l) => l.unlocked).length,
       loreTotal: lore.length,
+      achievements: achievements.filter((a) => a.earned).length,
+      achievementsTotal: achievements.length,
     },
   };
 }

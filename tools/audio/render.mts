@@ -135,6 +135,7 @@ await render('ui-boot-ticks', 2, (ui, _s, at) => {
 });
 await render('ui-connect', 2.2, (ui, _s, at) => at(0.1, () => ui.connect()));
 await render('ui-confirm', 0.8, (ui, _s, at) => at(0.1, () => ui.confirm()));
+await render('ui-achievement', 1.6, (ui, _s, at) => at(0.1, () => ui.achievement()));
 await render('ui-error', 0.6, (ui, _s, at) => at(0.1, () => ui.error()));
 await render('ui-terminal-keys', 1.6, (ui, _s, at) => {
   for (let i = 0; i < 12; i++) at(0.1 + i * 0.09, () => ui.key());

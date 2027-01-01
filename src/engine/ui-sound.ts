@@ -77,6 +77,13 @@ export class UiSound {
     e.tone({ bus: 'ui', freq: 880, duration: 0.4, gain: 0.1, type: 'triangle', lowpass: 3200, attack: 0.005, delay: 0.1, priority: 3, reverb: 0.4 });
   }
 
+  /** An achievement: a small high bell with its fifth, quieter than an objective. */
+  achievement(): void {
+    const e = this.engine;
+    e.tone({ bus: 'ui', freq: 1174.66, duration: 0.5, gain: 0.05, type: 'sine', attack: 0.004, priority: 2, reverb: 0.5 });
+    e.tone({ bus: 'ui', freq: 1760, duration: 0.7, gain: 0.035, type: 'sine', attack: 0.004, delay: 0.09, priority: 2, reverb: 0.5 });
+  }
+
   /** Mission complete: a short rising arpeggio landing on a full D chord (the sting). */
   missionComplete(): void {
     const e = this.engine;

@@ -97,10 +97,10 @@ export function parseCodex(raw: unknown): CodexSave {
   const o = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const uses: Record<string, number> = {};
   if (o.uses && typeof o.uses === 'object') {
-    for (const [k, v] of Object.entries(o.uses as Record<string, unknown>).slice(0, 64)) {
-      if (/^[a-z]{1,16}$/.test(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0) uses[k] = Math.min(1e6, Math.floor(v));
+    for (const [k, v] of Object.entries(o.uses as Record<string, unknown>).slice(0, 128)) {
+      if (/^[a-z.:[][a-z-]{0,15}$/.test(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0) uses[k] = Math.min(1e6, Math.floor(v));
     }
   }
-  const read = Array.isArray(o.read) ? o.read.filter((x): x is string => typeof x === 'string' && /^[\w-]{1,32}$/.test(x)).slice(0, 64) : [];
+  const read = Array.isArray(o.read) ? o.read.filter((x): x is string => typeof x === 'string' && /^[\w-]{1,32}$/.test(x)).slice(0, 128) : [];
   return { uses, read };
 }

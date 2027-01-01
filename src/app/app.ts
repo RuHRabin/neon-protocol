@@ -32,6 +32,9 @@ import { Intro } from '../ui/intro';
 import { ActComplete } from '../ui/act-complete';
 import { transition } from '../ui/transition';
 import { h, wait } from '../ui/dom';
+import { collect } from './achievements';
+import { SIGHTS } from '../content/achievements';
+import { AchievementNotice } from '../ui/achievement-notice';
 import { buildCodexData, LORE } from './codex-data';
 import { LOCATIONS, PASSAGES } from './locations';
 import { describeDataCenter } from '../content/datacenter/interactables';
@@ -107,6 +110,7 @@ export class App {
   private titleMenu: PauseMenu | null = null;
   private systemCheck: SystemCheck | null = null;
   private codex: Codex | null = null;
+  private achievements: AchievementNotice | null = null;
   private codexFrom: 'title' | 'pause' | 'location' = 'title';
   private credits: Credits | null = null;
   private sandbox: TerminalView | null = null;
@@ -406,6 +410,7 @@ export class App {
     this.explore.setActive(true); // a click on the view then captures the mouse (engine/input.ts)
     if (this.hooks.game?.loadNote) this.explore.toast(this.hooks.game.loadNote);
     else if (this.game?.place) this.explore.toast(`Continuing from save slot ${this.slot}`);
+    this.celebrate();
   }
 
   /** The new-game intro, then the stairwell in first person with the flashlight on. */
@@ -570,6 +575,7 @@ export class App {
         this.settings = { ...this.settings, termFont: px };
         saveSettings(this.settings);
       },
+      afterRun: () => this.notice('practice'),
     });
     this.sound.connect();
     this.sandbox.open();
@@ -789,6 +795,11 @@ export class App {
       },
       onRead: (item) => {
         if (game.recordRead(item) && LORE.some((l) => 'read' in l.unlock && l.unlock.read === item)) this.explore?.toast('New codex entry', 'info');
+        this.celebrate();
+      },
+      onLook: (item) => {
+        const feat = SIGHTS[item];
+        if (feat) this.notice(feat);
       },
     });
     this.explore = explore;
@@ -969,7 +980,27 @@ export class App {
       toast: (text: string, kind?: 'good' | 'info') => app.explore?.toast(text, kind),
       reacting: () => app.explore?.reacting ?? false,
       actComplete: (act: Act) => app.showActComplete(act),
+      ranCommand: () => app.celebrate(),
     };
+  }
+
+  /** Something that earns an achievement by itself. */
+  private notice(feat: string): void {
+    this.game?.feats.add(feat);
+    this.celebrate();
+  }
+
+  /** Shows the achievements earned since the last time, and keeps them. A visit earns none. */
+  private celebrate(save = true): void {
+    if (!this.game || this.visit) return;
+    const fresh = collect(this.game);
+    if (!fresh.length) return;
+    this.achievements ??= new AchievementNotice(this.host, () => !this.sandbox && (!!this.ending || this.travelling || !['location', 'terminal'].includes(this.fsm.state)), () => this.sound.achievement());
+    // a save from before there were any: one card for all
+    if (fresh.length > 3) this.achievements.show(`${fresh.length} are yours already`, 'For what you’ve done so far. They’re in the codex.');
+    else for (const a of fresh) this.achievements.show(a.title, a.text);
+    // on the title screen there may be no game begun yet: the next save has it
+    if (save && this.fsm.state !== 'title') this.autosave('achievement');
   }
 
   /** Saves the whole game to the current slot. Returns false if it could not be written. */
@@ -977,6 +1008,7 @@ export class App {
     if (!this.game || !this.explore?.ready || this.leaving || this.visit || this.travelling) return false;
     const r = this.explore.resumePoint();
     this.game.doors = keepOtherDoors(this.game.doors, this.explore.doorIds, r.doors);
+    this.celebrate(false);
     let bytes: number;
     try {
       bytes = writeSlot(this.saves, this.slot, this.game.toSave({ x: r.x, z: r.z, yaw: r.yaw }, this.game.doors));
@@ -989,7 +1021,7 @@ export class App {
     this.freshWorld = false;
     this.refreshGameHooks();
     this.refreshOpsBoard();
-    if (reason !== 'page closed' && reason !== 'hint' && reason !== 'title' && reason !== 'leaving') this.explore.toast(reason === 'manual' ? `Saved to slot ${this.slot}` : 'Progress saved', 'info');
+    if (reason !== 'page closed' && reason !== 'hint' && reason !== 'title' && reason !== 'leaving' && reason !== 'achievement') this.explore.toast(reason === 'manual' ? `Saved to slot ${this.slot}` : 'Progress saved', 'info');
     return true;
   }
 
