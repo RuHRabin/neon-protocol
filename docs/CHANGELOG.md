@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0
+
+The first full release. Everything from 0.0.1 to 0.0.26, and nothing new since:
+
+- Five acts in five places, twenty-five operations, and an ending: from `pwd` to `systemctl` and shell scripts.
+- A simulated Linux whose output was compared with the real tools.
+- Three hints for every step, a codex, a sandbox, twenty-five achievements, a map.
+- Play with or without a mouse, with larger text and high contrast, and without a connection.
+
 ## 0.0.26
 
 - A message when the graphics card gives up (often too little memory): the game saves, and goes on when the picture is back.

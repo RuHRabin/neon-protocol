@@ -1,5 +1,4 @@
-/** Build identity shown on the boot screen and in diagnostics reports. */
+/** Build identity shown on the boot screen and in diagnostics reports. The same number stands in package.json. */
 export const GAME_TITLE = 'NEON PROTOCOL';
-export const VERSION = '0.0.26';
-export const MILESTONE = 'M10d';
-export const BUILD_LABEL = `v${VERSION}-${MILESTONE.toLowerCase()}`;
+export const VERSION = '1.0.0';
+export const BUILD_LABEL = `v${VERSION}`;
