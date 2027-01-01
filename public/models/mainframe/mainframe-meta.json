@@ -2094,7 +2094,32 @@
    "low": "mainframe-lm-door_mf_core-low.png"
   }
  },
- "lightmapVariants": {},
+ "lightmapVariants": {
+  "Static_mf_lobby": {
+   "morning": {
+    "high": "mainframe-lm-mf_lobby-morning.png",
+    "low": "mainframe-lm-mf_lobby-morning-low.png"
+   }
+  },
+  "Static_mf_ops": {
+   "morning": {
+    "high": "mainframe-lm-mf_ops-morning.png",
+    "low": "mainframe-lm-mf_ops-morning-low.png"
+   }
+  },
+  "Static_mf_hall": {
+   "morning": {
+    "high": "mainframe-lm-mf_hall-morning.png",
+    "low": "mainframe-lm-mf_hall-morning-low.png"
+   }
+  },
+  "Static_mf_core": {
+   "morning": {
+    "high": "mainframe-lm-mf_core-morning.png",
+    "low": "mainframe-lm-mf_core-morning-low.png"
+   }
+  }
+ },
  "racks": [],
  "bench": {
   "positions": [

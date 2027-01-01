@@ -1,12 +1,13 @@
 /** The game's acts in order: their missions, names, and what their ending says. */
 import type { MissionDef } from '../game/missions/types';
+import { MAINFRAME_MISSIONS } from './mainframe/missions/index';
 import { HIDEOUT_MISSIONS } from './hideout/missions/index';
 import { DATACENTER_MISSIONS } from './datacenter/missions/index';
 import { NETWORK_MISSIONS } from './network/missions/index';
 import { SECURITY_MISSIONS } from './security/missions/index';
 
 export interface Act {
-  id: 'hideout' | 'datacenter' | 'security' | 'network';
+  id: 'hideout' | 'datacenter' | 'security' | 'network' | 'mainframe';
   name: string;
   /** "In the Hideout": the heading over what a mission changed. */
   where: string;
@@ -55,8 +56,20 @@ export const ACTS: readonly Act[] = [
     missions: NETWORK_MISSIONS,
     ending: {
       lead: 'The lamps are on, from the lift to the junction. You found Mira, and Oren, and what was opening doors for her. Up in the towers is the other one: the same program with two letters more.',
-      next: 'There’s a bowl waiting at the noodle stall. After that: the NEXUS Mainframe. The wren has asked the shutter behind the barrier at the junction, and it said yes. You can go up and look at everything there; what you’ll do there is still being built, so keep your save. The street stays yours, and so does its network.',
+      next: 'There’s a bowl waiting at the noodle stall. After that: the NEXUS Mainframe. The wren has asked the shutter behind the barrier at the junction, and it said yes. Go up when you’re ready. Kestrel has work for you at the front desk. The street stays yours, and so does its network.',
       back: 'Back to the street',
+    },
+  },
+  {
+    id: 'mainframe',
+    name: 'The NEXUS Mainframe',
+    where: 'In the tower',
+    missions: MAINFRAME_MISSIONS,
+    // the last act ends the game: what is said then is in content/epilogue.ts
+    ending: {
+      lead: 'WARDEN has stopped, because somebody told it that it could. WREN sits by the door, and the door is open.',
+      next: 'Everything is still yours: the tower, the street, and every machine you’ve worked on.',
+      back: 'Stay a while',
     },
   },
 ];

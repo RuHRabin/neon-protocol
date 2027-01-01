@@ -54,6 +54,8 @@ export interface Proc extends Required<Omit<ProcSpec, 'task' | 'onEnd' | 'unit'>
   wait: Wait | null;
   onEnd: ((e: Ending, p: Proc) => void) | null;
   ended: Ending | null;
+  /** When it last got a signal it doesn't listen to. */
+  refused: number | null;
   /** When its use of the processor last changed. */
   since: number;
 }
@@ -104,7 +106,7 @@ export class Processes {
     const p: Proc = {
       pid, command: s.command, name: (s.name ?? program).slice(0, 15), uid: s.uid ?? 0, ppid: s.ppid ?? 1, tty: s.tty ?? null, started: s.started ?? now, state: s.state ?? 'S', marks: s.marks ?? '',
       nice: s.nice ?? 0, cpu: s.cpu ?? 0, used: s.used ?? 0, rss: s.rss ?? 3400, vsz: s.vsz ?? 7400, shr: s.shr ?? 3020, unit: s.unit ?? null, deaf: s.deaf ?? [], task: s.task ?? null, wait: null,
-      onEnd: s.onEnd ?? null, ended: null, since: now,
+      onEnd: s.onEnd ?? null, ended: null, refused: null, since: now,
     };
     this.byPid.set(pid, p);
     if (pid > this.last) this.last = pid;
@@ -158,8 +160,13 @@ export class Processes {
     if (p.command.startsWith('[') || (p.pid === 1 && what !== 'none')) return null;
     if (what === 'go') {
       if (p.state === 'T') p.state = 'S';
-    } else if (deaf || what === 'none') return null;
-    else if (what === 'stop') {
+    } else if (deaf || what === 'none') {
+      if (deaf) {
+        p.refused = this.now();
+        if (p.task && p.wait?.kind === 'sleep') p.wait = { kind: 'sleep', until: p.refused }; // it heard it, all the same
+      }
+      return null;
+    } else if (what === 'stop') {
       p.state = 'T';
       this.setCpu(p, 0);
     } else this.end(p, { code: 128 + sig, signal: sig });

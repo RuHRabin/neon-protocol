@@ -40,6 +40,8 @@ export interface MissionDef {
   title: string;
   /** Hostname of the machine the mission runs on. */
   machine: string;
+  /** Other machines it is played on that no network joins with that one: ECHO looks after what is needed there as well. */
+  also?: readonly string[];
   /** live: a two-way channel (after Mission 3 the crew talks in real time). */
   briefing: { from: string; lines: string[]; live?: boolean };
   objectives: Objective[];
@@ -57,6 +59,8 @@ export interface MissionDef {
   repair?: (ctx: MissionContext, current: number) => string | null;
   /** Sets up other machines than `machine` when the mission starts. */
   prepare?: (ctx: Omit<MissionContext, 'startedAt'>) => void;
+  /** Something was done by hand in the world while the mission runs: what it does to the machines (a cable plugged in). */
+  onFlag?: (flag: string, ctx: Omit<MissionContext, 'startedAt'>) => void;
   /** What finishing changes on the machine itself (new files, a status flipping), and on others through `at`. */
   applyOnComplete?: (machine: Machine, at?: MissionContext['at']) => void;
   /** Name of the world reaction the app plays on completion (lights, holograms, doors). */

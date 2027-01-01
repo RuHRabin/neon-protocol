@@ -21,7 +21,7 @@ export type SurfaceKind =
   // the Network District (M8b)
   | 'asphalt' | 'brick' | 'shutter' | 'frame_block'
   // the NEXUS Mainframe (M9b)
-  | 'marble' | 'marble_floor' | 'enamel' | 'gold' | 'mf_ceiling' | 'mf_cabinet' | 'mf_cabinet_off' | 'row_end' | 'carpet';
+  | 'marble' | 'marble_floor' | 'enamel' | 'gold' | 'mf_ceiling' | 'mf_cabinet' | 'mf_cabinet_off' | 'mf_cabinet_wren' | 'row_end' | 'carpet';
 
 /** Real-world size one texture tile covers (UV0 is in metres): width, or [width, height]. */
 export const TILE_METRES: Record<SurfaceKind, number | [number, number]> = {
@@ -32,7 +32,7 @@ export const TILE_METRES: Record<SurfaceKind, number | [number, number]> = {
   cooler: 1, pipe_wrap: 0.6, whiteboard: 1.2,
   sec_panel: [1.2, 2.4], sec_floor: 1.8, locker_front: [2.4, 2.1],
   asphalt: 4, brick: 1.6, shutter: 1.2, frame_block: [2.4, 2.1],
-  marble: 1.6, marble_floor: 3.2, enamel: [1.6, 3.25], gold: 1, mf_ceiling: [1.2, 1.0392], mf_cabinet: [1.8, 2.5], mf_cabinet_off: [1.8, 2.5], row_end: [5.88, 2.5], carpet: 1.2,
+  marble: 1.6, marble_floor: 3.2, enamel: [1.6, 3.25], gold: 1, mf_ceiling: [1.2, 1.0392], mf_cabinet: [1.8, 2.5], mf_cabinet_off: [1.8, 2.5], mf_cabinet_wren: [1.8, 2.5], row_end: [5.88, 2.5], carpet: 1.2,
 };
 
 function rng(seed: number): () => number {
@@ -200,7 +200,7 @@ function marbleVeins(ctx: CanvasRenderingContext2D, s: number, count: number, se
 }
 
 /** One cabinet of the mainframe, 0.6 × 2.5 m: lacquered door, a grille, a slim window with something going on behind it. */
-function drawCabinet(ctx: CanvasRenderingContext2D, x: number, w: number, h: number, kind: number, on = true): void {
+function drawCabinet(ctx: CanvasRenderingContext2D, x: number, w: number, h: number, kind: number, on: 'nexus' | 'wren' | 'off' = 'nexus'): void {
   const r = rng(90 + kind * 13);
   ctx.fillStyle = 'rgba(70,62,48,0.9)'; // joints
   ctx.fillRect(x, 0, Math.max(1.5, w * 0.012), h);
@@ -221,8 +221,8 @@ function drawCabinet(ctx: CanvasRenderingContext2D, x: number, w: number, h: num
     ctx.fillStyle = 'rgba(150,140,120,0.2)';
     ctx.fillRect(x + w * 0.17, y, w * 0.66, h * 0.008);
     for (let d = 0; d < 9; d++) {
-      if (r() < 0.55 || !on) continue;
-      ctx.fillStyle = r() < 0.16 ? 'rgba(255,70,140,0.85)' : 'rgba(255,214,140,0.85)';
+      if (r() < 0.55 || on === 'off') continue;
+      ctx.fillStyle = on === 'wren' ? (r() < 0.2 ? 'rgba(255,214,140,0.9)' : 'rgba(110,232,255,0.9)') : r() < 0.16 ? 'rgba(255,70,140,0.85)' : 'rgba(255,214,140,0.85)';
       ctx.fillRect(x + w * (0.2 + d * 0.066), y + h * 0.002, w * 0.024, h * 0.0034);
     }
   }
@@ -734,7 +734,8 @@ const RECIPES: Record<SurfaceKind, Recipe> = {
     },
   },
   mf_cabinet: { base: [206, 201, 190], vary: 0.05, octaves: [[3, 1], [48, 0.3]], detail: (ctx, s) => [0, 1, 2].forEach((k) => drawCabinet(ctx, (k * s) / 3, s / 3, s, k)) },
-  mf_cabinet_off: { base: [206, 201, 190], vary: 0.05, octaves: [[3, 1], [48, 0.3]], detail: (ctx, s) => [0, 1, 2].forEach((k) => drawCabinet(ctx, (k * s) / 3, s / 3, s, k, false)) },
+  mf_cabinet_off: { base: [206, 201, 190], vary: 0.05, octaves: [[3, 1], [48, 0.3]], detail: (ctx, s) => [0, 1, 2].forEach((k) => drawCabinet(ctx, (k * s) / 3, s / 3, s, k, 'off')) },
+  mf_cabinet_wren: { base: [206, 201, 190], vary: 0.05, octaves: [[3, 1], [48, 0.3]], detail: (ctx, s) => [0, 1, 2].forEach((k) => drawCabinet(ctx, (k * s) / 3, s / 3, s, k, 'wren')) },
   row_end: {
     // the seven row ends: a big thin number, and what the row does
     base: [206, 201, 190], vary: 0.05, octaves: [[3, 1], [48, 0.3]],

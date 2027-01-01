@@ -80,6 +80,16 @@ export class Machine {
     return this.procs.now();
   }
 
+  /** What has been said to everybody logged in here, oldest first (see `wall`). Not saved. */
+  readonly broadcasts: string[] = [];
+
+  /** Says something on every terminal of this machine, as the command wall does. */
+  wall(from: string, text: string): void {
+    const d = new Date(this.now());
+    const day = `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} ${String(d.getUTCDate()).padStart(2)}`;
+    this.broadcasts.push(`\nBroadcast message from ${from}@${this.hostname} (somewhere) (${day} ${d.toISOString().slice(11, 19)} ${d.getUTCFullYear()}):\n\n${text}\n\n`);
+  }
+
   /** Lets everything that runs by itself catch up with the clock. */
   tick(): void {
     this.procs.run();

@@ -15,8 +15,7 @@ import { SAVE_VERSION, SaveError, type SaveData } from '../game/save';
 import { commandsIn } from '../game/codex';
 import { REGISTRY } from '../sim/index';
 
-import { STATIONS } from '../content/stations';
-import { ND_LATENCY } from '../content/network/machines';
+import { LATENCY, STATIONS } from '../content/stations';
 import { Network } from '../sim/network/network';
 import type { LocationId } from '../world/locations/location';
 import { BUILD_LABEL } from './version';
@@ -131,7 +130,7 @@ export class GameSession {
     if (!same(s.session.snapshot(), fresh.session.snapshot()) || !same(s.machine.vfs.snapshot(), fresh.machine.vfs.snapshot())) return false;
     if (!same(s.machine.services?.snapshot(), fresh.machine.services?.snapshot())) return false;
     if (!s.machine.net) return true;
-    new Network(ND_LATENCY).connect(fresh.machine, STATIONS[host]!.net!);
+    new Network(LATENCY).connect(fresh.machine, STATIONS[host]!.net!);
     return same(s.machine.net.snapshot(), fresh.machine.net!.snapshot());
   }
 
@@ -169,13 +168,17 @@ export class GameSession {
   }
 
   /**
-   * Plugs the district's machines into one network, as soon as one of them is in use: the missing ones are
-   * switched on, so there is somebody to answer. `saved`: their cards and roads as a save has them.
+   * Plugs a place's machines into one network (the district's, the tower's), as soon as one of them is in use: the
+   * missing ones are switched on, so there is somebody to answer. `saved`: their cards and roads as a save has them.
    */
   private wire(saved: Record<string, { net?: unknown }>): void {
-    const hosts = Object.keys(STATIONS).filter((h) => STATIONS[h]!.net);
-    if (!hosts.some((h) => this.stations.has(h))) return;
-    const net = new Network(ND_LATENCY);
+    for (const grid of new Set(Object.values(STATIONS).map((s) => s.grid))) if (grid) this.wireGrid(grid, saved);
+  }
+
+  private wireGrid(grid: string, saved: Record<string, { net?: unknown }>): void {
+    const hosts = Object.keys(STATIONS).filter((h) => STATIONS[h]!.grid === grid);
+    if (!hosts.some((h) => this.stations.has(h)) || hosts.some((h) => this.stations.get(h)?.machine.net)) return;
+    const net = new Network(LATENCY);
     for (const host of hosts) {
       let st = this.stations.get(host);
       if (!st) this.stations.set(host, (st = this.buildStation(host, this.machine.clock)));
@@ -227,19 +230,19 @@ export class GameSession {
     const events = this.check();
     const now = this.active();
     // a line that isn't finished may have a file in its hands
-    const echo = !result.waiting && now && now.def === a?.def && this.reaches(host, now.def.machine) ? repairMission(now.def, now.p, this.context(now.def)) : null;
+    const echo = !result.waiting && now && now.def === a?.def && (this.reaches(host, now.def.machine) || now.def.also?.includes(host)) ? repairMission(now.def, now.p, this.context(now.def)) : null;
     return { result, events, echo };
   }
 
   /** Can a terminal on `host` change `machine`? The same one can, and so can any on the same network. */
   private reaches(host: string, machine: string): boolean {
-    return host === machine || !!(STATIONS[host]?.net && STATIONS[machine]?.net);
+    return host === machine || (!!STATIONS[host]?.grid && STATIONS[host]?.grid === STATIONS[machine]?.grid);
   }
 
   /** What a mission's checks and repairs look at. */
   private context(def: MissionDef) {
     const { machine, session } = this.on(def.machine);
-    return { machine, session, world: this.world, at: (host: string) => (host === 'null-ops' ? this.machine : (this.stations.get(host)?.machine ?? null)) };
+    return { machine, session, world: this.world, at: (host: string) => (host === 'null-ops' ? this.machine : def.also?.includes(host) ? this.station(host).machine : (this.stations.get(host)?.machine ?? null)) };
   }
 
   private count(line: string, result: RunResult): void {
@@ -324,7 +327,12 @@ export class GameSession {
         if (sets) this.world.add(sets);
         continue;
       }
-      a.def.applyOnComplete?.(ctx.machine, ctx.at);
+      try {
+        a.def.applyOnComplete?.(ctx.machine, ctx.at);
+      } catch (err) {
+        // what an ending changes on a machine is decoration: it must never stop the story
+        console.error('[neon] mission ending', a.def.id, err);
+      }
       this.xp += e.xp;
       a.def.learned.forEach((l) => this.learned.add(l.command));
       if (a.def.worldReaction) this.world.add(a.def.worldReaction);
@@ -335,6 +343,8 @@ export class GameSession {
   /** An action in the world (throwing a breaker, opening the hatch): record it, then check. */
   setFlag(flag: string): MissionEvent[] {
     this.world.add(flag);
+    const a = this.active();
+    a?.def.onFlag?.(flag, this.context(a.def));
     return this.check();
   }
 

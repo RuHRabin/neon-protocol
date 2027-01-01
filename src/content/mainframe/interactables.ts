@@ -2,7 +2,7 @@
  * What the player can look at and use in the NEXUS Mainframe. Ids match the interactables in
  * public/models/mainframe/mainframe-meta.json.
  */
-import type { InteractionView } from '../hideout/interaction-states';
+import type { InteractionView, WorldView } from '../hideout/interaction-states';
 
 export const MF_ZONE_LABELS: Record<string, string> = {
   mf_gate: 'Tower gate',
@@ -42,7 +42,7 @@ export const MF_INTERACTABLES: Record<string, InteractionView> = {
     text: 'WARDEN began here, 2083. Author: unknown. Please do not wake.\n\nIt’s a kitchen computer. There’s a ring on top where somebody always put a cup.\n\nThe small lamp at the front is on. Nobody seems to have noticed.',
   },
   mf_coat: { label: 'Coat', verb: 'Look', text: 'Somebody’s good coat, over the back of the sofa. They must have gone out into the rain without it. You don’t do that if you think you’re leaving for good.' },
-  mf_tree: { label: 'Tree', verb: 'Inspect', text: 'The soil is dry as dust. There’s a card on a stick: “Hello! I get half a litre on Mondays. — Facilities.” Nobody told WARDEN about Mondays.' },
+  mf_tree: { label: 'Tree', verb: 'Inspect', text: 'The soil is dry as dust. There’s a card on a stick: “Hello! I get half a litre every evening. — Facilities.” It hasn’t been evening in here since the third.' },
   mf_directory: {
     label: 'Directory',
     verb: 'Read',
@@ -105,7 +105,115 @@ export const MF_INTERACTABLES: Record<string, InteractionView> = {
   mf_heart: { label: 'The core', verb: 'Look', text: 'It looks back.' },
 };
 
-/** The text and kind for an interactable. The act's operations (M9c) will change some of it, as in the other places. */
-export function describeMainframe(id: string): InteractionView | null {
-  return MF_INTERACTABLES[id] ?? null;
+const FINALE = 'mainframe-05-not-any-more';
+const BOARD_HEAD = 'Everything WARDEN does is a program that is told to keep running. The list on the wall is all of them.';
+const LOST = 'LOST: relay-14. That was you. Eyes: you again. Lamps: you, and a wren.\n\nStaff on shift: 0 of 214.';
+
+/** The text and kind for an interactable now. As everywhere, an action is offered only while its objective is current. */
+export function describeMainframe(id: string, v: WorldView): InteractionView | null {
+  const base = MF_INTERACTABLES[id] ?? null;
+  if (!base) return null;
+  const has = (f: string) => v.flags.has(f);
+  const at = (objective: number) => v.active?.id === FINALE && v.active.objective === objective;
+  const quiet = has('warden-quiet');
+  const over = has('tower-morning');
+  switch (id) {
+    // ---- the two things that are done by hand
+    case 'mf_boxes':
+      if (at(0) && !has('wire-in')) return { label: 'Wire behind the boxes', verb: 'Plug it in', kind: 'action' };
+      if (has('wire-in')) return { ...base, text: 'A black cable, flat against the wall, up to a socket that somebody painted the same grey as the concrete. The small lamp over it is on. Nothing has left this room in two years. Now something can.' };
+      return base;
+    case 'mf_heart':
+      if (at(5) && !has('came-in')) return { label: 'The core', verb: 'Say hello', kind: 'action' };
+      if (over) return { label: 'WREN', verb: 'Say hello', kind: 'action' };
+      return base;
+    // ---- lobby
+    case 'mf_umbrellas':
+      if (over) return { ...base, text: 'Two umbrellas. The second one is still dripping, and has a hole in it, and somebody has walked all the way from the relay under it.' };
+      return base;
+    case 'mf_order':
+      if (over) return { ...base, text: 'You are needed.\n\nNot for the coffee. For everything else.\n\nUmbrellas: take one. Bring it back.\n\n— k., 5 November' };
+      return base;
+    case 'mf_night':
+      if (over) return { ...base, text: 'The sun, low between two towers, orange, and much too bright. You’d forgotten that it did that. Far down in Cable Street, somebody opens a window.' };
+      return base;
+    case 'mf_badges':
+      if (over) return { ...base, text: 'The one with the cake on it is gone. In its place is a new one, without a photograph. The name comes from a label printer: OPERATOR.' };
+      return base;
+    case 'mf_bell':
+      if (over) return { ...base, text: 'One clear note. The screen behind the desk says: “coming!” And then: “i am a door. but i can fetch somebody.”' };
+      if (quiet) return { ...base, text: 'One clear note. It goes all round the lobby and comes back. The screen behind the desk says nothing at all.' };
+      return base;
+    case 'mf_turnstiles':
+      if (over) return { ...base, text: 'They turn both ways now, and they’ve been told that there’s no such thing as staff only. One of them still says “after you” to everybody.' };
+      return base;
+    case 'mf_vitrine':
+      if (has('first-machine')) return { ...base, text: 'WARDEN began here, 2083. Author: k. Please knock.\n\nThe kitchen computer is on. Small green letters: “hello. a knock. who is it?” Under the ring from the cup, the lid is warm.' };
+      return base;
+    case 'mf_tree':
+      if (over) return { ...base, text: 'Seven new leaves. You count them twice. The card on the stick says: “Hello! I get half a litre every evening.” And it does.' };
+      if (has('tree-watered')) return { ...base, text: 'The soil is dark and wet, and it smells of rain, the good kind. “Hello!” says the card on the stick. “I get half a litre every evening.”' };
+      return base;
+    case 'mf_directory':
+      if (over) return { ...base, text: 'G: Lobby. Machine hall. Core. Operations. Staff kitchen. People, floors 1 to 9. More people, floors 10 to 24. Law. The board.\n\nNothing is crossed out any more. At the bottom, in pencil: “Room 07: behind the kitchen. Knock.”' };
+      return base;
+    case 'mf_coat':
+      if (over) return { ...base, text: 'Still here. There’s a note on it now, in a hand you know from a desk in operations: “I said I’d come back for it! Ten minutes. I’m on the stairs. — I.”' };
+      return base;
+    // ---- operations and kitchen
+    case 'mf_board':
+      if (over) return { ...base, title: 'WHO IS HERE', text: 'Somebody has changed the heading.\n\nRUNNING: wren, watering, rows, relay-14, lamps.\n\nSTOPPED: eyes, curfew, coffee. Nobody asked for those.\n\nWarden: “waits by the door, with the others”. And beside it, where it used to say RUNNING: COME IN.\n\nStaff on shift: 1 of 214. More on the way.' };
+      if (quiet) return { ...base, text: `${BOARD_HEAD}\n\nRUNNING: doors, curfew, goodnight, watering. They go on with what they were told, and wait for somebody to tell them something else.\n\nSTOPPED: warden. restarts. coffee.\n\n${LOST}` };
+      if (has('tree-watered')) return { ...base, text: `${BOARD_HEAD}\n\nRUNNING: warden, doors, curfew, goodnight, watering, restarts.\n\nSTOPPED: coffee. Nobody is thirsty.\n\n${LOST}` };
+      return base;
+    case 'mf_cake':
+      if (over) return { ...base, text: 'There’s a ruler next to it now, and faint lines in the icing: thirteen pieces, all the same. There were thirteen in the line.' };
+      return base;
+    case 'mf_note':
+      if (over) return { ...base, text: `${base.text}\n\n(Underneath, in another pen:) It was. Thank you. — The caretaker` };
+      return base;
+    case 'mf_clock':
+      if (over) return { ...base, text: 'Ten past four, still. It’s the first thing on the list for whoever finds the ladder.' };
+      return base;
+    case 'mf_runbook':
+      if (has('tree-watered')) return { ...base, text: `${base.text}\n\n(Below that, a fresh line, in your hand:) Restart=always. It’s in the unit file.` };
+      return base;
+    case 'mf_coffee':
+      if (over) return { ...base, text: 'Off. Somebody has stood a small tin kettle next to it, and a note: “ask who wants one first”.' };
+      if (has('tree-watered')) return { ...base, text: 'It’s off. The last cup stands under the spout, half full. Two hundred and thirteen others are behind it. If a coffee machine can look relieved, this one does.' };
+      return base;
+    case 'mf_cups':
+      if (has('tree-watered')) return { ...base, text: 'None of them is steaming any more. Somebody is going to have to wash these. You have a feeling about who.' };
+      return base;
+    case 'mf_fridge':
+      if (over) return { ...base, text: `${base.text}\n\n(New, from a label printer:) thank you for the shelf. i don’t eat, but it was nice to have one.` };
+      return base;
+    // ---- Room 07
+    case 'mf_whiteboard':
+      if (over) return { ...base, text: 'It sits by a door. A knock. Who lives here? Then it opens.\n\nAnd if nobody knows who it is?\n\nOpen anyway. Ask them in.\n\n(The red line is wiped off. You can still see where it was.)' };
+      return base;
+    case 'mf_drawnwindow':
+      if (over) return { ...base, text: 'Hills, a sun, and a small round bird with its tail up. And a second one beside it, in fresh chalk.' };
+      return base;
+    case 'mf_cardigan':
+      if (over) return { ...base, text: 'Still over the chair. The pencil has gone from its pocket. The list is still there, and somebody has crossed out “tell them no”.' };
+      return base;
+    // ---- hall and core
+    case 'mf_row7':
+      if (has('row-seven')) return { ...base, text: 'All of it is on, from the floor to the top, in the blue of Junction 8. If you stand close you can hear it. Up, up, down, up. The plate still says RESERVED. Under it, from a label printer: “for you”.' };
+      return base;
+    case 'mf_cabinets':
+      if (over) return { ...base, text: 'DOORS. ROADS. EYES. CURFEW. SLEEP. NAMES. The one called NAMES stands open, and there’s a slip of paper in it: “these are yours. take yours with you, if you like.”' };
+      return base;
+    case 'mf_coredoor':
+      if (has('core-open')) return { label: 'Core door', verb: 'Look', text: 'It has slid into the wall. On its edge, where you’d never see it while it’s shut, somebody has scratched a small round bird.' };
+      if (quiet) return { ...base, text: 'Behind it, it’s dark. The door still wants to be told by somebody. Nobody in there is telling anybody anything.' };
+      return base;
+    case 'mf_glass':
+      if (over) return { ...base, text: 'Three gold rings, turning again, quite slowly. What’s in the middle is the colour of a kitchen lamp. It sees you, and it gets a little brighter.\n\n“hello,” it says, in the small letters it has always used. “this is a very big door. i am getting used to it.”' };
+      if (quiet) return { ...base, text: 'The rings have stopped. What looked back at you has shut its eye. You hadn’t noticed how much of the light in here was that, or how much of the quiet was a hum.' };
+      return base;
+    default:
+      return base;
+  }
 }

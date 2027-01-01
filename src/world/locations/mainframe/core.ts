@@ -1,6 +1,7 @@
 /**
  * WARDEN's core: an eye between two halves of a column, in three gold rings that turn round it. Six draw calls, seen only
- * from the hall and its own room. It breathes in the pattern of the eight notes (lights.ts).
+ * from the hall and its own room. It breathes in the pattern of the eight notes (lights.ts). In the finale the eye shuts, the
+ * rings stand still, and it opens again in another colour: WREN's.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -8,7 +9,7 @@ import { PALETTE } from '../../kit/palette';
 import { coreGlow } from './lights';
 
 /** Gold as a picture of a lit ball: metal without a single real-time light. */
-function goldBall(size: number): THREE.CanvasTexture {
+function goldBall(size: number, below: string, shade: string): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const ctx = c.getContext('2d')!;
@@ -16,8 +17,8 @@ function goldBall(size: number): THREE.CanvasTexture {
   g.addColorStop(0, '#f2cf8a');
   g.addColorStop(0.3, '#b57c2c');
   g.addColorStop(0.52, '#3e260b');
-  g.addColorStop(0.62, '#a4446a'); // the eye's own light, from below
-  g.addColorStop(1, '#3a1420');
+  g.addColorStop(0.62, below); // the eye's own light
+  g.addColorStop(1, shade);
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, size, size);
   const h = ctx.createRadialGradient(size * 0.36, size * 0.2, 0, size * 0.36, size * 0.2, size * 0.3);
@@ -34,17 +35,27 @@ export class Core {
   readonly group = new THREE.Group();
   /** 0..1: how bright the eye is now. */
   level = 1;
+  /** 0..1: how far WARDEN's eye has shut. */
+  quiet = 0;
+  /** 0..1: how far WREN's has opened. */
+  wren = 0;
+  private turned = 0;
+  private last = 0;
+  private readonly color = { value: new THREE.Color(PALETTE.magenta) };
   private readonly rings: { mesh: THREE.Mesh; axis: THREE.Vector3; speed: number }[] = [];
   private readonly bright = { value: 1 };
   private readonly lines: THREE.LineBasicMaterial;
   private readonly cage: THREE.LineSegments;
+  private readonly metal: THREE.MeshMatcapMaterial;
+  private readonly balls: { warden: THREE.Texture; wren: THREE.Texture };
   private readonly things: { dispose(): void }[] = [];
 
   constructor(at: THREE.Vector3, private readonly still: boolean) {
     this.group.position.copy(at);
-    const ball = goldBall(64);
-    const metal = new THREE.MeshMatcapMaterial({ matcap: ball });
-    this.things.push(ball, metal);
+    this.balls = { warden: goldBall(64, '#a4446a', '#3a1420'), wren: goldBall(64, '#e0a050', '#5a3812') };
+    const metal = new THREE.MeshMatcapMaterial({ matcap: this.balls.warden });
+    this.metal = metal;
+    this.things.push(this.balls.warden, this.balls.wren, metal);
     for (const [r, tube, tilt, speed] of [[1.05, 0.04, 0.35, 0.21], [0.9, 0.032, -0.9, -0.29], [0.75, 0.026, 1.25, 0.37]] as const) {
       // each ring carries six small blocks, so that one sees it turn
       const parts: THREE.BufferGeometry[] = [new THREE.TorusGeometry(r, tube, 6, 54)];
@@ -64,7 +75,7 @@ export class Core {
     }
     // the eye: a ball whose dark middle is always the part that faces you, with a spark in it
     const eye = new THREE.ShaderMaterial({
-      uniforms: { uBright: this.bright, uColor: { value: new THREE.Color(PALETTE.magenta) } },
+      uniforms: { uBright: this.bright, uColor: this.color },
       vertexShader: 'varying vec3 vN; varying vec3 vV; void main() { vec4 p = modelViewMatrix * vec4( position, 1.0 ); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }',
       fragmentShader: `
         uniform float uBright; uniform vec3 uColor; varying vec3 vN; varying vec3 vV;
@@ -91,11 +102,27 @@ export class Core {
     this.update(0);
   }
 
+  setMood(quiet: number, wren: number): void {
+    this.quiet = quiet;
+    this.wren = wren;
+    const c = wren > 0 ? WREN_EYE : WARDEN_EYE;
+    this.metal.matcap = wren > 0 ? this.balls.wren : this.balls.warden;
+    this.metal.color.setScalar(wren > 0 ? 0.25 + 0.75 * wren : 1 - 0.75 * quiet);
+    this.color.value.copy(c).multiplyScalar(wren > 0 ? Math.max(0.12, wren) : 1 - 0.88 * quiet);
+    this.lines.color.copy(c);
+  }
+
   update(t: number): void {
     this.level = this.still ? 0.8 : coreGlow(t);
-    this.bright.value = this.level;
-    this.lines.opacity = 0.25 + 0.5 * this.level;
+    // an eye that is shut still shows that it is there
+    const shown = this.wren > 0 ? Math.max(0.04, this.wren) : 1 - 0.97 * this.quiet;
+    this.bright.value = this.level * shown;
+    this.lines.opacity = (0.25 + 0.5 * this.level) * shown;
+    const dt = Math.max(0, Math.min(0.25, t - this.last));
+    this.last = t;
     if (this.still) return;
+    this.turned += dt * (this.wren > 0 ? this.wren * 0.6 : 1 - this.quiet);
+    t = this.turned;
     for (const r of this.rings) {
       r.mesh.rotation.set(Math.PI / 2 + Math.atan2(r.axis.z, r.axis.y), 0, 0);
       r.mesh.rotateOnWorldAxis(UP, t * r.speed);
@@ -110,3 +137,5 @@ export class Core {
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
+const WARDEN_EYE = new THREE.Color(PALETTE.magenta);
+const WREN_EYE = new THREE.Color('#ffbf6b');

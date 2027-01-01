@@ -234,8 +234,11 @@ describe('its machines', () => {
     }
     for (const h of HOSTS) {
       expect(MF_ECHO[h]!.length).toBeGreaterThan(1);
-      expect(STATIONS[h]!.net).toBeUndefined();
+      expect(STATIONS[h]!.grid, h).not.toBe('district');
     }
+    // Room 07 and the core have a wire of their own (M9c), and nobody has plugged it in
+    expect(HOSTS.filter((h) => STATIONS[h]!.net).sort()).toEqual(['nx-07', 'nx-core']);
+    expect(GameSession.fresh().station('nx-07').machine.net!.iface('eth0')!.up).toBe(false);
   });
   it('have the last act\u2019s programs; no machine before them does', () => {
     for (const c of ['bash', 'journalctl', 'nano', 'pgrep', 'pkill', 'ps', 'sleep', 'systemctl', 'top']) {
@@ -277,7 +280,7 @@ describe('its machines', () => {
     expect(run(g, 'nx-ops', 'sudo systemctl start reports').exit).toBe(0);
     expect(run(g, 'nx-ops', 'systemctl is-active reports').text).toBe('active\n');
     expect(run(g, 'nx-ops', 'cat /srv/ops/reports/today.txt').text).toMatch(/coffee: yes/);
-    expect(run(g, 'nx-ops', 'sudo systemctl stop coffee').exit).not.toBe(0);
+    expect(run(g, 'nx-ops', 'sudo systemctl stop sshd').exit, 'only the four nobody wanted are the caretaker\u2019s').not.toBe(0);
   });
   it('the last thing in the journal is the newest, and coffee goes on while you look', () => {
     let real = 0;
@@ -310,7 +313,7 @@ describe('its machines', () => {
     const g = GameSession.fresh();
     expect(run(g, 'nx-core', 'systemctl list-units --type=service').text).toMatch(/warden\.service +loaded active running/);
     expect(run(g, 'nx-core', 'systemctl cat warden').text).toMatch(/--sign-with key-07[\s\S]*Restart=always/);
-    expect(run(g, 'nx-core', 'journalctl -u warden').text).toMatch(/somebody is singing at 04:10/);
+    expect(run(g, 'nx-core', 'journalctl -u warden').text).toMatch(/Nov 04 04:10:00 .*somebody is singing\. eight notes/);
     for (const line of ['systemctl stop warden', 'sudo systemctl stop warden', 'pkill warden', 'kill 700', 'kill -9 700']) expect(run(g, 'nx-core', line).exit, line).not.toBe(0);
     expect(run(g, 'nx-core', 'systemctl is-active warden').text).toBe('active\n');
     expect(run(g, 'nx-core', 'sudo -l').text).toMatch(/may not run sudo/);
@@ -345,7 +348,7 @@ describe('codex and saves', () => {
     const g = GameSession.fresh();
     g.recordRead('mf_whiteboard');
     const l = buildCodexData(g).lore.filter((e) => e.group === 'Found in the Mainframe');
-    expect(l).toHaveLength(MF_LORE.length);
+    expect(l).toHaveLength(MF_LORE.filter((e) => e.group === 'Found in the Mainframe').length);
     expect(l.filter((e) => e.unlocked).map((e) => e.id)).toEqual(['found-mf_whiteboard']);
   });
   it('the last act\u2019s commands are in the codex once one of its machines has been used', () => {

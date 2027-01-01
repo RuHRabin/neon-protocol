@@ -38,10 +38,19 @@ export function ensureFiles(m: Machine, entries: readonly ImageEntry[]): string[
     else m.vfs.writeFile(e.path, e.content ?? '', ROOT);
     own(m, e.path, e);
     const t = m.clock.now() - (e.ageMinutes ?? 0) * 60_000;
-    m.vfs.setAttrs(e.path, { mode: e.mode ?? (e.type === 'dir' ? 0o755 : 0o644), mtime: t, atime: t });
+    // nobody has read it yet: a file that is put back during a mission must not count as read
+    m.vfs.setAttrs(e.path, { mode: e.mode ?? (e.type === 'dir' ? 0o755 : 0o644), mtime: t, atime: 0 });
     made.push(e.path);
   }
   return made;
+}
+
+/** Writes a text, whatever the player has done to its folder. An existing file keeps its owner and mode. */
+export function putText(m: Machine, path: string, content: string): void {
+  ensureFiles(m, [{ path, type: 'file', content }]);
+  const { uid, gid, mode } = m.vfs.stat(path);
+  m.vfs.writeFile(path, content);
+  m.vfs.setAttrs(path, { uid, gid, mode });
 }
 
 function own(m: Machine, path: string, e: ImageEntry): void {

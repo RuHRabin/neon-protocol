@@ -116,7 +116,12 @@ kiosk; Kestrel, and in the end somebody else, tells you which machine is next. W
 When the street lamps are on, the shutter behind the barrier at Junction 8 is up: press **E** at the barrier. It leads up into **Tower 1**, where WARDEN runs: a lobby, the operations room, the staff kitchen,
 a hall of machines and, behind glass, the core. There is one more room, and it isn't on the plan.
 
-**The last act's operations aren't there yet.** Until they are, walk around, read, and use its four machines: a `WELCOME.txt` (or `README`) on each of them says what to try.
+**Five operations** wait there. The first is at the front desk, and ECHO says where the next one is. Two things are done by hand: look for the objective on the left of the screen.
+At the core you will be allowed to do everything, as **root**. Commands there do what they say, and nobody asks twice.
+
+After the last one the game ends, and goes on: **Stay a while** leaves you in the tower. Everything you have unlocked stays open. To see the ending again, say hello to the core.
+
+A `WELCOME.txt` (or `README`) on each of its four machines says what else to try.
 
 - `ps aux` shows everything that runs; `top` the busiest first (**q** leaves).
 - `systemctl status coffee` asks after one service; `systemctl --failed` shows what isn't well, and `journalctl -u NAME` why.

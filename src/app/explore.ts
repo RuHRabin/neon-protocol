@@ -27,6 +27,8 @@ import { DataCenterSoundscape } from '../world/locations/datacenter/soundscape';
 import { SecurityFacility } from '../world/locations/security/security';
 import { SecuritySoundscape } from '../world/locations/security/soundscape';
 import { NetworkDistrict } from '../world/locations/network/network';
+import { Mainframe } from '../world/locations/mainframe/mainframe';
+import { MainframeSoundscape } from '../world/locations/mainframe/soundscape';
 import { NetworkSoundscape } from '../world/locations/network/soundscape';
 import { CollisionWorld } from '../game/collision';
 import { PlayerController, PLAYER } from '../game/player';
@@ -99,6 +101,8 @@ export interface ExploreHooks {
   sf?: SecurityFacility['reactions'];
   /** What the Network District shows of Act 4, or undefined elsewhere. */
   nd?: NetworkDistrict['reactions'];
+  /** What the Mainframe shows of Act 5, or undefined elsewhere. */
+  mf?: Mainframe['reactions'];
   audio?: SoundscapeHooks & { context: string; played: number; skipped: number; buses: Record<string, number> };
 }
 
@@ -210,6 +214,14 @@ export class ExploreController {
     return this.soundscape instanceof NetworkSoundscape ? this.soundscape : null;
   }
 
+  private get mf(): Mainframe | null {
+    return this.world instanceof Mainframe ? this.world : null;
+  }
+
+  private get mfSound(): MainframeSoundscape | null {
+    return this.soundscape instanceof MainframeSoundscape ? this.soundscape : null;
+  }
+
   private get dcSound(): DataCenterSoundscape | null {
     return this.soundscape instanceof DataCenterSoundscape ? this.soundscape : null;
   }
@@ -226,6 +238,7 @@ export class ExploreController {
     if (this.dc) this.dc.onEvent = (name) => this.onDataCenterEvent(name);
     if (this.sf) this.sf.onEvent = (name) => this.onSecurityEvent(name);
     if (this.nd) this.nd.onEvent = (name) => this.onNetworkEvent(name);
+    if (this.mf) this.mf.onEvent = (name) => this.onMainframeEvent(name);
 
     const start = resume ?? { x: meta.spawn.pos[0], z: meta.spawn.pos[2], yaw: meta.spawn.yaw, doors: [] };
     // an old save may stand in the workshop, which is now shuttered until the power is on
@@ -263,9 +276,7 @@ export class ExploreController {
         camera: this.camera,
         /** Review scripts: stand somewhere and look somewhere. */
         teleport: (tx: number, tz: number, yaw = 0, pitch = 0) => {
-          this.player.place(tx, tz, yaw, this.collision.groundHeight(tx, tz));
-          this.player.pitch = pitch;
-          this.applyCamera();
+          this.standAt(tx, tz, yaw, pitch);
         },
         /** Review scripts: show a world reaction (no game state changes; a reload undoes it). */
         react: (flag: string, animate = false) => this.react(flag, animate),
@@ -279,6 +290,26 @@ export class ExploreController {
         },
       };
     }
+  }
+
+  private watched = false;
+
+  /** The world goes on, seen and heard, while a screen is open over it (the ending). Otherwise it stands still behind one. */
+  watch(on: boolean): void {
+    this.watched = on;
+    if (on) this.soundscape?.duck(false);
+  }
+
+  /** Where the player stands and looks, as `standAt` takes it. */
+  get stand(): [x: number, z: number, yaw: number, pitch: number] {
+    return [this.player.x, this.player.z, this.player.yaw, this.player.pitch];
+  }
+
+  /** Puts the player somewhere, looking somewhere: between two screens, never while walking. */
+  standAt(x: number, z: number, yaw: number, pitch: number): void {
+    this.player.place(x, z, yaw, this.collision.groundHeight(x, z));
+    this.player.pitch = pitch;
+    this.applyCamera();
   }
 
   /** On while the player is walking around; off while paused or in the terminal. */
@@ -381,6 +412,7 @@ export class ExploreController {
     if (this.dc) return this.reactDataCenter(flag, animate);
     if (this.sf) return this.reactSecurity(flag, animate);
     if (this.nd) return this.reactNetwork(flag, animate);
+    if (this.mf) return this.reactMainframe(flag, animate);
     if (!world) return;
     if (flag === 'echo-awake') {
       world.setEchoAwake(true, animate);
@@ -418,9 +450,9 @@ export class ExploreController {
     }
   }
 
-  /** The relay's, the ring's or the street lamps' timeline is running (it owns the picture for some seconds). */
+  /** The relay's, the ring's, the street lamps' or the tower's timeline is running (it owns the picture for some seconds). */
   get reacting(): boolean {
-    return this.dc?.reactions.relay === 'run' || this.sf?.reactions.ring === 'run' || this.nd?.reactions.lamps === 'run';
+    return this.dc?.reactions.relay === 'run' || this.sf?.reactions.ring === 'run' || this.nd?.reactions.lamps === 'run' || this.mf?.reactions.morning === 'run';
   }
 
   /** Act 2: what a flag does to the Data Center. */
@@ -556,6 +588,54 @@ export class ExploreController {
     this.hud.showNote('The street lamps are on. Past the arch, a door slides open.', 5);
   }
 
+  /** Act 5: what a flag does to the tower. */
+  private reactMainframe(flag: string, animate: boolean): void {
+    const sc = this.mfSound;
+    this.mf!.react(flag, animate);
+    if (!animate) {
+      if (flag === 'core-open') this.openDoorNow('door_mf_core');
+      return sc?.restore(flag);
+    }
+    switch (flag) {
+      case 'eye-closed':
+        sc?.eyeShuts({ x: 0, y: 4.7, z: -19 });
+        this.hud.showNote('Over the door to the machine hall, the eye goes dark.', 5);
+        break;
+      case 'tree-watered':
+        sc?.waterRuns(this.itemPosById('mf_coffee'), this.itemPosById('mf_tree'));
+        this.hud.showNote('The coffee machine lets out its last steam. In the lobby, water starts to run.', 5);
+        break;
+      case 'row-seven':
+        sc?.rowWakes(this.itemPosById('mf_row7'));
+        this.hud.showNote('In the machine hall, a dark row lights up, cabinet after cabinet: row 7.', 5);
+        break;
+      case 'first-machine':
+        sc?.firstWakes(this.itemPosById('mf_vitrine'));
+        this.hud.showNote('Out in the lobby, under glass, something very old switches itself on.', 5);
+        break;
+      case 'wire-in':
+        sc?.plugIn(this.itemPosById('mf_boxes'));
+        this.hud.showNote('The plug goes in. Over the socket, a small lamp lights up.', 4);
+        break;
+      case 'warden-quiet':
+        sc?.hush();
+        this.hud.showNote('The hum stops. You had taken it for the ventilation.', 6);
+        break;
+      case 'core-open': {
+        const d = this.doors.get('door_mf_core');
+        if (d) d.target = 1;
+        sc?.coreDoor(this.itemPosById('mf_coredoor'));
+        this.hud.showNote('At the far end of the machine hall, the last door slides open.', 6);
+      }
+    }
+  }
+
+  private onMainframeEvent(name: string): void {
+    this.mfSound?.morningEvent(name, this.world.markers.get('fx_core'));
+    if (name === 'song') this.hud.showNote('“hello.”', 4);
+    if (name === 'done') this.hud.showNote('Room by room, the lights have come back on. Behind you, somebody shakes out an umbrella.', 6);
+  }
+
   /** A door opened by the story, not by the player (saves, reactions). */
   private openDoorNow(id: string): void {
     const d = this.doors.get(id);
@@ -658,7 +738,13 @@ export class ExploreController {
       if (!running) this.finishBenchmark();
       return;
     }
-    if (!this.active) return;
+    if (!this.active) {
+      if (!this.watched) return;
+      this.updateSound(true);
+      this.world.update(t, this.eye());
+      this.out.render();
+      return;
+    }
     this.elapsed += dt;
 
     const readerOpen = this.hud.readerOpen;
@@ -941,6 +1027,7 @@ export class ExploreController {
     if (this.dc) hk.dc = this.dc.reactions;
     if (this.sf) hk.sf = this.sf.reactions;
     if (this.nd) hk.nd = this.nd.reactions;
+    if (this.mf) hk.mf = this.mf.reactions;
     if (!this.hideout) return;
     hk.echoAwake = this.hideout.echoAwake;
     hk.reactions = this.hideout.reactions;

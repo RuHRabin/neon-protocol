@@ -142,7 +142,11 @@ export class AudioEngine {
   }
 
   /** Places the listener (the camera). Forward is the view direction. */
+  /** Where the listener stands. */
+  readonly ears: Vec3 = { x: 0, y: 1.6, z: 0 };
+
   setListener(pos: Vec3, forward: Vec3): void {
+    Object.assign(this.ears, { x: pos.x, y: pos.y, z: pos.z });
     const ctx = this.ctx;
     if (!ctx) return;
     const l = ctx.listener;

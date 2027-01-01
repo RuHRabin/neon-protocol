@@ -64,11 +64,14 @@ export class Shell {
   private pending: string[] = [];
   /** The last line came from a prompt: jobs and logouts are announced. */
   private talks = true;
+  /** How many broadcasts of each machine this terminal has seen. Those from before it was opened are not for it. */
+  private readonly heard = new WeakMap<Session['machine'], number>();
   /** What the running line waits for. */
   waiting: Wait | null = null;
 
   constructor(session: Session) {
     this.frames = [{ session, line: null }];
+    this.heard.set(session.machine, session.machine.broadcasts.length);
   }
 
   /** The session the prompt is in now. */
@@ -212,6 +215,7 @@ export class Shell {
         const w = r.value;
         if (w.kind === 'login') {
           this.frames.push({ session: w.login.session, login: w.login, line: null });
+          this.heard.set(w.login.session.machine, w.login.session.machine.broadcasts.length);
           return { exit: 0, ...this.drain() };
         }
         this.machines((m) => m.tick());
@@ -268,8 +272,17 @@ export class Shell {
     if (this.busy) return null;
     this.machines((m) => m.tick());
     this.jobNews(enter);
+    this.listen();
     if (!this.events.length) return null;
     return { exit: this.session.lastExit, ...this.drain() };
+  }
+
+  /** What was said to everybody on the machine the prompt is on. */
+  private listen(): void {
+    const { machine } = this.session;
+    const from = this.heard.get(machine) ?? machine.broadcasts.length;
+    for (const text of machine.broadcasts.slice(from)) this.print('out', text);
+    this.heard.set(machine, machine.broadcasts.length);
   }
 
   private machines(f: (m: Session['machine']) => void): void {
@@ -284,6 +297,7 @@ export class Shell {
   }
 
   private drain(): { events: OutputEvent[]; effects: Effect[] } {
+    if (this.talks) this.listen();
     const { events } = this;
     const effects = this.effects.splice(0);
     this.events = [];

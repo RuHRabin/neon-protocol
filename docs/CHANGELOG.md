@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.22
+
+- The Mainframe's five operations: processes and signals, services, the journal, `nano`, and a script. And the ending. The story can be played from beginning to end now.
+- The tower changes with them, and has a second light for the last morning.
+- The ending quotes a line you wrote yourself. Saying hello to the core shows it again.
+- A file that ECHO puts back during an operation no longer counts as read.
+- The rank Architect takes 7200 XP now: everybody who finishes the game has it.
+
 ## 0.0.21
 
 - The NEXUS Mainframe: a tower with nobody in it. Seven rooms, one of them not on the plan. When the fourth act is won, the way up is behind the barrier at Junction 8; `?scene=mainframe` visits it. Its operations are not there yet.

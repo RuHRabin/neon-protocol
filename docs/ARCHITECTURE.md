@@ -90,6 +90,13 @@ Shell.execute(line) ─► parser (lexer → tree) ─► executor ─► expans
 - **Who answered.** `NetStack.heard` remembers which addresses answered and when, like a neighbour table. That is how "ask everybody" is checked without looking at what was typed.
 - **Rain and reflections.** `network/weather.ts`: rain is one mesh of lines and one of splashes that move with the player, moved in the vertex shader;
   `lights.ts` says where it falls (pure, shared with the sound). A reflection is a flat streak on the road at the point where a mirror would show the lamp, one mesh for all.
+- **A message to everybody.** `machine.wall(from, text)` queues a broadcast; every shell whose prompt is on that machine prints what is new with its next output, or with its next look at the background.
+- **Programs that argue.** A `Program` of a service sees `state.stopping`. One that is `deaf` to TERM is woken by it all the same (`proc.refused`), says what it has to say with `sleep`s between, and returns. systemd waits
+  for it, up to the unit's patience. WARDEN and the escort work like that.
+- **Groups of joined machines.** `StationInfo.grid` names the network a machine is on; `GameSession` wires each grid by itself. `reaches()` and repairs go by grid, or by `MissionDef.also`.
+- **The tower's light.** Each room has its own materials for baked surfaces and lamps, so `applyLight()` can turn a room down, tint it and swap its bake. When, is in `reactions.ts` (pure): a room only changes its bake
+  while it is dark. Parts with a mind of their own (the eye, the coffee lamp) have their own material; parts that come later are named `late_*` in the scene.
+- **The ending** is a screen over the running world, like the act-complete screen; it reads the player's line from the core's `answers.txt`.
 - **The Mainframe's floor.** `mainframe/floor.ts`: no planar reflection. Glowing parts and plain stand-in boxes (`mirror_<kind>_*` in the bake) are merged per room and drawn upside down below the floor, darker
   with their height; the floor's material is transparent by viewing angle (`polish()`), drawn after everything solid (`renderOrder` −20) and before glass and halos.
 - **Light along a line.** `fx_inlay_<path>_<n>` markers are the corners of gold lines in the floor. `lights.ts` joins paths that touch and counts metres along them (pure); one additive mesh and one shader move the light.

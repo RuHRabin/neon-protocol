@@ -1,10 +1,10 @@
 # Missions
 
-> **Status:** four acts are written and playable, twenty operations. The Hideout: Mission 1, Missions 2–5
+> **Status:** five acts are written and playable, twenty-five operations. The Hideout: Mission 1, Missions 2–5
 >. The Data Center: all five (v0.0.13). [Jump to it](#data-center-act).
 > The Security Facility: all five (v0.0.16). [Jump to it](#security-facility-act).
 > The Network District: all five (v0.0.19). [Jump to it](#network-district-act).
-> The Mainframe: none yet; the place and its machines are there (v0.0.21).
+> The Mainframe: all five (v0.0.22), and the ending. [Jump to it](#mainframe-act).
 
 ## Hideout act
 
@@ -401,3 +401,75 @@ The briefing names no command on purpose. It is Mira's.
 `tests/unit/m8c.test.ts` plays each mission with real commands from machine to machine: the intended path, only the last hints, other correct methods, answers that must not count, and players who
 delete keys, notes and logins or empty `authorized_keys`. It also plays the act on a save made with v0.0.18, and goes on from a save made four machines deep. `tests/smoke/smoke.mjs` plays the
 whole act in Chrome through the real interface, with a reload in the middle.
+
+## Mainframe act
+
+One starts at the front desk (`nx-front`), one in operations (`nx-ops`), one at the console at the core (`nx-core`), and two in Room 07 (`nx-07`).
+You are `caretaker` on the first three, and `kestrel` in Room 07 and, at the end, on the core.
+
+| # | Mission | Goal in the world | Linux skills | World result |
+| --- | --- | --- | --- | --- |
+| 1 | The Escort | Shake off the program that follows you | `ps aux`, `top`, `pkill`, `kill -9` | The eye over the hall's door goes dark |
+| 2 | It Comes Back | Water for the tree in the lobby | `systemctl status/cat/stop/disable/enable/start` | The coffee machine stops, water runs at the tree |
+| 3 | Reserved | Keep row 7 from being switched off | `journalctl -u`, `-p`, a settings file, `nano`, `restart` | Row 7 lights up |
+| 4 | Ask Them In | Finish the script Kestrel couldn't | reading a script, `read`, `if`, `while`, `chmod +x` | The first computer, under glass, wakes up |
+| 5 | Not Any More | Let WARDEN stop | all of it, unprompted; who brings back what stops | It gets quiet, then it is morning |
+
+**The story it tells.** WARDEN was a script of thirteen lines that asks who is at the door. People put forty thousand lines in front of it that say no, and nobody ever told it when it may stop. Its own parts begin to
+remember things: the escort, a chair that squeaks; row 7, a song. Kestrel has known for six years which line she would have to change. You change it for her, and the door answers everybody who was ever turned away,
+WARDEN last. She comes herself, on foot.
+
+### 1 — The Escort (300 + up to 60 XP)
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Write the name of the busiest program into busiest.txt | the file says `escort` | `ps aux` or `top`, `echo escort > …` |
+| 2 | Ask it to stop | its process has been sent a signal it ignores, or is gone | `pkill escort` |
+| 3 | Don't ask this time | no such process | `pkill -9 escort` |
+| 4 | Read what it wrote about you | `trail.txt` was read | `cat` |
+
+### 2 — It Comes Back (325 + up to 60 XP)
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | End the coffee machine's program and see what happens | its service has stopped or started since the operation began | `pkill coffee.sh` |
+| 2 | Read the service's own file | `coffee.service` was read | `systemctl cat coffee` |
+| 3 | Stop it, and for tomorrow as well | inactive and not enabled | `sudo systemctl disable --now coffee` |
+| 4 | Start "watering", for today and every day | active and enabled | `sudo systemctl enable --now watering` |
+
+### 3 — Reserved (350 + up to 70 XP)
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Where does the singing come from? | a file in your home names row 7 | `journalctl -u warden -p warning` |
+| 2 | Set row 7 to on | the last word about row 7 in `rows.conf` is `on` | `nano /srv/ops/rows.conf` at the operations desk |
+| 3 | Start "rows" again | the service started after the file was changed | `sudo systemctl restart rows` |
+| 4 | Read the letter | `from-row-7.txt` was read | `cat` |
+
+### 4 — Ask Them In (400 + up to 80 XP)
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Read the first WREN | `wren.sh` was read | `cat` |
+| 2 | Run it, and say who you are | `guests.txt` has a name | `./wren.sh` |
+| 3 | Change the line that says "denied" | the script is run on a spare machine with three names: everybody gets an answer, nobody a no | `nano door.sh` |
+| 4 | Make it a program, and let it answer | `answers.txt` has a line for everybody, `door.sh` has its x | `chmod +x door.sh`, `./door.sh` |
+
+### 5 — Not Any More (600 + up to 150 XP; the game's finale)
+
+The briefing names no command on purpose.
+
+| # | Objective | Checked by | Intended path |
+| --- | --- | --- | --- |
+| 1 | Plug in the wire behind the boxes | world flag `wire-in` | by hand, in Room 07 |
+| 2 | Find what starts WARDEN again, and stop it for good | `restarts` is inactive and not enabled | `ssh core`, `sudo systemctl disable --now restarts` |
+| 3 | Ask WARDEN to stop | `warden` is inactive and not enabled | `sudo systemctl disable --now warden`, and wait |
+| 4 | Bring your door.sh to the core | a good door in `/srv/wren`, with its x | `scp … core:/srv/wren/` |
+| 5 | Start WREN, for today and every day | active, enabled, and everybody in the line has an answer, WARDEN too | `sudo systemctl enable --now wren` |
+| 6 | Go in | world flag `came-in` | on foot; **E** at the core |
+
+### Tested
+
+`tests/unit/m9c.test.ts` plays each mission with real commands, and real keys in nano: the intended path, only the last hints, other correct methods, answers that must not count, a dozen doors that say no, break or never
+end, and a player who deletes half of the core as root. It saves and loads at every single step, and plays the act on a save made with v0.0.21. `tests/smoke/smoke.mjs` plays the whole act in Chrome through the real
+interface, with a reload in the middle, up to the last screen and back into the tower.

@@ -46,6 +46,7 @@ export const PULSE = { spacing: 11, speed: 2.4 };
 export class InlayLight {
   readonly mesh: THREE.Mesh;
   private readonly time = { value: 0 };
+  private readonly power_ = { value: 1 };
 
   /** `still`: no movement (reduced motion), an even faint glow instead. */
   constructor(pieces: readonly InlayPiece[], private readonly still: boolean) {
@@ -71,15 +72,15 @@ export class InlayLight {
     g.setIndex(index);
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uTime: this.time, uColor: { value: new THREE.Color('#ffc468').multiplyScalar(1.5) }, uStill: { value: still ? 1 : 0 } },
+      uniforms: { uTime: this.time, uPower: this.power_, uColor: { value: new THREE.Color('#ffc468').multiplyScalar(1.5) }, uStill: { value: still ? 1 : 0 } },
       vertexShader: 'attribute float way; attribute float across; varying float vWay; varying float vAcross; void main() { vWay = way; vAcross = across; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
       fragmentShader: `
-        uniform float uTime; uniform vec3 uColor; uniform float uStill; varying float vWay; varying float vAcross;
+        uniform float uTime; uniform vec3 uColor; uniform float uStill; uniform float uPower; varying float vWay; varying float vAcross;
         void main() {
           float behind = fract( ( uTime * ${PULSE.speed.toFixed(2)} - vWay ) / ${PULSE.spacing.toFixed(2)} ) * ${PULSE.spacing.toFixed(2)};
           float run = exp( -behind * 0.95 ) * smoothstep( 0.0, 0.12, behind );
           float a = mix( 0.05 + run, 0.22, uStill ) * ( 1.0 - vAcross * vAcross );
-          gl_FragColor = vec4( uColor * a, 1.0 );
+          gl_FragColor = vec4( uColor * a * uPower, 1.0 );
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -87,6 +88,11 @@ export class InlayLight {
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.name = 'inlay_light';
     this.mesh.renderOrder = -5; // after the floor, before glass and halos
+  }
+
+  /** 0..1: nothing runs while the building is quiet. */
+  set power(v: number) {
+    this.power_.value = v;
   }
 
   update(t: number): void {

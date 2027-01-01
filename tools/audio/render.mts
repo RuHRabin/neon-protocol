@@ -23,6 +23,7 @@ import { DataCenterSoundscape } from '../../src/world/locations/datacenter/sound
 import { SecuritySoundscape } from '../../src/world/locations/security/soundscape.ts';
 import { NetworkSoundscape } from '../../src/world/locations/network/soundscape.ts';
 import { MainframeSoundscape } from '../../src/world/locations/mainframe/soundscape.ts';
+import { MORNING_EVENTS } from '../../src/world/locations/mainframe/reactions.ts';
 import { LAMP_EVENTS as ND_LAMP_EVENTS } from '../../src/world/locations/network/reactions.ts';
 import { FAULTY, neonLevel } from '../../src/world/locations/network/lights.ts';
 import { RING_EVENTS as SF_RING_EVENTS } from '../../src/world/locations/security/reactions.ts';
@@ -352,3 +353,25 @@ await mfShot('mf-chime', 4.5, (sc) => sc.chime(front));
 await mfShot('mf-disk', 1.4, (sc) => sc.disk(front));
 await mfShot('mf-cabinet', 0.6, (sc) => sc.cabinet(front));
 await mfShot('mf-bell', 3.4, (sc) => sc.bell(front));
+// ---- its five operations and the ending: as far away as the player usually stands
+const off = (x: number, y: number, z: number) => ({ x, y, z });
+await mfShot('mf-eye-shuts', 2.4, (sc) => sc.eyeShuts(off(0, 4.7, -6)));
+await mfShot('mf-water-runs', 7, (sc) => sc.waterRuns(off(-4, 1.2, -6), off(4, 0.4, -5)));
+await mfShot('mf-drip', 0.5, (sc) => sc.drip(off(0.5, 0.3, -2)));
+await mfShot('mf-row-wakes', 6.5, (sc) => sc.rowWakes(off(0, 1.4, -6)));
+await mfShot('mf-first-wakes', 4.6, (sc) => sc.firstWakes(off(0, 1.2, -5)));
+await mfShot('mf-plug-in', 2, (sc) => sc.plugIn(off(0, 1, -1.2)));
+await mfShot('mf-hush', 4, (sc) => sc.hush());
+await mfShot('mf-core-door', 3, (sc) => sc.coreDoor(off(0, 1.2, -5)));
+await mfShot('mf-wren', 1.8, (sc) => sc.wren(off(1, 2.6, -2)));
+await render('mf-morning', 14, (_ui, _sc, at, engine) => {
+  const sc = mfSound(engine);
+  for (const [name, t] of MORNING_EVENTS) at(0.1 + t, () => sc.morningEvent(name, off(0, 3.3, -3)));
+});
+for (const [name, zone, x, z, flags] of [['mf-room-hush', 'mf_lobby', 0, -9, ['tree-watered', 'row-seven', 'warden-quiet']], ['mf-room-morning', 'mf_lobby', 0, -9, ['tree-watered', 'row-seven', 'warden-quiet', 'tower-morning']], ['mf-room-gate-morning', 'mf_gate', 0, -1.2, ['warden-quiet', 'tower-morning']], ['mf-room-core-morning', 'mf_core', 0, -40, ['warden-quiet', 'tower-morning']]] as const) {
+  await renderRoom(name, zone, { ears: { x, y: 1.6, z }, build: (e: AudioEngine) => {
+    const sc = mfSound(e);
+    for (const f of flags) sc.restore(f);
+    return sc;
+  } });
+}

@@ -179,11 +179,12 @@ export abstract class LocationSoundscape {
     this.nextSparkle = ctx.currentTime + 6;
   }
 
-  protected loopNoise(pos: Vec3, type: BiquadFilterType, freq: number, q: number, gain: number, reverb: number): void {
+  /** Steady filtered noise at a place. Given back: its level, for what may change later. */
+  protected loopNoise(pos: Vec3, type: BiquadFilterType, freq: number, q: number, gain: number, reverb: number): GainNode | null {
     const a = this.audio;
     const ctx = a.ctx!;
     const n = this.noise('white');
-    if (!n || !this.duckGain) return;
+    if (!n || !this.duckGain) return null;
     const f = ctx.createBiquadFilter();
     f.type = type;
     f.frequency.value = freq;
@@ -193,6 +194,7 @@ export abstract class LocationSoundscape {
     n.connect(f).connect(g);
     a.route(g, this.duckGain, pos, reverb);
     this.hooks.loops++;
+    return g;
   }
 
   /** Crossfades the room tone and reverb to a zone's settings. */
