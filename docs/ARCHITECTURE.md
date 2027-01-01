@@ -225,6 +225,10 @@ hideout.glb ─► Hideout (world)        hideout-meta.json ─► parseHideoutM
 - **Screens over the world** (codex, sandbox, credits, system check, act complete, intro) handle
   their own keys and stop them reaching the game; the App's `modalOpen()` keeps game keys out
   while one is open, and Esc closes the top one even if the focus slipped outside it.
+- **The map** is `places()` plus `journey()`: the plan is drawn from the zones, doors and things of the location's own data. Known rooms are those in `GameSession.rooms`, those that can be walked to, and all of a place whose act is done.
+- **Offline play.** The build writes `sw.js` with the version of every file. `fileUrl()` puts that version in a model's address; the service worker serves such addresses from the store first, and the page from the network first. The running
+  game stores its files, then the page, then deletes older ones (`keep()`), so the store always holds one complete version.
+- **Security policy.** `tools/build/plugins.ts` hashes what is written into the pages. Style and event attributes are blocked: set styles through `element.style` or classes.
 - **Dialogs** have `role="dialog"` and `aria-modal="true"`: `ui/modal.ts` finds the open one and keeps Tab inside. The look that settings change for every screen is on the root element (`App.applyLook()`): `--np-ui`
   (text size), `np-contrast`, `np-reduced`, `np-full`.
 - **"Go to"** asks `ExploreController.places()`: `game/reach.ts` floods the floor with the player's own collision (shut doors are walls), then looks for a spot from which the crosshair would pick the thing.

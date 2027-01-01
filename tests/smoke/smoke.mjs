@@ -3403,6 +3403,152 @@ try {
     await ctx.close();
   }
 
+  // ---------------------------------------------------------------- M10c: the map, offline play, the security policy
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    const G = () => page.evaluate(() => window.__NEON__);
+    const ready = () => page.waitForFunction(() => window.__NEON__?.explore?.zone && window.__NEON_DEBUG__?.teleport && window.__NEON__.game?.flow && !window.__NEON__.travel?.busy, null, { timeout: 120000 });
+    const shot = (n) => page.screenshot({ path: join(OUT, n) });
+    const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('neon-protocol:save:1')));
+    const old = JSON.parse(readFileSync(join(ROOT, 'tests/unit/fixtures/save-m9b.json'), 'utf8'));
+    Object.assign(old, { player: { x: 1.1, z: -7, yaw: 0 }, doors: [] });
+    await page.addInitScript((s) => {
+      if (localStorage.getItem('neon-protocol:save:last')) return;
+      localStorage.setItem('neon-protocol:save:1', s);
+      localStorage.setItem('neon-protocol:save:last', '1');
+    }, JSON.stringify(old));
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug`);
+    await ready();
+    await page.waitForTimeout(700);
+    await page.keyboard.press('g');
+    await page.waitForSelector('.goto.is-on', { timeout: 5000 });
+    const way = await page.$$eval('.way__stop', (els) => els.map((e) => e.textContent));
+    const line = await page.textContent('.goto__line');
+    await shot('220-map.png');
+    check('M10c: the map shows the way through the five acts and what comes next', way.length === 5 && /5 of 5/.test(way[0]) && /0 of 5 · you’re here/.test(way[4]) && /Next: The Escort .*front desk/.test(line), `${way.join(' | ')} — ${line}`);
+    const plan = () => page.evaluate(() => {
+      const c = document.querySelector('.map__plan');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let amber = 0;
+      let green = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] > 240 && d[i + 1] > 160 && d[i + 1] < 190 && d[i + 2] < 60) amber++;
+        if (d[i] < 90 && d[i + 1] > 240 && d[i + 2] > 150 && d[i + 2] < 180) green++;
+      }
+      return { amber, green };
+    });
+    const drawn = await plan();
+    check('M10c: the floor plan is drawn, with the player, doors and the next operation', drawn.amber > 60 && drawn.green > 40, JSON.stringify(drawn));
+    // a click on a room that can be walked to goes there: the kitchen is right of the lobby
+    const box = await page.locator('.map__plan').boundingBox();
+    let hit = null;
+    for (let x = box.x + box.width - 10; x > box.x + box.width / 2 && !hit; x -= 12) {
+      for (let y = box.y + 10; y < box.y + box.height - 10; y += 14) {
+        await page.mouse.move(x, y);
+        if (await page.evaluate(() => document.querySelector('.map__plan').style.cursor === 'pointer')) {
+          hit = [x - 14, y + 14];
+          break;
+        }
+      }
+    }
+    if (hit) await page.mouse.click(...hit);
+    await page.waitForTimeout(400);
+    check('M10c: a click on a room on the plan goes there', (await G()).explore.zone === 'mf_kitchen' && (await G()).screen === null, `${hit} ${(await G()).explore.zone}`);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+    await page.click('.pm.is-on .np-btn >> text=Save & load');
+    await page.click('.pm-slot.is-current .np-btn >> text=Save here');
+    const savedRooms = (await saved()).rooms;
+    check('M10c: the rooms one has been in are in the save', ['mf_lobby', 'mf_kitchen'].every((r) => (savedRooms ?? []).includes(r)), JSON.stringify(savedRooms));
+    await page.waitForTimeout(400); // right after the menu opens, Esc is ignored
+    await page.keyboard.press('Escape');
+
+    // ---- offline
+    await page.waitForFunction(async () => (await caches.match(new URL('./', location.href).href, { ignoreSearch: true })) !== undefined, null, { timeout: 60000 });
+    await page.click('.pm.is-on .np-btn >> text=Settings');
+    await page.waitForFunction(() => /Places you/.test(document.querySelector('.pm.is-on .pm-offline')?.textContent ?? ''), null, { timeout: 10000 });
+    const offer = await page.textContent('.pm.is-on .pm-offline');
+    check('M10c: after one visit this place is kept, and the rest is offered with its size', /Places you visited work without a connection\. \d+ MB are missing/.test(offer), offer);
+    await ctx.setOffline(true);
+    await page.reload();
+    await ready();
+    check('M10c: without a connection the game starts where it was left', (await G()).explore.zone === 'mf_kitchen', (await G()).explore.zone);
+    await page.evaluate(() => window.__NEON_DEBUG__.teleport(0, -1.2, Math.PI, 0));
+    await page.waitForTimeout(500);
+    const exit = JSON.parse(readFileSync(join(ROOT, 'public/models/mainframe/mainframe-meta.json'), 'utf8')).interactables.find((i) => i.id === 'mf_exit' || i.id === 'mf_down' || i.id === 'mf_shutter');
+    const leave = async () => {
+      const ids = exit ? [exit.id] : [];
+      await page.keyboard.press('g');
+      await page.waitForSelector('.goto.is-on', { timeout: 5000 });
+      const list = await page.$$eval('.goto__item', (els) => els.map((e) => [e.dataset.id, e.textContent]));
+      const wayOut = list.find(([id, t]) => ids.includes(id) || /street|junction|down|district/i.test(t));
+      if (!wayOut) return JSON.stringify(list);
+      await page.click(`.goto__item[data-id="${wayOut[0]}"]`);
+      await page.waitForTimeout(400);
+      await page.keyboard.press('e');
+      return wayOut[0];
+    };
+    const used = await leave();
+    await page.waitForTimeout(700);
+    const said = await page.textContent('.hud-toast');
+    check('M10c: a place that isn\'t here yet can\'t be entered offline, and the game says so and goes on', /offline/.test(said) && (await G()).explore.location === 'mainframe' && (await G()).state === 'location', `${used}: ${said}`);
+    await ctx.setOffline(false);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+    await page.click('.pm.is-on .np-btn >> text=Settings');
+    await page.click('.pm.is-on .np-btn >> text=Save the whole game');
+    await page.waitForFunction(() => /whole game is on this computer/.test(document.querySelector('.pm.is-on .pm-offline')?.textContent ?? ''), null, { timeout: 120000 });
+    await page.evaluate(() => document.querySelector('.pm.is-on .pm-offline').scrollIntoView({ block: 'center' }));
+    await shot('221-offline.png');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await ctx.setOffline(true);
+    await leave();
+    await page.waitForFunction(() => window.__NEON__.explore?.location === 'network' && !window.__NEON__.travel.busy, null, { timeout: 90000 });
+    check('M10c: with the whole game saved, one travels without a connection', (await G()).explore.location === 'network');
+    await page.goto(`${BASE}?quality=low`).catch(() => undefined);
+    const titled = await page.waitForSelector('.boot__prompt.is-ready', { timeout: 30000 }).then(() => true, () => false);
+    check('M10c: and the game starts from its front page', titled);
+    await ctx.setOffline(false);
+
+    // ---- an older version's files go, and a newer page is used at once
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug`);
+    await ready();
+    await page.evaluate(async () => {
+      const store = await caches.open('neon-files');
+      await store.put(new URL('./assets/index-OLD.js', location.href).href, new Response('old'));
+      await store.put(new URL('./models/hideout/hideout.glb?v=0000000000', location.href).href, new Response('old'));
+    });
+    await page.reload();
+    await ready();
+    const gone = await page.waitForFunction(async () => !(await (await caches.open('neon-files')).keys()).some((r) => /OLD|v=0000000000/.test(r.url)), null, { timeout: 30000 }).then(() => true, () => false);
+    check('M10c: what an older version left is cleared away', gone);
+
+    // ---- the policy
+    const blocked = await page.evaluate(async () => {
+      const seen = [];
+      document.addEventListener('securitypolicyviolation', (e) => seen.push(e.effectiveDirective));
+      const s = document.createElement('script');
+      s.textContent = 'window.__bad = 1';
+      document.head.append(s);
+      const d = document.createElement('div');
+      d.innerHTML = '<p style="color:red">x</p><img src=x onerror="window.__bad = 2">';
+      document.body.append(d);
+      await fetch('https://example.com/').catch(() => undefined);
+      await new Promise((r) => setTimeout(r, 400));
+      d.remove();
+      return { seen, bad: window.__bad ?? null };
+    });
+    check('M10c: the page runs no foreign script and reaches no other website', blocked.bad === null && blocked.seen.some((x) => x.startsWith('script-src')) && blocked.seen.includes('connect-src'), JSON.stringify(blocked));
+    const mine = errors.filter((e) => !/Content Security Policy|violates|ERR_INTERNET_DISCONNECTED|ERR_FAILED|404/.test(e));
+    check('M10c: no console errors', mine.length === 0, mine.join(' | '));
+    await ctx.close();
+  }
+
   // ---------------------------------------------------------------- 5. opened from disk (file://)
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });

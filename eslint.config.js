@@ -7,7 +7,11 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     files: ['tests/smoke/**/*.mjs', 'tools/**/*.mjs'],
-    languageOptions: { globals: { console: 'readonly', process: 'readonly', setTimeout: 'readonly', document: 'readonly', window: 'readonly', URL: 'readonly', fetch: 'readonly', getComputedStyle: 'readonly', HTMLCanvasElement: 'readonly', Event: 'readonly', localStorage: 'readonly', Buffer: 'readonly' } },
+    languageOptions: { globals: { location: 'readonly', caches: 'readonly', Response: 'readonly', console: 'readonly', process: 'readonly', setTimeout: 'readonly', document: 'readonly', window: 'readonly', URL: 'readonly', fetch: 'readonly', getComputedStyle: 'readonly', HTMLCanvasElement: 'readonly', Event: 'readonly', localStorage: 'readonly', Buffer: 'readonly' } },
+  },
+  {
+    files: ['tools/build/service-worker.js'],
+    languageOptions: { globals: { self: 'readonly', caches: 'readonly', fetch: 'readonly', URL: 'readonly', __FILES__: 'readonly' } },
   },
   {
     // NeonOS (the simulated Linux) must stay pure: no browser, no 3D, no real OS access.

@@ -48,6 +48,8 @@ export interface SaveData {
   codex?: CodexSave;
   /** Achievements earned, by id. Optional: saves before v0.0.23 have none. */
   achievements?: string[];
+  /** Rooms the player has been in. Optional: saves before v0.0.25 have none. */
+  rooms?: string[];
 }
 
 export interface SlotSummary {
@@ -64,6 +66,9 @@ export class SaveError extends Error {}
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isStrArray = (v: unknown, max = 500): v is string[] => Array.isArray(v) && v.length <= max && v.every((x) => typeof x === 'string' && x.length < 200);
+
+/** The names in a list that look like names; what doesn't is dropped. */
+const names = (v: unknown, like: RegExp): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && like.test(x)).slice(0, 100) : []);
 
 /** Checks the shape of a save. Throws SaveError with a readable reason. Deep checks (filesystem,
  * mission progress) happen when the parts are restored, which also refuse damaged data. */
@@ -100,7 +105,8 @@ export function parseSave(text: string): SaveData {
     missions: o.missions as Record<string, MissionProgress>,
     machines: o.machines as Record<string, MachineSave>,
     codex: parseCodex(o.codex),
-    achievements: Array.isArray(o.achievements) ? o.achievements.filter((x): x is string => typeof x === 'string' && /^[a-z0-9-]{1,32}$/.test(x)).slice(0, 100) : [],
+    achievements: names(o.achievements, /^[a-z0-9-]{1,32}$/),
+    rooms: names(o.rooms, /^[a-z0-9_]{1,32}$/),
   };
 }
 

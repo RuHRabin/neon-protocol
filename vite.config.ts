@@ -1,6 +1,10 @@
 import { defineConfig } from 'vitest/config';
+import { gameBuild, modelFiles } from './tools/build/plugins';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  plugins: [gameBuild()],
+  // versions and sizes of the baked places, for offline play (src/engine/offline.ts); empty in development
+  define: { __MODELS__: JSON.stringify(command === 'build' ? modelFiles() : {}) },
   // Relative base so the build runs from any folder, static host or preview link.
   base: './',
   build: {
@@ -27,4 +31,4 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',
   },
-});
+}));

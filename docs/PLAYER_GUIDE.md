@@ -267,14 +267,23 @@ All dialogue is text, typed at your pace; there is no voice acting, and no opera
 Everything works from the keyboard:
 
 - **I J K L** look around (up, left, down, right). In the settings the arrow keys can do that as well.
-- **G** opens **Go to**: what you can use in this room, its doors, and the rooms you can walk to. Choose with **↑/↓** and **Enter**: you stand in front of it, and **E** uses it. Rooms behind a shut door appear once you've opened it.
-  It is also in the pause menu.
+- **G** opens the **map**. The list on it names what you can use in this room, its doors, and the rooms you can walk to. Choose with **↑/↓** and **Enter**: you stand in front of it, and **E** uses it. Rooms behind a shut door appear once you've opened it.
 - **F2** in a terminal goes to ECHO's panel: **Tab** through its examples and the hint, **Enter** to use one, **F2** or **Esc** back to the prompt.
 
 ### With a screen reader
 
-Menus, briefings, notes and the terminal's output have names and are read out, and **Go to** takes the place of finding the way. It was built by the rules and checked with tools, and has not been tried with a real screen reader yet.
+Menus, briefings, notes and the terminal's output have names and are read out, and the list on the **map** takes the place of finding the way. It was built by the rules and checked with tools, and has not been tried with a real screen reader yet.
 If something doesn't work for you, please tell us.
+
+### The map
+
+**G** (or the pause menu) shows where you are in the game and in the building: on top the five acts, with a dot for each operation you've done, and what comes next; on the left the floor plan with you as an arrow, shut doors in amber and a
+diamond where the next operation is; on the right the list. Rooms you've neither seen nor can walk to aren't on the plan.
+
+### Playing without a connection
+
+Places you've visited are kept in the browser and work offline by themselves. **Settings → Offline play → Save the whole game** gets all the others (18 MB on Low, 36 MB on Medium and High). When there is a new version, it comes at your next visit with a
+connection; what changed has to be saved again. Saves are on your computer in any case.
 
 ## 10. Nothing here can harm your computer
 

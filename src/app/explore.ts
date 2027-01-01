@@ -36,6 +36,7 @@ import { Door } from '../game/doors';
 import { pickTarget } from '../game/interact';
 import { standFor, walkable, type Spot, type Stand } from '../game/reach';
 import type { Place } from '../ui/goto';
+import type { Plan } from '../ui/map-view';
 import { Hud } from '../ui/hud';
 import { h } from '../ui/dom';
 import type { InteractableText } from '../content/hideout/interactables';
@@ -59,6 +60,8 @@ export interface ExploreHandlers {
   onRead?(id: string): void;
   /** Something was only looked at. */
   onLook?(id: string): void;
+  /** The player has come into a room. */
+  onRoom?(id: string): void;
 }
 
 /** Where the player stands, saved across a quality reload. */
@@ -333,8 +336,8 @@ export class ExploreController {
 
   private stands = new Map<string, Stand>();
 
-  /** What can be walked to from here, for the "Go to" list. Remembers where to stand for each. */
-  places(): { room: string; here: Place[]; doors: Place[]; rooms: Place[] } {
+  /** What can be walked to from here, for the map and its list. Remembers where to stand for each. `seen`: rooms the player has been in; `goal`: the terminal to mark. */
+  places(seen: (room: string) => boolean, goal: string | null): { room: string; here: Place[]; doors: Place[]; rooms: Place[]; plan: Plan } {
     const zones = this.world.meta.zones;
     const at = (s: { x: number; z: number }) => zoneAt(zones, s.x, s.z)?.id ?? null;
     const name = (id: string | null) => (id ? (this.kit.zoneLabels[id] ?? zones.find((z) => z.id === id)?.label ?? id) : this.kit.name);
@@ -351,7 +354,10 @@ export class ExploreController {
     const here: Place[] = [];
     const doors: Place[] = [];
     const inRoom = spots.filter((s) => zoneOf.get(s) === zone);
+    const mine = zones.find((z) => z.id === zone);
     for (const i of this.usable(zone)) {
+      // a door of another room, which the crosshair would only reach through the wall
+      if (i.kind === 'door' && mine && !(i.pos[0] > mine.min[0] - 0.7 && i.pos[0] < mine.max[0] + 0.7 && i.pos[2] > mine.min[1] - 0.7 && i.pos[2] < mine.max[1] + 0.7)) continue;
       const text = this.view(i.id);
       const stand = text && standFor(i, inRoom, this.collision, others);
       if (!stand) continue;
@@ -373,7 +379,22 @@ export class ExploreController {
       this.stands.set(id, { x: best.x, z: best.z, yaw: Math.atan2(-(best.x - this.player.x), -(best.z - this.player.z)), pitch: 0, far: best.far });
       rooms.push({ id, label: name(z.id), note: `${Math.max(1, Math.round(best.far))} m` });
     }
-    return { room: name(zone), here, doors, rooms };
+    // rooms nobody has told the player about aren't on the plan (one of them is not on any)
+    const open = new Set(rooms.map((r) => r.id.slice(5)));
+    const known = zones.filter((z) => z.id === zone || open.has(z.id) || seen(z.id));
+    const beside = (x: number, z: number) => known.some((k) => x > k.min[0] - 0.7 && x < k.max[0] + 0.7 && z > k.min[1] - 0.7 && z < k.max[1] + 0.7);
+    const target = goal ? this.interactables.find((i) => i.id === goal && known.some((k) => k.id === i.zone)) : undefined;
+    const plan: Plan = {
+      rooms: known.map((z) => ({ id: z.id, label: name(z.id), min: z.min, max: z.max, seen: z.id === zone || seen(z.id), open: open.has(z.id) })),
+      doors: [...this.world.meta.colliders, ...this.kit.colliders].filter((c) => c.door && beside(c.c[0], c.c[1])).map((c) => {
+        const turned = Math.abs(Math.sin(c.a)) > 0.7;
+        return { x: c.c[0], z: c.c[1], hx: c.h[turned ? 1 : 0], hz: c.h[turned ? 0 : 1], open: this.doors.get(c.door!)?.target === 1 };
+      }),
+      things: here.map((p) => this.interactables.find((i) => i.id === p.id)!).map((i) => ({ id: i.id, x: i.pos[0], z: i.pos[2] })),
+      goal: target ? { x: target.pos[0], z: target.pos[2] } : null,
+      you: { x: this.player.x, z: this.player.z, yaw: this.player.yaw },
+    };
+    return { room: name(zone), here, doors, rooms, plan };
   }
 
   /** Puts the player where the list said. */
@@ -1057,6 +1078,7 @@ export class ExploreController {
     const z = zoneAt(this.world.meta.zones, this.player.x, this.player.z);
     if (z && z.id !== this.zone) {
       this.zone = z.id;
+      this.handlers.onRoom?.(z.id);
       this.hud.showZone(this.kit.zoneLabels[z.id] ?? z.label);
     }
   }
@@ -1065,6 +1087,7 @@ export class ExploreController {
     const z = zoneAt(this.world.meta.zones, this.player.x, this.player.z);
     if (z && (force || z.id !== this.zone)) {
       this.zone = z.id;
+      this.handlers.onRoom?.(z.id);
       this.hud.showZone(this.kit.zoneLabels[z.id] ?? z.label);
     }
   }
