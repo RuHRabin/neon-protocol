@@ -2,10 +2,21 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { BUILD_LABEL, VERSION } from '../../src/app/version';
 
 const read = (f: string) => readFileSync(f, 'utf8');
 const json = (f: string) => JSON.parse(read(f));
 const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+
+describe('the version', () => {
+  it('is the same everywhere', () => {
+    expect(json('package.json').version).toBe(VERSION);
+    expect(json('package-lock.json').version).toBe(VERSION);
+    expect(json('package-lock.json').packages[''].version).toBe(VERSION);
+    expect(BUILD_LABEL).toBe(`v${VERSION}`);
+    expect(read('docs/CHANGELOG.md')).toMatch(new RegExp(`^# Changelog\\n\\n## v?${VERSION.replace(/\./g, '\\.')}\\b`));
+  });
+});
 
 describe('licences', () => {
   const shipped: Record<string, { file: string; licence: string; name: string }> = {
