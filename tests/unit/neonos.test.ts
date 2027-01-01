@@ -132,11 +132,13 @@ describe('builtins and game commands', () => {
       expect(run(shell, `${c} --help`).out).toMatch(/^Usage: /);
     }
   });
-  it('cat with no file and no pipe explains instead of hanging', () => {
+  it('cat with no file and no pipe repeats what is typed, until Ctrl+D', () => {
     const { shell } = world();
-    const r = run(shell, 'cat');
-    expect(r.exit).toBe(1);
-    expect(r.err).toContain("isn't available here");
+    expect(shell.execute('cat').waiting).toEqual({ kind: 'line' });
+    expect(shell.answer('hello').events).toEqual([{ stream: 'out', text: 'hello\n' }]);
+    expect(shell.busy).toBe(true);
+    expect(shell.answer(null)).toMatchObject({ exit: 0, events: [] });
+    expect(shell.busy).toBe(false);
   });
   it('a variable set on its own line persists; a prefix assignment does not', () => {
     const { shell } = world();
@@ -183,7 +185,7 @@ describe('completion', () => {
 
 describe('shell grammar', () => {
   it('lexes quotes, escapes and operators', () => {
-    expect(lex(`echo "a b" 'c' d\\ e|wc>o 2>&1`).map((t) => (t.kind === 'op' ? t.op : t.parts.map((p) => p.text).join('')))).toEqual([
+    expect(lex(`echo "a b" 'c' d\\ e|wc>o 2>&1`).map((t) => (t.kind === 'op' ? t.op : t.kind === 'word' ? t.parts.map((p) => p.text).join('') : ''))).toEqual([
       'echo', 'a b', 'c', 'd e', '|', 'wc', '>', 'o', '2>&1',
     ]);
   });
@@ -193,9 +195,10 @@ describe('shell grammar', () => {
     expect(s[0]!.first.commands).toHaveLength(2);
     expect(s[0]!.rest.map((r) => r.op)).toEqual(['&&', '||']);
   });
-  it('reports unsupported background jobs clearly', () => {
-    const { shell } = world();
-    expect(run(shell, 'ls &').err).toContain('not supported in NeonOS');
+  it('keeps a command that ends with & apart, with its text for the list of jobs', () => {
+    const [job, next] = parse('sleep 5 | cat & ls');
+    expect(job!.background).toBe('sleep 5 | cat');
+    expect(next!.background).toBeUndefined();
   });
 });
 

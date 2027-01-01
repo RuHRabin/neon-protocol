@@ -10,7 +10,7 @@ Five layers with one-way dependencies .
 | UI | `src/ui/` | DOM only | Design tokens, base styles, boot screen, title screen, intro, codex, system check, credits, act complete, transitions, style-frame overlay, HUD, pause menu, terminal |
 | Game | `src/game/` | sim (types only for missions) | Movement, collision, doors, interaction picking; mission engine, state checks, tutorial runner, saves |
 | Content | `src/content/` | sim (data only); game (mission types and state checks); world (pure layout data and meta types only) | Machine images (`null-ops`; the Data Center's `s9-store-03` and `s9-noc-01`; the Security Facility's `s9-gate-01` and `s9-watch-01`; all but the first in one table, `stations.ts`); missions; interactable texts and their state rules |
-| NeonOS | `src/sim/` | nothing | Filesystem, users, shell and scripts, a network between machines, 31 commands, per-machine installed programs, completion |
+| NeonOS | `src/sim/` | nothing | Filesystem, users, shell and scripts, processes and services, a network between machines, 63 commands, per-machine installed programs, completion |
 
 ## Rules
 
@@ -40,12 +40,24 @@ Illegal transitions throw (tested). The app reaches `title` when the player conn
 
 ```
 Shell.execute(line) ─► parser (lexer → tree) ─► executor ─► expansion (~, $VAR, split, wildcards)
-                                                     │                 │
-                                                     ▼                 ▼
-                                             command registry      Vfs (inodes, modes, owners)
+   ▲      │                                          │                 │
+   │      └─ waiting: time, a line, a screen …       ▼                 ▼
+   └─ answer() · wake() · interrupt()        command registry      Vfs (inodes, modes, owners)
                                              (ls, cd, cat …)            ▲
                                                      └── CommandContext ┘  (stdin/stdout/stderr, session)
 ```
+
+- **Everything that runs is a generator.** `Run<T> = Generator<Wait, T, Reply>` (`shell/wait.ts`). A command that can't go on yields what it waits for: `sleep` (until a moment), `line` (from the
+  keyboard), `screen` (a program that fills the terminal), `login` (another session), `until` (a condition), or `tick` (nothing: long work lets the page breathe). `Shell` hands that to its
+  caller as `RunResult.waiting` and goes on with `answer()`, `wake()` or `interrupt()`; Ctrl+C is `generator.return()`. A command that never waits just returns a number.
+- **The terminal** (`ui/terminal/terminal-view.ts`) turns each kind of waiting into timers, an input line or a `ScreenView`. `Shell.move()` is the one door for all of it, so `GameSession.moveOn()`
+  can look at missions after each step. Without `prompt: true` (tests, checks) an unfinished line is an error and a loop that never ends is given up.
+- **Processes.** `proc/processes.ts`: a list per machine. Some only stand in it; scripts in the background and services have a `task`, a generator that `Machine.tick()` moves on up to the machine's
+  present time. A task that is behind lives in its own hour while it catches up (`Machine.now()`), so its journal has the right times.
+- **Services.** `service/services.ts` reads unit files from the machine's own filesystem, starts their programs as processes, brings them back (`Restart=`), stops trying after too many starts, and writes the
+  journal. Its snapshot is part of a save (`MachineSave.services`): what is enabled, what runs, what failed, and the newest lines.
+- **Full-screen programs.** A `ScreenApp` (`screen/screen.ts`) gets keys and gives lines and a cursor. It knows nothing of the browser; `nano` and `top` are tested without one.
+- **Whose commands are listed.** Builtins of the last act work everywhere and are only offered (`help`, Tab, the codex) on machines with one of its programs: `shownOn()` in `commands/index.ts`.
 
 - **Machine** = hostname + `Vfs` + `UserDb` + simulated clock. **Session** = one login (user,
   cwd, environment, history, `$?`). **Shell** = what the terminal talks to.
@@ -78,9 +90,8 @@ Shell.execute(line) ─► parser (lexer → tree) ─► executor ─► expans
 - **Who answered.** `NetStack.heard` remembers which addresses answered and when, like a neighbour table. That is how "ask everybody" is checked without looking at what was typed.
 - **Rain and reflections.** `network/weather.ts`: rain is one mesh of lines and one of splashes that move with the player, moved in the vertex shader;
   `lights.ts` says where it falls (pure, shared with the sound). A reflection is a flat streak on the road at the point where a mirror would show the lamp, one mesh for all.
-- **Moving between machines.** `Shell` keeps a stack of sessions. `ssh` without a command asks for a login through `ctx.login`; `run()` then stops and
-  returns `resume`, which finishes the rest of the line when that session ends. `Shell.session` is where the prompt is, `Shell.base` the terminal's own machine:
-  **saves must use `base`**. Before each line the shell checks that every connection still has its way.
+- **Moving between machines.** `Shell` keeps a stack of sessions. `ssh` without a command waits for a `login` (`shell/wait.ts`); the rest of its line goes on when that session ends.
+  `Shell.session` is where the prompt is, `Shell.base` the terminal's own machine: **saves must use `base`**. Before each line the shell checks that every connection still has its way.
 - **Patterns.** `sim/commands/patterns.ts` translates find's wildcards and grep's POSIX basic
   and extended regular expressions (with GNU extensions) into JavaScript regular expressions.
 - Missions check the machine's state through the `Vfs`, never the typed command. Every read

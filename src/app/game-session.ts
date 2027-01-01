@@ -3,7 +3,7 @@
  * XP, commands learned and world flags. Built fresh or from a save; turns itself back into one.
  * No DOM and no three.js, so it is unit-tested directly.
  */
-import { Session, Shell, runningClock, type Machine, type RunResult } from '../sim/index';
+import { Session, Shell, runningClock, type Machine, type Move, type RunResult } from '../sim/index';
 import { fixedClock, type Clock } from '../sim/machine';
 import { buildMachine } from '../sim/image';
 import { HIDEOUT_START, NULL_OPS } from '../content/hideout/null-ops';
@@ -30,6 +30,13 @@ export interface Station {
   shell: Shell;
 }
 
+/** What a step of a terminal did: the shell's result, progress in the mission, and what ECHO put back. */
+export interface Moved {
+  result: RunResult;
+  events: MissionEvent[];
+  echo: string | null;
+}
+
 export interface PlayerPlace {
   x: number;
   z: number;
@@ -42,6 +49,7 @@ export class GameSession {
   readonly learned = new Set<string>();
   readonly world = new Set<string>();
   playMs = 0;
+  private sinceTick = 0;
   location: LocationId = 'hideout';
   /** Machines outside the Hideout used so far, by host name. Built on first use; saved from then on. */
   readonly stations = new Map<string, Station>();
@@ -52,6 +60,9 @@ export class GameSession {
   /** Codex: successful uses per command, and the things read in the world. */
   readonly uses = new Map<string, number>();
   readonly read = new Set<string>();
+
+  /** The command that is being typed or running, by machine. */
+  private readonly typed = new Map<string, string>();
 
   private constructor(
     readonly machine: Machine,
@@ -93,6 +104,13 @@ export class GameSession {
         throw new SaveError(`The save is damaged (the filesystem of ${host}).`);
       }
       st.session.restore(m.session);
+      if (m.services !== undefined && st.machine.services) {
+        try {
+          st.machine.services.restore(m.services);
+        } catch {
+          throw new SaveError(`The save is damaged (the services of ${host}).`);
+        }
+      }
       g.stations.set(host, st);
     }
     g.wire(s.machines);
@@ -111,6 +129,7 @@ export class GameSession {
     const fresh = this.buildStation(host, fixedClock(s.machine.clock.now()));
     const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
     if (!same(s.session.snapshot(), fresh.session.snapshot()) || !same(s.machine.vfs.snapshot(), fresh.machine.vfs.snapshot())) return false;
+    if (!same(s.machine.services?.snapshot(), fresh.machine.services?.snapshot())) return false;
     if (!s.machine.net) return true;
     new Network(ND_LATENCY).connect(fresh.machine, STATIONS[host]!.net!);
     return same(s.machine.net.snapshot(), fresh.machine.net!.snapshot());
@@ -132,7 +151,7 @@ export class GameSession {
       world: [...this.world],
       missions: Object.fromEntries(this.missions),
       machines: Object.fromEntries(
-        [['null-ops', this] as const, ...touched].map(([host, m]) => [host, { simNow, vfs: m.machine.vfs.snapshot(), session: m.session.snapshot(), ...(m.machine.net ? { net: m.machine.net.snapshot() } : {}) }]),
+        [['null-ops', this] as const, ...touched].map(([host, m]) => [host, { simNow, vfs: m.machine.vfs.snapshot(), session: m.session.snapshot(), ...(m.machine.services ? { services: m.machine.services.snapshot() } : {}), ...(m.machine.net ? { net: m.machine.net.snapshot() } : {}) }]),
       ),
       codex: { uses: Object.fromEntries(this.uses), read: [...this.read] },
     };
@@ -183,14 +202,32 @@ export class GameSession {
   }
 
   /** Runs a line on any machine and checks the active mission. `echo`: what ECHO put back, if anything. */
-  runOn(host: string, line: string): { result: RunResult; events: MissionEvent[]; echo: string | null } {
+  runOn(host: string, line: string): Moved {
     const result = this.on(host).shell.execute(line);
     this.count(line, result);
+    return this.after(host, result);
+  }
+
+  /** One step of the terminal on `host`: a line, an answer to a question, or time going by. */
+  moveOn(host: string, move: Move): Moved {
+    const result = this.on(host).shell.move(move);
+    if (move.do === 'run') this.typed.set(host, `${this.typed.get(host) ?? ''}${move.line}\n`);
+    // a loop that is still busy: nobody has to look yet
+    if (result.waiting?.kind === 'tick') return { result, events: [], echo: null };
+    if (!result.waiting && !result.more) {
+      this.count(this.typed.get(host) ?? '', result);
+      this.typed.delete(host);
+    }
+    return this.after(host, result);
+  }
+
+  private after(host: string, result: RunResult): Moved {
     const a = this.active();
     // check first: a file that was moved to the right place is progress, not damage
     const events = this.check();
     const now = this.active();
-    const echo = now && now.def === a?.def && this.reaches(host, now.def.machine) ? repairMission(now.def, now.p, this.context(now.def)) : null;
+    // a line that isn't finished may have a file in its hands
+    const echo = !result.waiting && now && now.def === a?.def && this.reaches(host, now.def.machine) ? repairMission(now.def, now.p, this.context(now.def)) : null;
     return { result, events, echo };
   }
 
@@ -318,6 +355,13 @@ export class GameSession {
 
   tick(realMs: number): void {
     this.playMs += realMs;
+    // services and background jobs go on, whether somebody looks or not
+    this.sinceTick += realMs;
+    if (this.sinceTick >= 500) {
+      this.sinceTick = 0;
+      this.machine.tick();
+      for (const s of this.stations.values()) s.machine.tick();
+    }
     const a = this.active();
     if (a) a.p.playedMs += realMs;
   }

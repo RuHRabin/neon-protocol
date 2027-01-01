@@ -11,11 +11,25 @@ import { grep } from './grep';
 import { chgrp, chmod, chown, groups, id, sudo, whoami } from './perms';
 import { hostname, ip, ping } from './network';
 import { scp, ssh, sshKeygen } from './ssh';
+import { bash, bg, bracket, breakLoop, colon, yes, no, continueLoop, dot, evaluate, exec, exportVars, fg, jobs, kill, local, read, returnFrom, setOpts, shift, source, test, unset, wait } from './shell-builtins';
+import { pgrep, pkill, ps, sleep } from './processes';
+import { journalctl, systemctl } from './service';
+import { nano, top } from './screens';
 import { hasPage, helpText, manPage } from './manpages';
+import { TOPICS } from './manpages-system';
 
 /** Whether a command can be run on a machine: builtins always, programs if installed there. */
 export function availableOn(machine: Machine, spec: CommandSpec): boolean {
   return spec.builtin || machine.installed === null || machine.installed.has(spec.name);
+}
+
+/**
+ * Whether help and Tab mention it. Scripts and jobs are part of every bash, so their words work on every
+ * machine; but only machines of the act that teaches them speak about them.
+ */
+export function shownOn(machine: Machine, spec: CommandSpec): boolean {
+  if (!spec.builtin) return availableOn(machine, spec);
+  return spec.act < 5 || machine.installed === null || [...machine.installed].some((n) => (REGISTRY.get(n)?.act ?? 0) >= spec.act);
 }
 
 /** The commands a session can run, as a registry. */
@@ -33,6 +47,10 @@ const help: CommandSpec = {
   run(ctx) {
     const name = ctx.argv[1];
     if (name) {
+      if (TOPICS[name]) {
+        ctx.out(TOPICS[name]);
+        return 0;
+      }
       const spec = REGISTRY.get(name);
       if (!spec || !availableOn(ctx.sh.machine, spec)) {
         ctx.err(`bash: help: no help topics match \`${name}'.  Try \`help help' or \`man -k ${name}' or \`info ${name}'.\n`);
@@ -41,7 +59,7 @@ const help: CommandSpec = {
       ctx.out(helpText(name) || `${spec.usage}\n${spec.summary}\n`);
       return 0;
     }
-    const specs = [...registryFor(ctx.sh.machine).values()].sort((a, b) => (a.name < b.name ? -1 : 1));
+    const specs = [...registryFor(ctx.sh.machine).values()].filter((s) => shownOn(ctx.sh.machine, s)).sort((a, b) => (a.name < b.name ? -1 : 1));
     const w = Math.max(...specs.map((s) => s.name.length));
     ctx.out('Commands available on this terminal:\n\n');
     for (const s of specs) ctx.out(`  ${s.name.padEnd(w)}  ${s.summary}\n`);
@@ -96,7 +114,10 @@ const exit: CommandSpec = {
   },
 };
 
-const ALL: CommandSpec[] = [ls, cd, pwd, cat, echo, mkdir, rmdir, touch, clear, history, help, man, cp, mv, rm, find, grep, chmod, chown, chgrp, whoami, id, groups, sudo, exit, hostname, ip, ping, ssh, scp, sshKeygen];
+const ALL: CommandSpec[] = [
+  ls, cd, pwd, cat, echo, mkdir, rmdir, touch, clear, history, help, man, cp, mv, rm, find, grep, chmod, chown, chgrp, whoami, id, groups, sudo, exit, hostname, ip, ping, ssh, scp, sshKeygen,
+  bash, bg, bracket, breakLoop, colon, yes, no, continueLoop, dot, evaluate, exec, exportVars, fg, jobs, kill, local, read, returnFrom, setOpts, shift, source, test, unset, wait, ps, pgrep, pkill, sleep, systemctl, journalctl, nano, top,
+];
 
 export const REGISTRY: ReadonlyMap<string, CommandSpec> = new Map(ALL.map((c) => [c.name, c]));
 

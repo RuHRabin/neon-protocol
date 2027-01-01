@@ -7,6 +7,10 @@ import { UserDb } from './users';
 import { Vfs, type Cred } from './vfs';
 import { tildify } from './path';
 import type { Network, NetStack } from './network/network';
+import { Processes } from './proc/processes';
+import type { Services } from './service/services';
+import type { Command } from './shell/parser';
+import type { Job } from './shell/jobs';
 import { playKey } from './network/keys';
 
 export interface Clock {
@@ -39,6 +43,9 @@ export class Machine {
   /** Who may use sudo, and for what. Empty: nobody. Part of the machine's image, not of a save. */
   sudoers: readonly SudoRule[] = [];
   readonly vfs: Vfs;
+  readonly procs: Processes;
+  /** Its services and their journal; null: a machine without a service manager. */
+  services: Services | null = null;
   /**
    * Programs installed on this machine (shell builtins are always there). null = every NeonOS
    * command. Each act's machines carry the commands that act teaches: the Hideout's ops
@@ -49,6 +56,10 @@ export class Machine {
   net: NetStack | null = null;
   /** The network it is plugged into. */
   network: Network | null = null;
+  /** When it was switched on. */
+  booted: number;
+  /** Processors and memory (KB), for ps and top. */
+  hardware = { processors: 4, memory: 8_216_166 };
   /** The public key it proves its identity with when someone connects with ssh. */
   hostKey: string;
 
@@ -57,8 +68,21 @@ export class Machine {
     readonly users: UserDb,
     readonly clock: Clock,
   ) {
-    this.vfs = new Vfs(() => clock.now());
+    this.procs = new Processes(() => clock.now(), 800 + ([...hostname].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 4093, 7)));
+    this.vfs = new Vfs(() => this.now());
     this.hostKey = playKey(`host ${hostname}`);
+    this.booted = clock.now() - 3 * 3_600_000;
+    this.procs.get(1)!.started = this.booted;
+  }
+
+  /** The machine's time. A task that catches up lives in its own hour (see Processes). */
+  now(): number {
+    return this.procs.now();
+  }
+
+  /** Lets everything that runs by itself catch up with the clock. */
+  tick(): void {
+    this.procs.run();
   }
 
   cred(uid: number): Cred {
@@ -85,6 +109,23 @@ export class Session {
   gid: number | null = null;
   /** Terminal width in characters (ls lays out columns to fit). */
   columns = 80;
+  /** Names that programs started from here get to see. */
+  readonly exported = new Set<string>();
+  readonly functions = new Map<string, Command>();
+  /** Switches of the shell: e (stop at the first failure), u (unknown variables are errors), x (show every command). */
+  readonly opts = new Set<string>();
+  /** Values that `local` put aside, one map for each function that runs. */
+  readonly locals: Map<string, string | undefined>[] = [];
+  /** Commands running in the background. */
+  readonly jobs: Job[] = [];
+  /** Jobs of scripts that have ended: they go on, and may still print. */
+  readonly strays: Job[] = [];
+  /** Process number of the last one: $!. */
+  lastJob: number | null = null;
+  /** The terminal this session sits at; '' for a service, which has none. */
+  tty = 'tty1';
+  private ownPid: number | null = null;
+  private from: Session | null = null;
 
   constructor(readonly machine: Machine, public uid: number) {
     const user = machine.users.user(uid);
@@ -99,6 +140,18 @@ export class Session {
     this.env.set('HOSTNAME', machine.hostname);
     this.env.set('LANG', 'C.UTF-8');
     this.env.set('TERM', 'xterm-256color');
+    for (const k of this.env.keys()) this.exported.add(k);
+  }
+
+  /** The number of the shell's process: $$. A shell started for one part of a line has its parent's. */
+  get pid(): number {
+    if (this.from) return this.from.pid;
+    return (this.ownPid ??= this.machine.procs.add({ command: '-bash', name: 'bash', uid: this.uid, tty: this.tty, ppid: 1, marks: 's', rss: 5312, vsz: 9264, deaf: [2, 3, 15, 20] }).pid);
+  }
+
+  set pid(n: number) {
+    this.from = null;
+    this.ownPid = n;
   }
 
   /** Plain JSON for save files (history is capped at the last 500 lines). */
@@ -134,10 +187,21 @@ export class Session {
   /** A child process's view: same place, its own copy of the variables, optionally another user (sudo). */
   child(opts: { uid?: number; gid?: number | null; args?: string[] } = {}): Session {
     const s = new Session(this.machine, opts.uid ?? this.uid);
-    if (opts.uid === undefined) for (const [k, v] of this.env) s.env.set(k, v);
+    s.from = this;
+    s.tty = this.tty;
+    if (opts.uid === undefined) {
+      s.env.clear();
+      s.exported.clear();
+      for (const k of this.exported) {
+        const v = this.env.get(k);
+        if (v !== undefined) s.env.set(k, v);
+        s.exported.add(k);
+      }
+    }
     else {
       s.env.set('SUDO_USER', this.user.name);
       s.env.set('SUDO_UID', String(this.uid));
+      s.exported.add('SUDO_USER').add('SUDO_UID');
     }
     s.gid = opts.gid !== undefined ? opts.gid : opts.uid === undefined ? this.gid : null;
     s.cwd = this.cwd;
@@ -152,6 +216,9 @@ export class Session {
     const s = this.child({ args: this.args ?? undefined });
     s.env.clear();
     for (const [k, v] of this.env) s.env.set(k, v);
+    for (const [k, f] of this.functions) s.functions.set(k, f);
+    for (const o of this.opts) s.opts.add(o);
+    s.lastJob = this.lastJob;
     s.history.push(...this.history);
     s.lastExit = this.lastExit;
     return s;

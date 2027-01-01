@@ -167,6 +167,15 @@ to get to one: `notes/day-1.txt` means "inside `notes`, the file `day-1.txt`".
 - **`man` and `help`.** `man ls` shows the manual for `ls` (every option, with examples). `help`
   lists every command on this machine.
 
+### When there is no prompt
+
+Then something is running, or asking you something. The bar at the top names the keys that count.
+
+- **A question** (`Who is there?`): type the answer and press Enter. A command like `cat` without a file waits for your lines, too: **Ctrl+D** says "that was all".
+- **Ctrl+C** stops whatever runs, and gives you the prompt back.
+- **`> ` instead of the prompt** means that the command isn't complete yet: a quote is open, or an `if` waits for its `fi`. Go on typing, or press Ctrl+C. ECHO says so when it happens.
+- **nano and top fill the whole terminal.** Ctrl+X leaves nano, `q` leaves top.
+
 The [Commands](COMMANDS.md) page lists everything NeonOS supports.
 
 ## 6. ECHO's panel, hints and XP
@@ -197,7 +206,7 @@ Open it from the title, the pause menu (**Esc → Codex**) or the operations boa
 | **Commands** | every command you've met: what it does, examples from its manual, the operation that taught it, and your **mastery**: Novice after 1 successful use, Practised after 5, Mastered after 15. Only lines that ran without an error count. |
 | **Lore** | the story so far: entries unlock as you finish operations and read things in the three places |
 | **Record** | rank, XP, time played, the operations and your hints, commands and lore found |
-| **Sandbox** | a practice copy of the ops terminal. Try anything; nothing in it is saved or affects your game. It also has later acts' commands early (`cp`, `mv`, `rm`, `find`, `grep`, `chmod`, `chown`, `id`, `sudo`; type `help`), and a small practice network for `ip`, `ping`, `ssh` and `scp`: `cat /etc/hosts` names its machines, `ssh board` is a good start, and `exit` brings you back. **Esc** returns to the codex. |
+| **Sandbox** | a practice copy of the ops terminal. Try anything; nothing in it is saved or affects your game. It also has every later act's commands early (type `help`), a folder `practice` with scripts and ideas (`cat practice/README.txt`), and a small practice network for `ip`, `ping`, `ssh` and `scp`: `cat /etc/hosts` names its machines, `ssh board` is a good start, and `exit` brings you back. **Esc** returns to the codex. |
 
 ## 8. Saving
 

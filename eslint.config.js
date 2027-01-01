@@ -24,6 +24,8 @@ export default tseslint.config(
         },
       ],
       'no-restricted-globals': ['error', 'window', 'document', 'fetch', 'localStorage', 'XMLHttpRequest', 'WebSocket', 'navigator'],
+      // everything that runs is a generator, also what never has to wait (shell/wait.ts)
+      'require-yield': 'off',
       'no-eval': 'error',
       'no-new-func': 'error',
     },

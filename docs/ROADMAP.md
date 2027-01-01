@@ -8,7 +8,7 @@ Five acts, each with its own place and its own part of Linux. Four are finished.
 | 2 | Abandoned Data Center | copying, moving, deleting, searching (`cp mv rm find grep`), pipes and wildcards | ✅ done |
 | 3 | NEXUS Security Facility | users, groups, permissions (`chmod chown chgrp whoami id groups sudo`) | ✅ done |
 | 4 | Network District | several machines, networking basics (`ping`, `ip`, `ssh`, `scp`, hosts, keys) | ✅ done |
-| 5 | NEXUS Mainframe | processes and services (`ps top kill systemctl journalctl`), shell scripts, the finale | next |
+| 5 | NEXUS Mainframe | processes and services (`ps top kill systemctl journalctl`), shell scripts (`if`, loops, `read`, `nano`), the finale | in progress: the commands are ready, in the codex sandbox |
 
 ## Also planned
 

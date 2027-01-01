@@ -15,8 +15,9 @@ import { isSimError, STRERROR } from '../errors';
 import { basename, dirname, parts } from '../path';
 import { Vfs, byteLength, type Cred } from '../vfs';
 import { Session, type Machine } from '../machine';
-import { cSort, expandWord } from '../shell/expand';
-import { run } from '../shell/exec';
+import { cSort, globText } from '../shell/expand';
+import { runIn } from '../shell/exec';
+import { Input, type Run } from '../shell/wait';
 import { formatIp, parseIp } from '../network/ipv4';
 import { resolveHost } from '../network/hosts';
 import { authorises, fingerprint, keyIn } from '../network/keys';
@@ -241,7 +242,7 @@ export const ssh: CommandSpec = {
   summary: 'work on another machine from here',
   usage: 'ssh [OPTION]... [USER@]HOST [COMMAND]',
   act: 4,
-  run(ctx) {
+  *run(ctx): Run {
     if (ctx.argv[1] === '--help') {
       ctx.out(helpText('ssh'));
       return 0;
@@ -285,17 +286,14 @@ export const ssh: CommandSpec = {
     if (!command && piped === null) {
       const { vfs } = c.machine;
       if (vfs.exists('/etc/motd') && !vfs.isDir('/etc/motd')) ctx.out(vfs.readFile('/etc/motd'));
-      ctx.login!({ session, name: t.host.toLowerCase(), alive: () => c.alive() });
-      return 0;
+      session.tty = 'pts/0';
+      const code = yield { kind: 'login', login: { session, name: t.host.toLowerCase(), alive: () => c.alive() } };
+      return typeof code === 'number' ? code : 0;
     }
-    let exit = 0;
     // one line given as arguments, or a list of lines through the pipe
-    for (const [i, line] of (command ? [command] : piped!.split('\n')).entries()) {
-      const r = run(line, session, registryFor(c.machine), { tty: false, depth: ctx.depth + 1, stdin: command ? piped : '' });
-      for (const e of r.events) ctx[e.stream](e.text.replace(/^bash: /gm, `bash: line ${i + 1}: `));
-      exit = r.exit;
-      if (r.quit !== undefined) break;
-    }
+    c.machine.tick();
+    const io = { stdin: new Input(command ? (piped ?? '') : ''), out: ctx.out, err: ctx.err, isTTY: false };
+    const exit = yield* runIn(session, command || piped!, io, registryFor(c.machine), ctx.depth + 1, 'bash');
     if (tty && command && ctx.isTTY) ctx.err(`Connection to ${t.host.toLowerCase()} closed.\n`);
     return exit;
   },
@@ -479,7 +477,7 @@ export const scp: CommandSpec = {
 
 /** A name on the other machine may hold * and ?: that machine's files decide. */
 function globRemote(p: Place, path: string): string[] {
-  const found = /[*?[]/.test(path) ? expandWord([{ text: path, quote: 'none' }], p.session) : [path];
+  const found = /[*?[]/.test(path) ? globText(path, p.session) : [path];
   return found.filter((f) => p.vfs.exists(Vfs.abs(p.cwd, f), p.cred));
 }
 

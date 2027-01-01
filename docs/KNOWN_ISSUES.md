@@ -31,10 +31,13 @@
 ## The terminal
 
 - **Not every option exists.** What does is checked against bash 5.2, coreutils 9.4, findutils 4.9, grep 3.11, sudo 1.9,
-  iproute2 6.1 and OpenSSH 9.6; the differences are in
+  iproute2 6.1, OpenSSH 9.6, procps 4.0, systemd 255 and nano 7.2; the differences are in
   [COMMANDS](COMMANDS.md).
-- **No questions asked:** `cp -i`, `mv -i` and `rm -i` are refused with an explanation, and `rm` doesn't ask about write-protected files.
-- **Scripts are plain lists of commands.** `if`, loops and functions are not there yet, nor are background jobs and `$(…)`.
+- **`rm` doesn't ask about write-protected files by itself,** only with `-i`.
+- **No aliases, arrays, `!!`, `trap` or `printf`,** and no `sed`, `awk`, `head`, `tail`, `wc`, `sort` or `date` yet.
+- **Processes and services are simulated** and so far only in the codex sandbox. Memory and load are plausible numbers.
+- **The browser keeps Ctrl+W, Ctrl+T and Ctrl+N** for itself: in `nano`, search is F6.
+- **Leaving a terminal ends what runs in it.** Background jobs go on until the page is closed, and are not saved.
 - **sudo never asks for a password and gives no root shell.** Setuid is shown but has no effect.
 - **Sorting puts capitals first** (`C.UTF-8`), as on servers.
 

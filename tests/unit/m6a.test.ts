@@ -87,13 +87,16 @@ describe('cp', () => {
     expect(run(shell, 'cp /home/kestrel/key.txt .').err).toBe("cp: cannot stat '/home/kestrel/key.txt': Permission denied\n");
   });
 
-  it('refuses -i (no keyboard answers) and changes nothing', () => {
+  it('with -i asks, and only a yes overwrites', () => {
     const { m, shell } = world();
-    const r = run(shell, 'cp -i a.txt racks/r02.log');
-    expect(r.exit).toBe(1);
-    expect(r.err).toContain("-i asks a question");
-    expect(r.err).toContain('-n');
+    const r = shell.execute('cp -i a.txt racks/r02.log');
+    expect(r.waiting).toEqual({ kind: 'line' });
+    expect(r.events.map((e) => e.text).join('')).toBe("cp: overwrite 'racks/r02.log'? ");
+    expect(shell.answer('no').exit).toBe(1);
     expect(m.vfs.readFile('/home/operator/racks/r02.log')).toBe('rack 02 online\n');
+    shell.execute('cp -i a.txt racks/r02.log');
+    expect(shell.answer('y').exit).toBe(0);
+    expect(m.vfs.readFile('/home/operator/racks/r02.log')).toBe(m.vfs.readFile('/home/operator/a.txt'));
   });
 });
 
@@ -122,9 +125,13 @@ describe('mv', () => {
     expect(m.vfs.exists('/srv/manifest.txt')).toBe(true);
   });
 
-  it('refuses -i', () => {
-    const { shell } = world();
-    expect(run(shell, 'mv -i a.txt b.txt').exit).toBe(1);
+  it('with -i asks before it replaces something, and not otherwise', () => {
+    const { m, shell } = world();
+    m.vfs.writeFile('/home/operator/b.txt', 'b\n');
+    expect(shell.execute('mv -i a.txt b.txt').waiting).toEqual({ kind: 'line' });
+    expect(shell.answer('n').exit).toBe(1);
+    expect(m.vfs.exists('/home/operator/a.txt')).toBe(true);
+    expect(run(shell, 'mv -i a.txt c.txt').exit).toBe(0);
   });
 });
 
@@ -162,10 +169,16 @@ describe('rm', () => {
     expect(m.vfs.exists('/srv/manifest.txt')).toBe(true);
   });
 
-  it('refuses -i and changes nothing', () => {
+  it('with -i asks, and Ctrl+D or Ctrl+C keep the file', () => {
     const { m, shell } = world();
-    expect(run(shell, 'rm -i a.txt').exit).toBe(1);
+    shell.execute('rm -i a.txt');
+    expect(shell.answer(null).exit).toBe(0);
+    shell.execute('rm -i a.txt');
+    expect(shell.interrupt().exit).toBe(130);
     expect(m.vfs.exists('/home/operator/a.txt')).toBe(true);
+    shell.execute('rm -i a.txt');
+    shell.answer('yes');
+    expect(m.vfs.exists('/home/operator/a.txt')).toBe(false);
   });
 });
 
@@ -214,11 +227,14 @@ describe('grep', () => {
     expect(run(shell, 'grep --colour=always rack racks/r02.log').out).toBe('\x1b[01;31mrack\x1b[0m 02 online\n');
   });
 
-  it('explains that there is no keyboard to read from', () => {
+  it('reads from the keyboard when no file is given', () => {
     const { shell } = world();
-    const r = run(shell, 'grep rack');
-    expect(r.exit).toBe(2);
-    expect(r.err).toContain("reading from the keyboard isn't available here");
+    expect(shell.execute('grep rack').waiting).toEqual({ kind: 'line' });
+    shell.answer('rack 07');
+    shell.answer('nothing');
+    const r = shell.answer(null);
+    expect(r.exit).toBe(0);
+    expect(r.events.map((e) => e.text).join('')).toMatch(/rack.* 07\n$/);
   });
 
   it('reads files as their owner allows', () => {

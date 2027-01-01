@@ -20,7 +20,7 @@ import type { GameSession } from './game-session';
 import type { UiSound } from '../engine/ui-sound';
 import type { MissionEvent } from '../game/missions/types';
 import { HINT_COST, shownHints } from '../game/missions/engine';
-import { currentCard, reactiveTip, NUDGE_AFTER } from '../game/tutorial';
+import { currentCard, reactiveTip, stallTip, NUDGE_AFTER } from '../game/tutorial';
 import { TerminalView } from '../ui/terminal/terminal-view';
 import { EchoPanel } from '../ui/terminal/echo-panel';
 import { Briefing } from '../ui/briefing';
@@ -192,13 +192,14 @@ export class MissionFlow {
       sound: { key: () => this.sound.key(), enter: () => this.sound.enter(), error: () => this.sound.error() },
       fontSize: this.termFont,
       onFontSize: (px) => this.onFontSize(px),
-      run: (line) => {
-        const { result, events, echo } = this.game.runOn(host, line);
+      drive: (move) => {
+        const { result, events, echo } = this.game.moveOn(host, move);
         this.ran = true;
         this.onEvents(events);
         if (echo) this.notices.push(`// ECHO: ${echo}`);
         return result;
       },
+      onStall: (why, line) => this.setTip(stallTip(why, line)),
       afterRun: (line, result) => {
         for (const n of this.notices.splice(0)) this.terminal?.notice(n);
         const stderr = result.events.filter((e) => e.stream === 'err').map((e) => e.text).join('');

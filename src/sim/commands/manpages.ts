@@ -4,6 +4,8 @@
  * Options listed here are exactly the ones NeonOS supports.
  */
 
+import { SYSTEM_PAGES } from './manpages-system';
+
 export interface Page {
   name: string;
   synopsis: string;
@@ -15,6 +17,7 @@ export interface Page {
 }
 
 const PAGES: Record<string, Page> = {
+  ...SYSTEM_PAGES,
   ls: {
     name: 'ls - list directory contents',
     synopsis: 'ls [OPTION]... [FILE]...',
@@ -66,7 +69,7 @@ const PAGES: Record<string, Page> = {
       ['cat -n /etc/motd', 'show a file with line numbers'],
     ],
     seeAlso: ['ls'],
-    notes: 'NeonOS terminals have no keyboard input stream, so "cat" alone reports an error instead of waiting.',
+    notes: 'With no FILE and no pipe, cat repeats what you type, line by line, until you press Ctrl+D on an empty line. "cat > notes.txt" writes it into a file.',
   },
   echo: {
     name: 'echo - print a line of text (shell builtin)',
@@ -151,6 +154,7 @@ const PAGES: Record<string, Page> = {
       'Directories are only copied with -r.',
     options: [
       ['-r, -R, --recursive', 'copy directories, and everything inside them'],
+      ['-i, --interactive', 'ask before overwriting a file'],
       ['-n, --no-clobber', 'never overwrite a file that is already there'],
       ['-v, --verbose', "print each copy as it happens ('a' -> 'b')"],
       ['-f, --force', 'overwrite (the default; cancels -n)'],
@@ -162,7 +166,6 @@ const PAGES: Record<string, Page> = {
       ['cp *.log archive/', 'copy every file ending in .log into archive'],
     ],
     seeAlso: ['mv', 'rm', 'ls'],
-    notes: "Real cp can ask before overwriting (-i). NeonOS terminals can't answer questions, so use -n instead.",
   },
   mv: {
     name: 'mv - move or rename files and directories',
@@ -172,6 +175,7 @@ const PAGES: Record<string, Page> = {
       'Nothing is copied: the file itself moves, with its contents, owner and times. ' +
       'Moving onto a file that already exists replaces it, without asking.',
     options: [
+      ['-i, --interactive', 'ask before replacing a file'],
       ['-n, --no-clobber', 'never replace a file that is already there'],
       ['-v, --verbose', "print each move as it happens (renamed 'a' -> 'b')"],
       ['-f, --force', 'replace (the default; cancels -n)'],
@@ -182,7 +186,6 @@ const PAGES: Record<string, Page> = {
       ['mv racks/r0* archive/', 'move several things at once with a wildcard'],
     ],
     seeAlso: ['cp', 'rm'],
-    notes: "Real mv can ask before replacing (-i). NeonOS terminals can't answer questions, so use -n instead.",
   },
   rm: {
     name: 'rm - remove files or directories',
@@ -194,7 +197,8 @@ const PAGES: Record<string, Page> = {
     options: [
       ['-r, -R, --recursive', 'remove directories and everything inside them'],
       ['-d, --dir', 'remove empty directories (like rmdir)'],
-      ['-f, --force', 'say nothing about files that are not there'],
+      ['-i, --interactive', 'ask before each file'],
+      ['-f, --force', 'say nothing about files that are not there, and never ask'],
       ['-v, --verbose', 'print each thing removed'],
     ],
     examples: [
@@ -205,8 +209,8 @@ const PAGES: Record<string, Page> = {
     ],
     seeAlso: ['rmdir', 'mv', 'ls'],
     notes:
-      "Differences from real rm: NeonOS terminals can't answer questions, so -i is refused and rm doesn't ask before removing " +
-      'write-protected files. A directory you are standing in (or one above it) cannot be removed; cd out of it first.',
+      'Differences from real rm: it only asks with -i, not about write-protected files by itself. ' +
+      'A directory you are standing in (or one above it) cannot be removed; cd out of it first.',
   },
   find: {
     name: 'find - search for files in a directory tree',

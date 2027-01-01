@@ -788,6 +788,20 @@ try {
     await type('LS');
     const tip = await page.textContent('.echo__tip');
     check('M4: ECHO explains a common mistake in plain words', /lower case/.test(tip ?? ''), tip);
+    await type('cat');
+    const waitTip = (await page.textContent('.echo__tip')) ?? '';
+    await page.keyboard.press('Control+c');
+    await type("echo 'hello");
+    const quoteTip = (await page.textContent('.echo__tip')) ?? '';
+    const quotePrompt = await page.textContent('.term.is-open .term__prompt');
+    await page.keyboard.press('Control+c');
+    await page.waitForTimeout(80);
+    const backPrompt = await page.textContent('.term.is-open .term__prompt');
+    check(
+      'M9a: a command that waits and a quote that is still open are explained, and Ctrl+C brings the prompt back',
+      /cat was given no file.*Ctrl\+C/.test(waitTip) && quotePrompt === '> ' && /single quote/.test(quoteTip) && /operator@null-ops/.test(backPrompt ?? '') && !/quote/.test((await page.textContent('.echo__tip')) ?? '') && (await mission()).current === 0,
+      `${waitTip} | ${quoteTip} | ${backPrompt}`,
+    );
     await type('ls');
     await type('cat README.txt');
     check('M4: reading the README completes objective 1 (and autosaves)', (await mission()).current === 1 && (await G()).game.lastSave?.reason === 'objective complete');
@@ -1122,7 +1136,7 @@ try {
     await page.screenshot({ path: join(OUT, '43-sandbox-m6a.png') });
     check(
       'M6a: the sandbox has cp, mv, rm, find and grep: copy, move, find, coloured grep matches, remove',
-      /cp, mv, rm, find, grep/.test(sandboxOut) && /\.\/sandbox-only\/moved\.txt/.test(m6Out) && /sandbox-only\/moved\.txt:\d+:/.test(m6Out) && /README\.txt:\d+:/.test(m6Out) &&
+      /Every command works here/.test(sandboxOut) && /\.\/sandbox-only\/moved\.txt/.test(m6Out) && /sandbox-only\/moved\.txt:\d+:/.test(m6Out) && /README\.txt:\d+:/.test(m6Out) &&
         /removed directory 'sandbox-only'/.test(m6Out) && /grep: notes\/nope\.txt: No such file or directory/.test(m6Out) && hits.includes('STEPS'),
       `${hits.join(',')} | ${m6Out.slice(0, 260)}`,
     );
@@ -1172,6 +1186,91 @@ try {
       /port 22: Connection refused/.test(m8Out) && /Destination Net Unreachable/.test(m8Out) && /hostname.*yard-cam$/s.test(m8Out.trim()),
       m8Out.slice(-300),
     );
+    // M9a: scripts that ask and wait, unfinished commands, Ctrl+C, services, top and nano
+    await type('clear');
+    const termText = () => page.textContent('.term.is-open .term__output');
+    const rows = () => page.$$eval('.term.is-open .term__row', (els) => els.map((e) => e.textContent));
+    await type('cd practice');
+    await type('./hello.sh');
+    const asked = await promptNow();
+    await type('Ada');
+    await type('for i in 1 2; do');
+    const second = await promptNow();
+    await type('echo "round $i"; sleep 0.3');
+    await type('done');
+    const running = await promptNow();
+    const hintsNow = await page.textContent('.term.is-open .term__hints');
+    await page.waitForFunction(() => /\$ $/.test(document.querySelector('.term.is-open .term__prompt').textContent), null, { timeout: 5000 });
+    await page.screenshot({ path: join(OUT, '43e-sandbox-m9a-script.png') });
+    const scriptOut = (await termText()) ?? '';
+    check(
+      'M9a: a script asks a question, a loop goes over several lines with the prompt "> ", and sleeps while the terminal waits',
+      asked === 'Who is there? ' && /Who is there\? Ada\s*Hello, Ada\. You are on null-ops\./.test(scriptOut) && second === '> ' && running === '' && /Ctrl\+C/.test(hintsNow ?? '') && /round 1\s*round 2/.test(scriptOut),
+      `${asked} | ${second} | ${running} | ${hintsNow} | ${scriptOut.slice(-200)}`,
+    );
+    await type("read -n 1 -p 'y/n? ' k; echo [$k]");
+    await page.keyboard.type('y');
+    await type("read -s -p 'word: ' p; echo [$p]");
+    await page.keyboard.type('open');
+    const hidden = await page.evaluate(() => getComputedStyle(document.activeElement).color);
+    await page.keyboard.press('Enter');
+    await type("read -t 0.4 -p 'quick: ' q; echo [$q] $?");
+    await page.waitForTimeout(700);
+    const short = (await termText()) ?? '';
+    check(
+      'M9a: read takes one key, hides a word, and gives up in time, each on the line it asked on',
+      /y\/n\? y\[y\]/.test(short) && /word: \[open\]/.test(short) && hidden === 'rgba(0, 0, 0, 0)' && /quick: \[\] 142/.test(short),
+      `${hidden} · ${short.slice(-170)}`,
+    );
+    await type('while true; do echo busy; done');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Control+c');
+    await type('echo "status $?"');
+    const stopped = (await termText()) ?? '';
+    const lineCount = await page.$$eval('.term.is-open .term__output > div', (els) => els.length);
+    check('M9a: Ctrl+C stops a loop that never ends, and the page stays usable', /\^C.*status 130/s.test(stopped) && lineCount <= 2000, `${lineCount} lines · ${stopped.slice(-80)}`);
+    await type('clear');
+    await type('systemctl --failed');
+    await type('sudo journalctl -u kettle');
+    const why = (await termText()) ?? '';
+    await page.screenshot({ path: join(OUT, '43f-sandbox-m9a-services.png') });
+    await type('nano kettle.conf');
+    await page.waitForSelector('.term.is-app .term__row');
+    for (const k of ['ArrowDown', 'End', 'Backspace', 'Backspace']) await page.keyboard.press(k);
+    await page.keyboard.type('yes');
+    const editing = await rows();
+    await page.screenshot({ path: join(OUT, '43g-sandbox-m9a-nano.png') });
+    await page.keyboard.press('Control+o');
+    await page.keyboard.press('Enter');
+    const wrote = (await rows()).join('\n');
+    await page.keyboard.press('Control+x');
+    await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 3000 });
+    await type('sudo systemctl start kettle; systemctl is-active kettle');
+    const boiling = (await termText()) ?? '';
+    check(
+      'M9a: the journal says why a service failed, nano mends its file, and the service starts',
+      /kettle\.service loaded failed failed/.test(why) && /water=no/.test(why) && editing.includes('water=yes ') && /Wrote 3 lines/.test(wrote) && /active$/.test(boiling.trim()) && !/inactive$/.test(boiling.trim()),
+      `${editing.slice(0, 4).join(' / ')} | ${wrote.match(/\[ .* \]/)?.[0]} | ${boiling.slice(-60)}`,
+    );
+    await type('top');
+    await page.waitForSelector('.term.is-app .term__row');
+    const top1 = await rows();
+    await page.screenshot({ path: join(OUT, '43h-sandbox-m9a-top.png') });
+    const fits = await page.evaluate(() => {
+      const app = document.querySelector('.term__app').getBoundingClientRect();
+      return [...document.querySelectorAll('.term__row')].every((r) => r.getBoundingClientRect().bottom <= app.bottom + 1);
+    });
+    await page.keyboard.press('q');
+    await type('sudo pkill moth; pgrep moth; sleep 2.5; pgrep moth');
+    await page.waitForFunction(() => /\$ $/.test(document.querySelector('.term.is-open .term__prompt').textContent), null, { timeout: 6000 });
+    const cameBack = ((await termText()) ?? '').trim();
+    await type('sudo systemctl stop moth; pgrep moth; echo "gone: $?"');
+    check(
+      'M9a: top shows the busiest process first and fits the screen; a killed service comes back, a stopped one does not',
+      /^top - /.test(top1[0] ?? '') && /moth/.test(top1[7] ?? '') && fits && /pgrep moth\s*\d+$/.test(cameBack) && /gone: 1/.test((await termText()) ?? ''),
+      `${top1[7]} | fits ${fits} | ${cameBack.slice(-60)}`,
+    );
+    await type('cd');
     await type('ssh board');
     await page.keyboard.press('Control+d');
     const afterD = await promptNow();

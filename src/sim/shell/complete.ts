@@ -8,6 +8,7 @@ import { Vfs } from '../vfs';
 import { cSort } from './expand';
 import { hostEntries } from '../network/hosts';
 import type { Registry } from './exec';
+import { shownOn } from '../commands/index';
 
 export interface Completion {
   /** Replace line[from, cursor) with `text`. */
@@ -35,7 +36,7 @@ export function complete(line: string, cursor: number, sh: Session, registry: Re
   let base = '';
 
   if ((firstWord || (afterSudo && registry.has('sudo'))) && !word.includes('/')) {
-    candidates = [...registry.keys()].filter((n) => n.startsWith(word)).sort(cSort).map((n) => `${n} `);
+    candidates = [...registry.values()].filter((s) => shownOn(sh.machine, s)).map((s) => s.name).filter((n) => n.startsWith(word)).sort(cSort).map((n) => `${n} `);
   } else {
     dirsOnly = cmdName === 'cd';
     const slash = word.lastIndexOf('/');

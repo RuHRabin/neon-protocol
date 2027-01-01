@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.20
+
+- The last act's commands, to try in the codex sandbox: `ps`, `top`, `pgrep`, `pkill`, `kill`, `systemctl`, `journalctl`, `nano` and `sleep`. The sandbox has scripts to change, a service that
+  failed and one that comes back when it is killed: `cat practice/README.txt`.
+- The shell knows `if`, `case`, loops, functions, `read`, `[ ]`, `$( )`, `$(( ))`, here-documents and background jobs, and `true` and `false` (#2).
+- Commands can wait and ask. The prompt becomes `> ` while a command isn't complete, Ctrl+C stops what runs, Ctrl+D ends the input. `cat` without a file reads the keyboard, and `rm -i`, `cp -i` and
+  `mv -i` really ask.
+- Several lines can be pasted into the terminal at once.
+- Scripts only get exported variables, as in bash.
+- Checked against bash 5.2, procps 4.0, systemd 255 and nano 7.2: 723 more recorded commands and 227 screens.
+
 ## 0.0.19
 
 - The Network District's five operations: `ping`, `ip`, `ssh`, `scp` and keys, from one machine to the next. The act has its ending, and the street its lamps back.

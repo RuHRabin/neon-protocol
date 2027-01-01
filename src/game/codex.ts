@@ -23,6 +23,9 @@ export function masteryFor(uses: number): { level: number; title: string; next: 
  * `known` count. A rough reading of the line is enough here: quotes are respected, and anything
  * the shell would reject simply adds nothing (the line also has to succeed to be counted).
  */
+/** Words of the shell's language: what follows them is a command. */
+const KEYWORDS = new Set(['if', 'then', 'elif', 'else', 'while', 'until', 'do', '!', '{', '(', 'time']);
+
 export function commandsIn(line: string, known: ReadonlySet<string>): string[] {
   const out: string[] = [];
   let word = '';
@@ -39,6 +42,10 @@ export function commandsIn(line: string, known: ReadonlySet<string>): string[] {
     }
     if (skip && word) {
       skip = false;
+      word = '';
+      return;
+    }
+    if (atStart && KEYWORDS.has(word)) {
       word = '';
       return;
     }
@@ -61,7 +68,7 @@ export function commandsIn(line: string, known: ReadonlySet<string>): string[] {
     }
     if (c === "'" || c === '"') quote = c;
     else if (c === ' ' || c === '\t') flush();
-    else if (c === '|' || c === ';' || c === '&') {
+    else if (c === '|' || c === ';' || c === '&' || c === '\n') {
       flush();
       atStart = true;
       afterSudo = skip = false;
@@ -70,7 +77,7 @@ export function commandsIn(line: string, known: ReadonlySet<string>): string[] {
       // the redirection's target is a file name, not a command
       while (line[i + 1] === '>' || line[i + 1] === ' ') i++;
       let j = i + 1;
-      while (j < line.length && !' |;&<>'.includes(line[j]!)) j++;
+      while (j < line.length && !' |;&<>\n'.includes(line[j]!)) j++;
       i = j - 1;
     } else word += c;
   }

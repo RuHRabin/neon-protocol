@@ -1,0 +1,32 @@
+{
+ "_about": "Users, programs and unit files for the systemctl and journalctl cases. gen-services.mjs builds them for a real systemd, neonos-services.test.ts in NeonOS.",
+ "hostname": "s9-core",
+ "users": [
+  { "name": "tech", "uid": 1000, "gid": 1000, "home": "/home/tech" },
+  { "name": "ops", "uid": 1001, "gid": 1001, "home": "/home/ops" }
+ ],
+ "groups": [
+  { "name": "tech", "gid": 1000, "members": [] },
+  { "name": "ops", "gid": 1001, "members": [] },
+  { "name": "adm", "gid": 4, "members": ["ops"] },
+  { "name": "systemd-journal", "gid": 101, "members": [] }
+ ],
+ "files": {
+  "/srv/heat/run.sh": { "mode": "755", "text": "#!/bin/bash\necho \"reading /srv/heat/config\"\ncat /srv/heat/config || exit 1\nexec sleep 6666\n" },
+  "/srv/heat/once.sh": { "mode": "755", "text": "#!/bin/bash\necho hello from once\necho careful >&2\n" },
+  "/srv/heat/flaky.sh": { "mode": "755", "text": "#!/bin/bash\necho \"trying\"\nexit 3\n" },
+  "/srv/heat/who.sh": { "mode": "755", "text": "#!/bin/bash\necho \"I am $(whoami) in $(pwd)\"\nsleep 5555\n" },
+  "/srv/heat/plain.sh": { "mode": "644", "text": "#!/bin/bash\necho never\n" },
+  "/etc/systemd/system/pump.service": { "text": "[Unit]\nDescription=Water pump controller\n\n[Service]\nExecStart=/usr/bin/sleep 9999\n\n[Install]\nWantedBy=multi-user.target\n" },
+  "/etc/systemd/system/gate.service": { "text": "[Unit]\nDescription=Door controller, sector 9\n\n[Service]\nExecStart=/usr/bin/sleep 8888\nRestart=always\nRestartSec=1\n\n[Install]\nWantedBy=multi-user.target\n" },
+  "/etc/systemd/system/lamps.service": { "text": "[Unit]\nDescription=Street lamps\nRequires=gate.service\nAfter=gate.service\n\n[Service]\nExecStart=/usr/bin/sleep 7777\n\n[Install]\nWantedBy=multi-user.target\n" },
+  "/etc/systemd/system/heat.service": { "text": "[Unit]\nDescription=Heating, tower 2\n\n[Service]\nExecStart=/srv/heat/run.sh\n\n[Install]\nWantedBy=multi-user.target\n" },
+  "/etc/systemd/system/once.service": { "text": "[Unit]\nDescription=Say hello once\n\n[Service]\nType=oneshot\nExecStart=/srv/heat/once.sh\nRemainAfterExit=yes\n" },
+  "/etc/systemd/system/report.service": { "text": "[Unit]\nDescription=Morning report\n\n[Service]\nType=oneshot\nExecStart=/srv/heat/once.sh\n" },
+  "/etc/systemd/system/flaky.service": { "text": "[Unit]\nDescription=Never quite there\nStartLimitBurst=3\n\n[Service]\nExecStart=/srv/heat/flaky.sh\nRestart=on-failure\nRestartSec=100ms\n" },
+  "/etc/systemd/system/who.service": { "text": "[Unit]\nDescription=Runs as tech\n\n[Service]\nUser=tech\nWorkingDirectory=/srv\nExecStart=/srv/heat/who.sh\n" },
+  "/etc/systemd/system/missing.service": { "text": "[Unit]\nDescription=No program\n\n[Service]\nExecStart=/srv/heat/nothing.sh\n" },
+  "/etc/systemd/system/noexec.service": { "text": "[Unit]\nDescription=Program without x\n\n[Service]\nExecStart=/srv/heat/plain.sh\n" },
+  "/etc/systemd/system/empty.service": { "text": "[Unit]\nDescription=Nothing to run\n\n[Service]\nRestart=no\n" }
+ }
+}

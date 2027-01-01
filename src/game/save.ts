@@ -7,7 +7,7 @@
  * message, never half-loaded. Saves stay on the player's device; nothing is uploaded.
  */
 import type { NetSnapshot } from '../sim/network/network';
-import type { SessionSnapshot, VfsSnapshot } from '../sim/index';
+import type { ServicesSnapshot, SessionSnapshot, VfsSnapshot } from '../sim/index';
 import type { MissionProgress } from './missions/types';
 import { parseCodex, type CodexSave } from './codex';
 
@@ -24,6 +24,8 @@ export interface MachineSave {
   session: SessionSnapshot;
   /** Its network cards and roads (M8b); only machines that have any. */
   net?: NetSnapshot;
+  /** Its services and what they wrote in the journal (M9a); only machines with a service manager. */
+  services?: ServicesSnapshot;
 }
 
 export interface SaveData {
