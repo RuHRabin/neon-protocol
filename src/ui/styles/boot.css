@@ -325,6 +325,7 @@
 /* ---- fatal (no WebGL) ---- */
 .fatal {
   position: fixed;
+  z-index: 95;
   left: 50%;
   top: 50%;
   width: min(560px, calc(100vw - 32px));

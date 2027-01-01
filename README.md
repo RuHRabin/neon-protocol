@@ -26,8 +26,8 @@ You walk a first-person, fully lit underground hideout, the dead data center bey
 simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
 the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
 
-> **Status: v0.0.25.** The story can be played from beginning to end: five acts, twenty-five operations, from `pwd` to `systemctl`,
-> and an ending, with achievements and a map, with or without a mouse, with or without a connection. Still to come before a 1.0: a last full test.
+> **Status: v0.0.26, a release candidate.** Everything planned for 1.0 is in: five acts, twenty-five operations, from `pwd` to `systemctl`, an ending, achievements and a map,
+> with or without a mouse, with or without a connection. What is missing is play on real computers: reports are welcome.
 > See [the roadmap](docs/ROADMAP.md).
 
 ---
@@ -244,7 +244,7 @@ npm run check       # type check, lint, unit tests, production build, browser sm
 How the code is organised, how to add a mission or a command, and how a release is checked:
 the [Developer guide](docs/DEVELOPMENT.md).
 
-**Tests:** 2418 unit tests and 467 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+**Tests:** 2422 unit tests and 472 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
 
 ---
 

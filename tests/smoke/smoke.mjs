@@ -14,7 +14,7 @@
  * Note: Chrome here renders WebGL in software (SwiftShader). Screenshots show
  * appearance only. Frame rates measured here say nothing about real hardware.
  */
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
@@ -826,6 +826,7 @@ try {
     await atConsole();
     const directTerm = await page.waitForSelector('.term.is-open', { timeout: 5000 }).then(() => true, () => false);
     check('M4: with a mission running, the console opens the terminal directly', directTerm && !(await page.isVisible('.brief')));
+    await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 5000 }); // it takes the keyboard one frame later
     await type('ls ~');
     const out = (await page.textContent('.term__output')) ?? '';
     await page.keyboard.press('ArrowUp');
@@ -3546,6 +3547,60 @@ try {
     check('M10c: the page runs no foreign script and reaches no other website', blocked.bad === null && blocked.seen.some((x) => x.startsWith('script-src')) && blocked.seen.includes('connect-src'), JSON.stringify(blocked));
     const mine = errors.filter((e) => !/Content Security Policy|violates|ERR_INTERNET_DISCONNECTED|ERR_FAILED|404/.test(e));
     check('M10c: no console errors', mine.length === 0, mine.join(' | '));
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- M10d: the build for itch.io, and a graphics card that gives up
+  {
+    execFileSync('node', ['tools/build/itch.mjs'], { cwd: ROOT, stdio: 'ignore' });
+    const files = spawn('python3', ['-m', 'http.server', '4191', '-d', join(ROOT, 'dist-itch')], { stdio: 'ignore' });
+    const host = createServer((q, r) => {
+      r.setHeader('content-type', 'text/html');
+      r.end('<body style="height:3000px"><iframe src="http://127.0.0.1:4191/index.html?quality=low&debug" allow="autoplay; fullscreen *; gamepad" style="width:1200px;height:680px;border:0"></iframe></body>');
+    });
+    await new Promise((r) => host.listen(4192, r));
+    await new Promise((r) => setTimeout(r, 900));
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    const asked = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('request', (r) => asked.push(r.url()));
+    await page.goto('http://localhost:4192/');
+    const game = page.frameLocator('iframe');
+    await game.locator('.boot__prompt.is-ready').waitFor({ timeout: 40000 });
+    await page.mouse.click(600, 340);
+    await game.locator('.title__menu').waitFor({ state: 'visible', timeout: 90000 });
+    const frame = page.frames().find((f) => f.url().includes('4191'));
+    await frame.waitForFunction(() => window.__NEON__?.screen === 'title', null, { timeout: 60000 });
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    await game.locator('.title__menu >> text=Settings').click();
+    const text = await game.locator('.pm.is-on .pm-offline').textContent();
+    check('M10d: the itch.io build starts in another site\'s frame, and the keys don\'t scroll that page', (await page.evaluate(() => window.scrollY)) === 0 && errors.length === 0, errors.join(' | '));
+    check('M10d: there it offers no offline play, and asks only for its own files', /Not available here/.test(text) && asked.every((u) => /^http:\/\/(?:localhost:4192|127\.0\.0\.1:4191)\//.test(u) || u.startsWith('blob:') || u.startsWith('data:')) && !asked.some((u) => /sw\.js|\?v=/.test(u)), text);
+    await ctx.close();
+    files.kill();
+    host.close();
+  }
+  {
+    const { ctx, page, errors } = await open({ width: 1280, height: 720 }, `${BASE}?scene=hideout&quality=low&debug&new`);
+    await page.waitForFunction(() => window.__NEON__?.explore?.zone && window.__NEON__.game?.flow, null, { timeout: 120000 });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => (window.__lose = document.querySelector('#scene').getContext('webgl2').getExtension('WEBGL_lose_context')).loseContext());
+    const told = await page.waitForSelector('.fatal', { timeout: 5000 }).then((e) => e.textContent(), () => '');
+    const kept = await page.evaluate(() => window.__NEON__.game.lastSave?.reason);
+    await page.screenshot({ path: join(OUT, '230-graphics-lost.png') });
+    await page.evaluate(() => window.__lose.restoreContext());
+    await page.waitForSelector('.fatal', { state: 'detached', timeout: 10000 }).catch(() => undefined);
+    await page.waitForTimeout(800);
+    const back = (await page.$('.fatal')) === null;
+    const f0 = (await hooks(page)).frames;
+    await page.waitForTimeout(600);
+    check('M10d: when the graphics card gives up, the game says so and has saved', /picture usually comes back/.test(told) && kept === 'graphics lost', `${kept}: ${told.slice(0, 60)}`);
+    check('M10d: and goes on when it is back', back && (await hooks(page)).frames > f0);
+    check('M10d: no page errors from that', errors.filter((e) => !/CONTEXT_LOST|context/i.test(e)).length === 0, errors.join(' | '));
     await ctx.close();
   }
 

@@ -209,6 +209,7 @@ export class App {
     this.hooks.preset = this.preset;
 
     window.addEventListener('resize', () => this.onResize());
+    this.watchGraphics(canvas);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.pause();
@@ -1075,7 +1076,7 @@ export class App {
     this.freshWorld = false;
     this.refreshGameHooks();
     this.refreshOpsBoard();
-    if (reason !== 'page closed' && reason !== 'hint' && reason !== 'title' && reason !== 'leaving' && reason !== 'achievement') this.explore.toast(reason === 'manual' ? `Saved to slot ${this.slot}` : 'Progress saved', 'info');
+    if (reason !== 'page closed' && reason !== 'hint' && reason !== 'title' && reason !== 'leaving' && reason !== 'achievement' && reason !== 'graphics lost') this.explore.toast(reason === 'manual' ? `Saved to slot ${this.slot}` : 'Progress saved', 'info');
     return true;
   }
 
@@ -1487,6 +1488,31 @@ export class App {
       this.openTerminal(false);
     });
     return btn;
+  }
+
+  /**
+   * The system can take the graphics card away (too little memory, a driver that restarts). three.js draws everything again
+   * when it comes back; until then there is only black, so say what is going on, and save.
+   */
+  private watchGraphics(canvas: HTMLCanvasElement): void {
+    let note: HTMLElement | null = null;
+    let timer = 0;
+    canvas.addEventListener('webglcontextlost', () => {
+      this.autosave('graphics lost');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const again = h('button', { class: 'np-btn np-btn--primary', type: 'button' }, 'Reload the game');
+        again.addEventListener('click', () => location.reload());
+        note?.remove();
+        note = h('section', { class: 'fatal np-panel', role: 'alert' }, h('h1', {}, 'THE PICTURE IS GONE'), h('p', {}, 'The graphics card has stopped for a moment, often because memory ran low. The picture usually comes back by itself.'), h('p', {}, 'If it doesn’t, reload: your progress is saved. Closing other tabs and the Low quality setting help.'), again);
+        this.host.append(note);
+      }, 700);
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      window.clearTimeout(timer);
+      note?.remove();
+      note = null;
+    });
   }
 
   private showFatal(err: unknown): void {

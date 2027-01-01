@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.26
+
+- A message when the graphics card gives up (often too little memory): the game saves, and goes on when the picture is back.
+- `npm run build:itch` makes a build for itch.io.
+- Tested in WebKit, the engine of Safari, and two layout faults fixed that showed there.
+- A test keeps the licences and credits complete.
+
 ## 0.0.25
 
 - A map (G): the way through the five acts, the floor plan of the place you're in, and the list of what is there. A click on a room takes you there.

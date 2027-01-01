@@ -43,7 +43,7 @@ export class MapView {
 
   constructor(private readonly onRoom: (id: string) => void) {
     const key = (cls: string, text: string) => h('span', {}, h('i', { class: cls }), text);
-    this.root.append(this.canvas, h('div', { class: 'map__key' }, key('is-you', 'you'), key('is-goal', 'next operation'), key('is-thing', 'usable'), key('is-shut', 'shut door')));
+    this.root.append(h('div', { class: 'map__frame' }, this.canvas), h('div', { class: 'map__key' }, key('is-you', 'you'), key('is-goal', 'next operation'), key('is-thing', 'usable'), key('is-shut', 'shut door')));
     this.canvas.addEventListener('click', (e) => {
       const r = this.roomAt(e);
       if (r) this.onRoom(r.id);
