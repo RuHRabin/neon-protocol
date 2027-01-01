@@ -26,8 +26,8 @@ You walk a first-person, fully lit underground hideout, the dead data center bey
 simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
 the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
 
-> **Status: v0.0.22.** The story can be played from beginning to end: five acts, twenty-five operations, from `pwd` to `systemctl`,
-> and an ending. What is still missing is the last polish before a 1.0: achievements, offline play and another look at accessibility.
+> **Status: v0.0.23.** The story can be played from beginning to end: five acts, twenty-five operations, from `pwd` to `systemctl`,
+> and an ending, with twenty-five achievements on the way. Still to come before a 1.0: another look at accessibility, and offline play.
 > See [the roadmap](docs/ROADMAP.md).
 
 ---
@@ -155,7 +155,7 @@ card with examples you can click, plain-words explanations after common mistakes
 of hint.
 
 **The codex** keeps every command you've met (with its manual and your mastery), the story so
-far, your record, and a sandbox terminal for practice.
+far, your record, twenty-five achievements, and a sandbox terminal for practice.
 
 **Everything is made in code**: every sound and the music is synthesized while you play, and every
 texture and screen is drawn in code. Third-party parts are three.js and two open fonts.
@@ -242,7 +242,7 @@ npm run check       # type check, lint, unit tests, production build, browser sm
 How the code is organised, how to add a mission or a command, and how a release is checked:
 the [Developer guide](docs/DEVELOPMENT.md).
 
-**Tests:** 2351 unit tests and 427 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+**Tests:** 2387 unit tests and 440 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
 
 ---
 

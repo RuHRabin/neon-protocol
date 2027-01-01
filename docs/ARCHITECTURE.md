@@ -228,6 +228,8 @@ hideout.glb ─► Hideout (world)        hideout-meta.json ─► parseHideoutM
 - **Codex data is pure** (`app/codex-data.ts`, `game/codex.ts`, `content/hideout/lore.ts`): command
   uses (successful lines only, counted in `GameSession.run`), things read (`onRead`), and the
   missions give everything it shows; it is saved in the save's optional `codex` part.
+- **Achievements** are questions about a `GameSession` (`content/achievements.ts`), asked by `collect()` after each command, before each save and when something is looked at. What is earned goes into the save's list and stays.
+  What no save shows (a pipeline of three, a look at a cake) is a *feat*, noted under the achievement's id.
 - **Transitions** (`ui/transition.ts`) run the swap while the screen is fully covered, so no cut is
   seen; 480 ms of animation (300 ms with reduced motion), plus any loading done in the swap.
 - **Flashlight:** a SpotLight on the camera, added at load and kept at intensity 0 when off: adding

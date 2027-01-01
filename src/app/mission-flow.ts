@@ -43,6 +43,8 @@ export interface FlowHost {
   reacting?(): boolean;
   /** The whole act has just been completed (after the last debrief): the act-complete screen. */
   actComplete?(act: Act): void;
+  /** A command on a terminal has ended. */
+  ranCommand?(): void;
 }
 
 export interface FlowHooks {
@@ -210,6 +212,7 @@ export class MissionFlow {
         let text = tip ?? '';
         if (!text && this.game.active() && this.stuck >= NUDGE_AFTER) text = 'Stuck? The hint button below costs a little bonus XP and never ends the operation.';
         this.setTip(text);
+        this.host.ranCommand?.();
       },
       aside: panel.root,
     });

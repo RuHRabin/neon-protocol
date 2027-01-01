@@ -177,6 +177,7 @@ to the flag in `WORLD_ACTIONS` (`src/app/mission-flow.ts`).
 - **Its words:** label, verb and text in `src/content/hideout/interactables.ts`. If they change as
   the act goes on, add a case to `describeInteractable()` (return `null` to hide it).
 - **Read items** unlock a codex entry when listed in `src/content/hideout/lore.ts`.
+- **An achievement** is one entry in `src/content/achievements.ts`: a title, a text, and how far the player is. Never change an id: saves have them.
 
 ## 8. Add a world reaction
 

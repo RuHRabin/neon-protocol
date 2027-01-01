@@ -249,6 +249,7 @@
   height: min(640px, 92vh);
   transform: translate(-50%, -50%);
   display: none;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   background: rgba(8, 11, 18, 0.96);
   font-family: var(--np-font-mono);
@@ -501,6 +502,20 @@
 }
 .cdx__op.is-locked b {
   color: var(--np-text-faint);
+}
+@media (max-width: 960px) {
+  .cdx__head {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .cdx__tabs {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+  .cdx__title {
+    flex: 1;
+  }
 }
 @media (max-width: 700px) {
   .cdx__body {
@@ -788,4 +803,101 @@
 .np-reduced .epi,
 .np-reduced .epi__card {
   transition: none;
+}
+
+/* ---- achievements: the codex page and the card ---- */
+.cdx__achsum {
+  margin: 0 0 14px;
+  color: var(--np-text-dim);
+}
+.cdx__ach {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cdx__ach li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 2px 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--np-line);
+}
+.cdx__ach li.is-earned {
+  border-color: rgba(77, 255, 166, 0.45);
+  background: rgba(77, 255, 166, 0.05);
+}
+.cdx__ach b {
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--np-text-dim);
+}
+.cdx__ach .is-earned b {
+  color: #fff;
+}
+.cdx__achstate {
+  font-size: 12px;
+  color: var(--np-text-dim);
+}
+.cdx__ach .is-earned .cdx__achstate {
+  color: var(--np-green);
+}
+.cdx__ach p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--np-text-dim);
+}
+.ach-note {
+  position: fixed;
+  top: 78px;
+  right: 22px;
+  z-index: 60;
+  width: min(300px, calc(100vw - 44px));
+  padding: 11px 16px;
+  border: 1px solid rgba(255, 190, 92, 0.6);
+  background: rgba(6, 8, 13, 0.94);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(10px);
+  transition: opacity var(--np-med), transform var(--np-med), visibility var(--np-med);
+}
+.ach-note.is-on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+/* never over the controls card, nor over ECHO's side of a terminal */
+body:has(.hud:not(.is-hidden) .hud-controls.is-on) .ach-note {
+  top: 330px;
+}
+@media (min-width: 901px) {
+  body:has(.term--aside.is-open) .ach-note {
+    top: 62px;
+    right: 352px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ach-note { transition: none; }
+}
+.np-reduced .ach-note { transition: none; }
+.ach-note__kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--np-amber);
+}
+.ach-note b {
+  font-family: var(--np-font-display);
+  font-size: 17px;
+  color: #fff;
+}
+.ach-note__text {
+  color: var(--np-text-dim);
 }

@@ -1,9 +1,10 @@
 /**
  * The codex ("every command learned, with examples, your mastery level and a
- * free sandbox terminal", plus the progress screen). Four pages:
+ * free sandbox terminal", plus the progress screen). Its pages:
  *   Commands — each command met so far: what it does, examples, mastery from successful uses;
  *   Lore     — story entries and the things read in the Hideout, as they unlock;
  *   Record   — missions, XP, rank, hints, time played, commands mastered;
+ *   Achievements — small extras, and how far each one is;
  *   Sandbox  — opens a practice terminal that is never saved.
  * The App builds the data (CodexData) from the game; this file only shows it.
  */
@@ -41,11 +42,24 @@ export interface CodexRecord {
   commandsTotal: number;
   loreFound: number;
   loreTotal: number;
+  achievements: number;
+  achievementsTotal: number;
+}
+
+export interface CodexAchievement {
+  id: string;
+  title: string;
+  text: string;
+  earned: boolean;
+  /** How far it is: 12 of 25. */
+  now: number;
+  goal: number;
 }
 
 export interface CodexData {
   commands: CodexCommand[];
   lore: CodexLore[];
+  achievements: CodexAchievement[];
   record: CodexRecord;
 }
 
@@ -55,7 +69,8 @@ export interface CodexActions {
   onMove(): void;
 }
 
-export type CodexTab = 'commands' | 'lore' | 'record';
+export type CodexTab = 'commands' | 'lore' | 'record' | 'achievements';
+const TABS: readonly CodexTab[] = ['commands', 'lore', 'record', 'achievements'];
 
 export class Codex {
   readonly root: HTMLElement;
@@ -73,7 +88,7 @@ export class Codex {
       b.addEventListener('click', () => this.show(id));
       return b;
     };
-    this.tabs = { commands: tab('commands', 'Commands'), lore: tab('lore', 'Lore'), record: tab('record', 'Record') };
+    this.tabs = { commands: tab('commands', 'Commands'), lore: tab('lore', 'Lore'), record: tab('record', 'Record'), achievements: tab('achievements', 'Achievements') };
     const sandbox = h('button', { class: 'cdx__tab cdx__tab--action', type: 'button' }, 'Sandbox ▸');
     sandbox.title = 'A practice terminal: try anything, nothing is saved';
     sandbox.addEventListener('click', () => actions.onSandbox());
@@ -85,7 +100,7 @@ export class Codex {
     this.root = h(
       'section',
       { class: 'cdx np-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Codex' },
-      h('header', { class: 'cdx__head' }, h('h2', { class: 'cdx__title' }, 'Codex'), h('nav', { class: 'cdx__tabs', role: 'tablist' }, this.tabs.commands, this.tabs.lore, this.tabs.record, sandbox), close),
+      h('header', { class: 'cdx__head' }, h('h2', { class: 'cdx__title' }, 'Codex'), h('nav', { class: 'cdx__tabs', role: 'tablist' }, ...TABS.map((t) => this.tabs[t]), sandbox), close),
       h('div', { class: 'cdx__body' }, this.list, this.detail, this.record),
     );
     menuNav(this.list, () => actions.onMove());
@@ -96,9 +111,8 @@ export class Codex {
         actions.onClose();
       } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         if ((e.target as HTMLElement).closest('.cdx__tabs')) {
-          const order: CodexTab[] = ['commands', 'lore', 'record'];
-          const i = order.indexOf(this.tab);
-          this.show(order[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]!);
+          const i = TABS.indexOf(this.tab);
+          this.show(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]!);
           this.tabs[this.tab].focus();
           actions.onMove();
         }
@@ -134,13 +148,15 @@ export class Codex {
     }
     const d = this.data;
     if (!d) return;
-    const isRecord = tab === 'record';
-    this.list.hidden = isRecord;
-    this.detail.hidden = isRecord;
-    this.record.hidden = !isRecord;
-    if (isRecord) {
-      this.renderRecord(d.record);
-      this.tabs.record.focus();
+    const wide = tab === 'record' || tab === 'achievements';
+    this.list.hidden = wide;
+    this.detail.hidden = wide;
+    this.record.hidden = !wide;
+    if (wide) {
+      if (tab === 'record') this.renderRecord(d.record);
+      else this.renderAchievements(d.achievements);
+      this.record.scrollTop = 0;
+      this.tabs[tab].focus();
       return;
     }
     if (tab === 'commands') this.renderCommands(d.commands);
@@ -219,6 +235,26 @@ export class Codex {
     this.detail.replaceChildren(h('div', { class: 'cdx__group' }, l.group), h('h3', { class: 'cdx__h' }, l.title), ...l.body.map((p) => h('p', {}, p)));
   }
 
+  private renderAchievements(list: CodexAchievement[]): void {
+    const earned = list.filter((a) => a.earned).length;
+    this.record.replaceChildren(
+      h('p', { class: 'cdx__achsum' }, `${earned} of ${list.length} earned. They’re extras: nothing in the story depends on them, and hints are there to be used.`),
+      h(
+        'ul',
+        { class: 'cdx__ach' },
+        ...list.map((a) =>
+          h(
+            'li',
+            { class: a.earned ? 'is-earned' : '', 'data-id': a.id },
+            h('b', {}, a.title),
+            h('span', { class: 'cdx__achstate' }, a.earned ? '✓ Earned' : a.goal > 1 ? `${a.now} of ${a.goal}` : 'Not yet'),
+            h('p', {}, a.text),
+          ),
+        ),
+      ),
+    );
+  }
+
   private renderRecord(r: CodexRecord): void {
     const mins = Math.round(r.playMs / 60000);
     const time = mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`;
@@ -233,6 +269,7 @@ export class Codex {
         stat('Time played', time),
         stat('Commands', `${r.commandsMet} of ${r.commandsTotal} met · ${r.commandsMastered} mastered`),
         stat('Lore', `${r.loreFound} of ${r.loreTotal} found`),
+        stat('Achievements', `${r.achievements} of ${r.achievementsTotal}`),
       ),
       ...r.missions.flatMap((m, i) => [
         ...(m.actId !== r.missions[i - 1]?.actId ? [h('h3', { class: 'cdx__h4' }, `Operations — ${m.actName}`)] : []),

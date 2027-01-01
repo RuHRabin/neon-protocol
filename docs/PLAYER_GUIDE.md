@@ -224,6 +224,7 @@ Open it from the title, the pause menu (**Esc → Codex**) or the operations boa
 | **Commands** | every command you've met: what it does, examples from its manual, the operation that taught it, and your **mastery**: Novice after 1 successful use, Practised after 5, Mastered after 15. Only lines that ran without an error count. |
 | **Lore** | the story so far: entries unlock as you finish operations and read things in the places you visit |
 | **Record** | rank, XP, time played, the operations and your hints, commands and lore found |
+| **Achievements** | twenty-five extras, and how far you are with each. Some are secret. Nothing in the story depends on them |
 | **Sandbox** | a practice copy of the ops terminal. Try anything; nothing in it is saved or affects your game. It also has every later act's commands early (type `help`), a folder `practice` with scripts and ideas (`cat practice/README.txt`), and a small practice network for `ip`, `ping`, `ssh` and `scp`: `cat /etc/hosts` names its machines, `ssh board` is a good start, and `exit` brings you back. **Esc** returns to the codex. |
 
 ## 8. Saving

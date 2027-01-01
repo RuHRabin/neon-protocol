@@ -46,6 +46,8 @@ export interface SaveData {
   machines: Record<string, MachineSave>;
   /** Codex data: command uses and items read. Optional: older saves have none. */
   codex?: CodexSave;
+  /** Achievements earned, by id. Optional: saves before v0.0.23 have none. */
+  achievements?: string[];
 }
 
 export interface SlotSummary {
@@ -98,6 +100,7 @@ export function parseSave(text: string): SaveData {
     missions: o.missions as Record<string, MissionProgress>,
     machines: o.machines as Record<string, MachineSave>,
     codex: parseCodex(o.codex),
+    achievements: Array.isArray(o.achievements) ? o.achievements.filter((x): x is string => typeof x === 'string' && /^[a-z0-9-]{1,32}$/.test(x)).slice(0, 100) : [],
   };
 }
 

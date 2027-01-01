@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.23
+
+- Twenty-five achievements, with a page of their own in the codex. Saves from before get what they have already earned.
+- Uses of `ssh-keygen` are no longer forgotten when a game is loaded.
+- The codex fits into narrow windows.
+
 ## 0.0.22
 
 - The Mainframe's five operations: processes and signals, services, the journal, `nano`, and a script. And the ending. The story can be played from beginning to end now.
