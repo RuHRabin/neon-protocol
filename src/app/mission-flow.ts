@@ -63,6 +63,7 @@ export const WORLD_ACTIONS: Readonly<Record<string, string>> = {
   dc_drive: 'tape-taken', dc_pump: 'valve-closed', dc_vault: 'relay-taken',
   sf_auth_console: 'ring-taken',
   nd_swan: 'swan-unfolded',
+  mf_boxes: 'wire-in', mf_heart: 'came-in',
 };
 
 /** Where each machine's terminal stands, for "go there" lines. */
@@ -73,7 +74,7 @@ const PLACE: Readonly<Record<string, string>> = {
   'nx-front': 'the front desk in the tower’s lobby', 'nx-ops': 'the caretaker’s desk in operations', 'nx-07': 'the old computer in Room 07', 'nx-core': 'the console at the core',
 };
 /** How long each reaction plays before the debrief comes up (seconds). */
-const REACTION_SECONDS: Readonly<Record<string, number>> = { 'power-on': 6.5, 'hatch-open': 4.5, 'evidence-out': 2.5, 'relay-ours': 7, 'ring-ours': 7, 'good-morning': 6 };
+const REACTION_SECONDS: Readonly<Record<string, number>> = { 'power-on': 6.5, 'hatch-open': 4.5, 'evidence-out': 2.5, 'relay-ours': 7, 'ring-ours': 7, 'good-morning': 6, 'tower-morning': 11.5 };
 
 export class MissionFlow {
   private terminals = new Map<string, { view: TerminalView; panel: EchoPanel }>();
@@ -385,7 +386,7 @@ export class MissionFlow {
     const obj = a.def.objectives[a.p.current];
     this.panel.render({
       awake: this.awake,
-      mission: { act: a.def.machine === this.host_ ? a.def.act : `${a.def.act} · at ${PLACE[a.def.machine] ?? a.def.machine}`, title: a.def.title, objectives: a.def.objectives.map((o, i) => ({ text: o.text, state: i < a.p.current ? 'done' : i === a.p.current ? 'current' : 'todo' })) },
+      mission: { act: a.def.machine === this.host_ || a.def.also?.includes(this.host_) ? a.def.act : `${a.def.act} · at ${PLACE[a.def.machine] ?? a.def.machine}`, title: a.def.title, objectives: a.def.objectives.map((o, i) => ({ text: o.text, state: i < a.p.current ? 'done' : i === a.p.current ? 'current' : 'todo' })) },
       card: currentCard(a.def, a.p),
       hints: shownHints(a.def, a.p),
       hintsLeft: obj ? 3 - (a.p.hints[obj.id] ?? 0) : 0,
@@ -399,15 +400,17 @@ export class MissionFlow {
     const next = this.game.nextAvailable();
     const hideoutDone = ACTS[0]!.missions.every((m) => this.game.missions.get(m.id)?.status === 'complete');
     const lines: string[] = [];
-    if (!next) lines.push(this.game.location === 'mainframe' ? 'No operation here yet: the last act is still being built. Until then, look around. Every machine in this building answers you.' : 'Every operation there is so far is complete. The way up to the towers is open, past the barrier at the junction. What you’ll do there is still being built. Every machine you’ve used is yours to practise on.');
+    if (!next) lines.push('Every operation is complete. WREN is at the door, and every machine you’ve used is yours to practise on.');
     else if (next.machine === this.host_) lines.push('No operation running.', `${next.briefing.from} has the next one ready: “${next.title}”. Leave the terminal (Esc) and use it again to hear it.`);
     else {
       if (this.host_ === 'null-ops' && hideoutDone && next.id === ACTS[1]!.missions[0]!.id) lines.push('The Hideout act is complete. The hatch is open.');
       if (this.game.location !== 'security' && next.id === ACTS[2]!.missions[0]!.id) lines.push('The door on the server hall\u2019s east side is open. It leads to the Security Facility.');
       if (this.game.location !== 'network' && next.id === ACTS[3]!.missions[0]!.id) lines.push('The lift at the checkpoint works. It goes up to the Network District.');
+      if (this.game.location !== 'mainframe' && next.id === ACTS[4]!.missions[0]!.id) lines.push('The shutter behind the barrier at the junction is open. Behind it, a lane goes up to the towers.');
       lines.push(`${next.briefing.from} has the next operation ready: “${next.title}”. It starts at ${PLACE[next.machine] ?? next.machine}.`);
     }
     if (this.host_ === 'null-ops') lines.push(hideoutDone ? 'This terminal is yours to practise on. Everything you made is still here: ls /srv/relay/outbox' : 'Look around. Nothing here can break your own computer: this machine is simulated.');
-    return [...lines, ...(STATIONS[this.host_]?.echo ?? [])];
+    const here = STATIONS[this.host_];
+    return [...lines, ...((next ? undefined : here?.after) ?? here?.echo ?? [])];
   }
 }

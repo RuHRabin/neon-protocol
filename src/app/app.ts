@@ -25,6 +25,9 @@ import { SystemCheck, type DiagRow } from '../ui/system-check';
 import { TitleScreen } from '../ui/title-screen';
 import { Codex, type CodexTab } from '../ui/codex';
 import { Credits } from '../ui/credits';
+import { Epilogue } from '../ui/epilogue';
+import { epilogue } from '../content/epilogue';
+import { saidToWarden } from '../content/mainframe/missions/not-any-more';
 import { Intro } from '../ui/intro';
 import { ActComplete } from '../ui/act-complete';
 import { transition } from '../ui/transition';
@@ -110,6 +113,7 @@ export class App {
   /** True from a Continue / New game press until the title shows again: further presses are ignored. */
   private leavingTitle = false;
   private actScreen: ActComplete | null = null;
+  private ending: Epilogue | null = null;
   /** The world loaded for the title shows a game with no save yet (a new game can start in place). */
   private freshWorld = false;
   private settings: Settings = loadSettings();
@@ -501,8 +505,8 @@ export class App {
       this.credits = new Credits(this.host, BUILD_LABEL, () => {
         this.credits?.close();
         this.sound.back();
-        this.title?.focus();
-        this.hooks.screen = 'title';
+        (this.ending ?? this.title)?.focus();
+        this.hooks.screen = this.ending ? 'ending' : 'title';
       });
     }
     this.sound.confirm();
@@ -582,8 +586,41 @@ export class App {
     this.hooks.screen = 'codex';
   }
 
-  /** After an act's last debrief: the act-complete screen. */
+  /** After the last act's: how the game ends. Told by the window in the lobby. Saying hello to the core shows it `again`. */
+  private showEnding(again = false): void {
+    if (!this.game || this.ending) return;
+    this.explore?.setActive(false);
+    const before = this.explore?.stand;
+    this.explore?.standAt(0.9, -17.4, Math.PI + 0.42, 0.15);
+    this.explore?.watch(true);
+    const close = () => {
+      this.ending?.dispose();
+      this.ending = null;
+      this.hooks.screen = null;
+      this.explore?.watch(false);
+      if (again && before) this.explore?.standAt(...before);
+      this.explore?.setActive(true);
+    };
+    const core = this.game.stations.get('nx-core')?.machine;
+    this.ending = new Epilogue(this.host, epilogue(saidToWarden(core)), buildCodexData(this.game).record, {
+      onContinue: () => {
+        close();
+        this.sound.back();
+      },
+      onCodex: () => {
+        close();
+        this.openCodex('record', 'location');
+      },
+      onCredits: () => this.openCredits(),
+      onTurn: () => this.sound.tick(),
+      onMove: () => this.sound.move(),
+    });
+    this.hooks.screen = 'ending';
+  }
+
+  /** After an act's last debrief: the act-complete screen, or the ending. */
   private showActComplete(act: Act): void {
+    if (act === ACTS.at(-1)) return this.showEnding();
     if (!this.game || this.actScreen) return;
     this.explore?.setActive(false);
     this.dimWorld(true);
@@ -613,13 +650,13 @@ export class App {
 
   /** Esc when the focus is outside the open screen (a click on the backdrop): close it anyway. */
   private closeTopModal(): void {
-    if (this.sandbox || this.actScreen || this.fsm.state === 'intro') return; // they handle Esc themselves
+    if (this.sandbox || this.actScreen || (this.ending && !this.credits?.isOpen) || this.fsm.state === 'intro') return; // they handle Esc themselves
     if (this.codex?.isOpen) this.closeCodex();
     else if (this.credits?.isOpen) {
       this.credits.close();
       this.sound.back();
-      this.title?.focus();
-      this.hooks.screen = 'title';
+      (this.ending ?? this.title)?.focus();
+      this.hooks.screen = this.ending ? 'ending' : 'title';
     } else if (this.systemCheck?.isOpen) {
       this.systemCheck.close();
       this.sound.back();
@@ -630,7 +667,7 @@ export class App {
 
   /** A codex, sandbox, credits, system check, act-complete screen or the intro has the keyboard. */
   private modalOpen(): boolean {
-    return !!(this.codex?.isOpen || this.sandbox || this.credits?.isOpen || this.systemCheck?.isOpen || this.actScreen || this.fsm.state === 'intro');
+    return !!(this.codex?.isOpen || this.sandbox || this.credits?.isOpen || this.systemCheck?.isOpen || this.actScreen || this.ending || this.fsm.state === 'intro');
   }
 
   /** Redraws the ops floor's operations board from the game. */
@@ -747,6 +784,7 @@ export class App {
         const to = PASSAGES[item];
         if (to) void this.travel(to);
         else if (item === 'ops_board') this.openCodex('record', 'location');
+        else if (item === 'mf_heart' && game.world.has('tower-morning')) this.showEnding(true);
         else this.flow?.worldAction(item);
       },
       onRead: (item) => {

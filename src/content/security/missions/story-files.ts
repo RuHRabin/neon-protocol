@@ -41,4 +41,9 @@ export function keepText(m: Machine, files: readonly ImageEntry[]): string[] {
   return made;
 }
 
-export const putBack = (made: string[]): string | null => (made.length ? `We still need ${made.map((p) => p.split('/').pop()).join(' and ')}. I kept a copy, and it’s back.` : null);
+export const putBack = (made: string[]): string | null => {
+  const files = made.map((p) => p.split('/').pop()!);
+  if (!files.length) return null;
+  const some = files.length > 3 ? `${files.slice(0, 2).join(', ')} and ${files.length - 2} other things` : files.join(' and ');
+  return `We still need ${some}. I kept a copy, and it’s back.`;
+};

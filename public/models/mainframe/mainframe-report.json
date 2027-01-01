@@ -59,6 +59,38 @@
       "peak": 7.5116,
       "clipped_fraction": 0.0113
     },
+    "Static_mf_lobby:morning": {
+      "res": 1024,
+      "seconds": 1828.0,
+      "denoised": true,
+      "mean": 0.7145,
+      "peak": 35.0956,
+      "clipped_fraction": 0.1496
+    },
+    "Static_mf_ops:morning": {
+      "res": 512,
+      "seconds": 449.7,
+      "denoised": true,
+      "mean": 0.3669,
+      "peak": 7.3707,
+      "clipped_fraction": 0.0108
+    },
+    "Static_mf_hall:morning": {
+      "res": 1024,
+      "seconds": 1442.6,
+      "denoised": true,
+      "mean": 0.2668,
+      "peak": 7.3498,
+      "clipped_fraction": 0.0093
+    },
+    "Static_mf_core:morning": {
+      "res": 512,
+      "seconds": 360.5,
+      "denoised": true,
+      "mean": 0.3367,
+      "peak": 6.6738,
+      "clipped_fraction": 0.0141
+    },
     "Door_mf_gate": {
       "res": 128,
       "seconds": 24.9,
@@ -160,11 +192,11 @@
   "triangles": {
     "static": 23746,
     "doors": 768,
-    "dynamic": 2548
+    "dynamic": 2934
   },
   "colliders": 133,
   "interactables": 38,
   "zones": 7,
-  "glb_bytes": 2375284,
+  "glb_bytes": 2406140,
   "total_seconds": 4515.2
 }

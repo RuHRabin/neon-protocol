@@ -1,6 +1,6 @@
 # Walkthrough
 
-[The Hideout](#operation-1-cold-boot) · [The Data Center](#the-data-center-act) · [The Security Facility](#security-facility-1-nobody-in-particular) · [The Network District](#network-district-1-whos-there)
+[The Hideout](#operation-1-cold-boot) · [The Data Center](#the-data-center-act) · [The Security Facility](#security-facility-1-nobody-in-particular) · [The Network District](#network-district-1-whos-there) · [The Mainframe](#mainframe-1-the-escort)
 
 > **Spoilers.** This page solves every operation. Try the game's own hints first: each objective
 > has three, and the third one gives the exact command. They only cost a little bonus XP.
@@ -460,3 +460,102 @@ $ rm -r from-kestrel
 **"File exists" at step 3?** There is a wrong road already: `sudo ip route replace default via 10.20.8.1`.
 
 **Result:** see for yourself. **The act is complete.** Don't leave without your noodles.
+
+---
+
+## Mainframe 1: The Escort
+
+**At:** the front desk in the lobby (`nx-front`).
+
+1. ```
+   $ ps aux
+   $ echo escort > busiest.txt
+   ```
+   `top` shows it at the top of the list (**q** leaves).
+2. ```
+   $ pkill escort
+   $ pgrep -a escort
+   ```
+   It's still there: a program may ignore a request.
+3. `$ pkill -9 escort`
+4. `$ cat /srv/front/trail.txt`
+
+**Result:** over the door to the machine hall, the eye goes dark.
+
+## Mainframe 2: It Comes Back
+
+**At:** the operations desk (`nx-ops`), left of the lobby.
+
+1. ```
+   $ pkill coffee.sh
+   $ pgrep -a coffee
+   ```
+   A second later it's back, with another number.
+2. `$ systemctl cat coffee` and look for `Restart=always`.
+3. `$ sudo systemctl disable --now coffee`
+4. `$ sudo systemctl enable --now watering`
+
+**"watering" won't stay on?** The coffee machine is still taking the water: step 3 first.
+
+**Result:** the coffee machine stops, and the tree in the lobby gets its half litre.
+
+## Mainframe 3: Reserved
+
+**At:** the console at the core (`nx-core`), at the far end of the machine hall; then the operations desk.
+
+1. ```
+   $ journalctl -u warden -p warning
+   $ echo "row 7" > singer.txt
+   ```
+2. At the operations desk: `$ nano /srv/ops/rows.conf`. Arrow down to `row7=off`, **End**, **Backspace** three times, type `on`. **Ctrl+O**, **Enter**, **Ctrl+X**.
+3. `$ sudo systemctl restart rows`
+4. `$ cat /srv/ops/from-row-7.txt`
+
+**Result:** row 7 lights up, in blue.
+
+## Mainframe 4: Ask Them In
+
+**At:** the old computer in Room 07 (`nx-07`). The door is in the staff kitchen, and the plan doesn't show it.
+
+1. ```
+   $ cd wren
+   $ cat wren.sh
+   ```
+2. `$ ./wren.sh`, and then your name.
+3. `$ nano door.sh`. In the line with "denied", change what stands between the quotes, for example to
+   ```
+       answer="come in, $name. it is raining."
+   ```
+   Whatever you write there, you will hear it again.
+4. ```
+   $ chmod +x door.sh
+   $ ./door.sh
+   ```
+
+**Result:** the computer in the glass case in the lobby wakes up.
+
+## Mainframe 5: Not Any More
+
+**At:** Room 07, then on foot.
+
+1. **Plug in the wire.** Leave the terminal. The boxes are in the same room. Press **E**.
+2. ```
+   $ ssh core
+   $ sudo systemctl disable --now restarts
+   ```
+3. `$ sudo systemctl disable --now warden`. It takes about twelve seconds. Let it finish.
+4. ```
+   $ exit
+   $ scp wren/door.sh core:/srv/wren/
+   ```
+   If you're in the folder `wren`, it's `scp door.sh core:/srv/wren/`.
+5. ```
+   $ ssh core
+   $ sudo systemctl enable --now wren
+   $ cat /srv/wren/answers.txt
+   ```
+6. **Go in.** Through the lobby and the machine hall to the glass, and through the door beside it. Press **E** at the core.
+
+**WARDEN comes back after step 3?** Then `restarts` is still running, or will be tomorrow: `systemctl status restarts`.
+
+**Result:** see for yourself.

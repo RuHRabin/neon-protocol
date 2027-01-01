@@ -8,7 +8,7 @@ npm run bake:hideout       # about 40 minutes on 2 CPU cores
 npm run bake:datacenter    # about 30 minutes
 npm run bake:security      # about 95 minutes with its second light
 npm run bake:network       # about 33 minutes with its second light
-npm run bake:mainframe     # about 75 minutes
+npm run bake:mainframe     # about 130 minutes with its second light
 ```
 
 | File | What it does |

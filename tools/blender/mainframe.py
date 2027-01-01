@@ -100,6 +100,12 @@ def printed(name, size, pos, rot):
     return loc.glass(L.plane(f"sign_{name}", size, pos, S["print"], rot))
 
 
+def late(name, o):
+    """Something that is only there once the story has got to it: the game shows it (mainframe.ts). Not baked."""
+    o.name = f"late_{name}"
+    return loc.glass(o)
+
+
 def mirror(kind, size, pos):
     """A plain box that only exists in the floor's reflection."""
     o = L.box(f"mirror_{kind}_{len(bpy.data.objects)}", size, pos, MIRROR[kind], bevel=0)
@@ -283,6 +289,7 @@ collide(VX, VY, 1.2, 0.95)
 st(L.box("old_case", (0.5, 0.42, 0.13), (VX, VY - 0.05, 0.935), M["paper"], bevel=0.012))
 st(L.box("old_crt", (0.4, 0.38, 0.34), (VX, VY - 0.07, 1.175), M["paper"], bevel=0.025))
 L.plane("screen_dead_old", (0.29, 0.22), (VX, VY + 0.123, 1.19), SC["dead"], NORTH)
+printed("first", (0.28, 0.21), (VX, VY + 0.1245, 1.19), NORTH)  # what it says when it wakes up
 L.box("emit_green_old", (0.014, 0.008, 0.01), (VX + 0.19, VY + 0.165, 0.925), E["green"], bevel=0)
 st(L.box("old_keys", (0.44, 0.16, 0.03), (VX, VY + 0.3, 0.885), M["paper"], bevel=0.006))
 VG = [(VX - 0.53, VY - 0.41), (VX + 0.53, VY - 0.41), (VX + 0.53, VY + 0.41), (VX - 0.53, VY + 0.41)]
@@ -606,6 +613,60 @@ loc.doors.append({"id": "door_mf_core", "objects": DOOR_CORE, "slide": (-1.74, 0
 loc.cur = loc.zones["mf_hall"]
 interact("mf_coredoor", "locked", (0.4, 37.75, 1.2), 0.6)
 interact("mf_glass", "info", (-2.5, 37.7, 1.6), 1.1)
+
+# =====================================================================================
+# WHAT THE STORY ADDS, and the building in the morning (M9c)
+# =====================================================================================
+# the wire Kestrel never plugged in: behind the boxes in Room 07, up to a socket
+late("wire_a", L.cable("w1", [(9.35, 12.95, 0.02), (8.9, 12.72, 0.5), (8.62, 12.66, 1.18)], 0.014, M["rubber"], 8))
+late("wire_b", L.box("w2", (0.1, 0.03, 0.1), (8.62, 12.63, 1.2), M["rubber"], bevel=0))
+late("led_07", L.box("w3", (0.018, 0.012, 0.018), (8.62, 12.655, 1.28), E["cyan"], bevel=0))
+# row 7, left: its line of light and the thin ones over its doors
+y7 = ROWS[6]
+late("row7_strip", L.box("r1", (0.014, 0.05, 1.5), (-RX + 0.012, y7, 1.35), E["cyan"], bevel=0))
+for f in (-1, 1):
+    late(f"row7_front_{f}", L.box(f"r2{f}", (HX - RX - 0.5, 0.012, 0.018), (-(HX + RX) / 2 - 0.1, y7 + f * (RD / 2 + 0.008), RH - 0.1), E["cyan"], bevel=0))
+# a second umbrella, still dripping; and the tree, which was only thirsty
+late("umbrella_a", L.cylinder("u1", 0.034, 0.95, (1.93, 1.14, 0.85), M["rubber"], (-0.1, 0.14, 0), vertices=8))
+late("umbrella_b", L.cylinder("u2", 0.014, 0.16, (2.0, 1.19, 1.38), M["rubber"], (-0.1, 0.14, 0), vertices=6))
+for k, (dx, dy, z, a) in enumerate(((0.3, 0.12, 1.95, 0.4), (-0.22, 0.3, 2.2, 1.7), (0.1, -0.34, 2.35, 2.6), (-0.3, -0.14, 2.0, 3.6), (0.18, 0.28, 2.6, 0.9), (-0.08, 0.1, 2.75, 5.0), (0.34, -0.2, 2.5, 4.2))):
+    late(f"leaf_{k}", L.box(f"lf{k}", (0.1, 0.055, 0.004), (TX + dx, TY + dy, z), M["rubber"], (0.5 - 0.15 * k, 0.35, a), 0))
+
+
+def parts(*names):
+    """Lamps and glowing things whose name begins like this; with a "." at the end: exactly this one."""
+    return [o for o in bpy.data.objects if (o.type == "LIGHT" or o.name.startswith("emit_")) and any(o.name == n[:-1] if n.endswith(".") else o.name.startswith(n) for n in names)]
+
+
+def morning(key, off, softer, k, on):
+    """One room's second bake: some lamps out, some turned down (or up), and new light."""
+    low = []
+    for o in parts(*softer):
+        c = o.copy()
+        c.data = o.data.copy()
+        c.data.energy *= k
+        bpy.context.collection.objects.link(c)
+        low.append(c)
+    for o in low + on:
+        o.hide_render = True
+    gone = parts(*off, *softer)
+    loc.variants.append((key, "morning", low + on, [o for o in gone if o not in low]))
+
+
+SUN = L.srgb("#ffae6e")
+sun = []
+for i in range(7):  # the first light comes in low, through the long window over the door
+    o = L.area_light(f"sun_{i}", (-6.0 + i * 2.0, LY0 + 0.12, 4.75), (rad(66), 0, rad(-14)), SUN, 430, (1.8, 2.0))
+    o.data.spread = rad(38)
+    sun.append(o)
+sun.append(L.area_light("sky", (0, LY0 + 0.15, 4.7), (rad(80), 0, 0), L.srgb("#9fb6e8"), 150, (13.0, 2.0)))
+warm = [L.point_light("core_warm", (*C, 3.3), L.srgb("#ffcf96"), 330, 0.5), L.area_light("core_floor", (*C, 1.25), (rad(180), 0, 0), L.srgb("#ffdcae"), 40, (1.0, 1.0))]
+seven = L.area_light("seven", (-RX + 0.05, y7, 1.35), (0, rad(-90), 0), L.srgb("#bfeeff"), 7, (1.5, 0.05))
+board = L.area_light("board_m", (-19.0, 13.1, 1.9), (0, rad(-90), 0), L.srgb("#cfeaff"), 40, (2.2, 6.0))
+morning("mf_lobby", ("light_emblem", "emit_magenta_emblem"), ("light_hex", "light_lob", "light_col"), 0.3, sun)
+morning("mf_ops", ("light_board",), (), 1, [board])
+morning("mf_hall", ("light_core.", "emit_magenta_core"), ("light_row_", "light_bay", "light_hall"), 0.62, [*warm, seven])
+morning("mf_core", ("light_core.", "emit_magenta_core"), ("light_fin",), 2.2, warm)
 
 loc.bake_all()
 loc.export(

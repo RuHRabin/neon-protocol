@@ -78,14 +78,14 @@ describe('the Network District act', () => {
       }
       expect(Object.keys(m.teach)).toHaveLength(m.objectives.length);
     }
-    expect(new Set(ALL_MISSIONS.map((m) => m.id)).size).toBe(20);
+    expect(new Set(ALL_MISSIONS.map((m) => m.id)).size).toBe(ALL_MISSIONS.length);
     expect(actOf(IDS[2]!).id).toBe('network');
     expect(ACTS[3]!.missions).toBe(NETWORK_MISSIONS);
   });
   it('following only the last hints plays the whole act; the save stays small and reloads', () => {
     const { g, solve } = at(IDS[4]!);
     solve(NETWORK_MISSIONS[4]!);
-    expect(g.nextAvailable()).toBeNull();
+    expect(g.nextAvailable()?.id).toBe(ACTS[4]!.missions[0]!.id);
     for (const f of FLAGS) expect(g.world.has(f), f).toBe(true);
     expect(g.xp).toBe(NETWORK_MISSIONS.reduce((a, m) => a + m.xp.base + m.xp.bonus, 0));
     const text = serializeSave(g.toSave({ x: 0, z: -28, yaw: 0 }, []));
@@ -139,8 +139,8 @@ describe('the Network District act', () => {
     for (const e of ND_LORE) if ('mission' in e.unlock) expect(c.lore.find((x) => x.id === e.id)?.unlocked, e.id).toBe(true);
     expect(c.record.missions.filter((m) => m.actId === 'network')).toHaveLength(5);
   });
-  it('the highest rank still waits for the last act', () => {
-    const best = ALL_MISSIONS.reduce((a, m) => a + m.xp.base + m.xp.bonus, 0);
+  it('the highest rank waits for the last act', () => {
+    const best = ACTS.slice(0, 4).flatMap((a) => a.missions).reduce((a, m) => a + m.xp.base + m.xp.bonus, 0);
     expect(rankFor(best).next).not.toBeNull();
     expect(rankFor(2500).title).toBe('Ghost');
   });

@@ -27,7 +27,7 @@
 - **No jumping.** Collision is a floor plan.
 
 - **Reflections are drawn, not computed:** streaks under signs and lamps on the wet road; lamps, walls and cabinets in the Mainframe's floor. You have no reflection.
-- **The Mainframe has no operations yet,** and the door to its core stays shut.
+- **Nobody is there in person.** Characters speak as text, also at the end.
 
 ## The terminal
 
@@ -39,6 +39,8 @@
 - **Processes and services are simulated.** They are on the Mainframe's machines and in the codex sandbox. Memory and load are plausible numbers.
 - **The browser keeps Ctrl+W, Ctrl+T and Ctrl+N** for itself: in `nano`, search is F6.
 - **Leaving a terminal ends what runs in it.** Background jobs go on until the page is closed, and are not saved.
+- **At the end of the game you may do everything on one machine, and break it.** What the operation needs comes back, the rest doesn't.
+- **Messages to everybody** (as from `wall`) go to the terminals on that machine, not to `ssh HOST COMMAND`.
 - **sudo never asks for a password and gives no root shell.** Setuid is shown but has no effect.
 - **Sorting puts capitals first** (`C.UTF-8`), as on servers.
 

@@ -26,10 +26,9 @@ You walk a first-person, fully lit underground hideout, the dead data center bey
 simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
 the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
 
-> **Status: v0.0.21.** Four of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
-> Data Center**, the **NEXUS Security Facility** and the **Network District**, twenty operations from `pwd` to `ssh`. The last act,
-> the **NEXUS Mainframe**, is being built: you can walk through it and use its machines, its operations
-> come next. See [the roadmap](docs/ROADMAP.md).
+> **Status: v0.0.22.** The story can be played from beginning to end: five acts, twenty-five operations, from `pwd` to `systemctl`,
+> and an ending. What is still missing is the last polish before a 1.0: achievements, offline play and another look at accessibility.
+> See [the roadmap](docs/ROADMAP.md).
 
 ---
 
@@ -107,11 +106,10 @@ and people's rights to find your way around.
 shop, a telephone exchange and Junction 8, all in the rain. Three machines to sit down at and more behind them: go from one to the next with `ssh`,
 send files with `scp`. At the end of the act, somebody switches the street lamps back on: you.
 
-**The NEXUS Mainframe (Act 5, no operations yet)**: a white and gold tower with nobody in it. A lobby with a black mirror of a floor, the operations
-room with its half-eaten birthday cake, a coffee machine that still makes coffee for 214 people, a hall of cabinets, WARDEN's core behind glass, and a room
-that isn't on any plan. Four machines to look into, with processes, services and scripts.
+**The NEXUS Mainframe (Act 5)**: a white and gold tower with nobody in it, where a coffee machine still makes coffee for 214 people. Find the program that follows you, and end it. Find out why some programs come
+back when they're ended. Change one word in a file with `nano`, and one line in a script, and give that script a place where it runs every day. Then go and ask WARDEN to stop.
 
-**Twenty operations**, from "where am I?" to a machine that hears you and can't find the way back:
+**Twenty-five operations**, from "where am I?" to a program that has never been told when it may stop:
 
 | # | Operation | You learn | The world changes |
 | --- | --- | --- | --- |
@@ -135,6 +133,11 @@ that isn't on any plan. Four machines to look into, with processes, services and
 | 18 | Eight Notes | `ip link` with `sudo`, `scp` | every radio on the shelf wakes up |
 | 19 | The Right Key | private and public keys, `ssh -i`, `authorized_keys` | three lines of the junction open |
 | 20 | The Way Back | all of it together, four machines deep: there, and back | the street lamps come on, and a door opens |
+| 21 | The Escort | `ps aux`, `top`, `pkill`, `kill -9` | the eye over the door goes dark |
+| 22 | It Comes Back | `systemctl`: `status`, `cat`, `stop`, `disable`, `enable` | the coffee machine stops, the tree gets its water |
+| 23 | Reserved | `journalctl`, `nano`, settings and restarts | a dark row in the machine hall lights up |
+| 24 | Ask Them In | a script: `read`, `if`, `while`, `chmod +x` | the first computer wakes up under its glass |
+| 25 | Not Any More | all of it together | it gets quiet, and then it is morning |
 
 **NeonOS**: a simulated Linux system written for the game: files, owners and permissions, a
 bash-style shell (quotes, variables, wildcards, pipes, redirection, `&&` `||` `;`), Tab completion,
@@ -239,7 +242,7 @@ npm run check       # type check, lint, unit tests, production build, browser sm
 How the code is organised, how to add a mission or a command, and how a release is checked:
 the [Developer guide](docs/DEVELOPMENT.md).
 
-**Tests:** 2311 unit tests and 385 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+**Tests:** 2351 unit tests and 427 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
 
 ---
 

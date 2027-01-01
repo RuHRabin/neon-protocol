@@ -300,8 +300,11 @@ export class TerminalView {
   private move(m: Move): void {
     window.clearTimeout(this.timer);
     const r = this.opts.drive ? this.opts.drive(m) : this.shell.move(m);
-    if (r.waiting && r.waiting === this.waiting) {
-      this.watch(); // too early
+    if (r.waiting && r.waiting === this.waiting) { // too early; but somebody may have said something meanwhile
+      for (const ev of r.events) this.write(ev.text, ev.stream);
+      this.said.push(...r.events);
+      if (r.events.length) this.scroll();
+      this.watch();
       return;
     }
     // no answer in time: the question stays where it was asked
@@ -348,7 +351,7 @@ export class TerminalView {
       }
       const wait = w.kind === 'sleep' ? Math.max(10, Math.min(LOOK, w.until - this.shell.session.machine.now())) : LOOK;
       this.timer = window.setTimeout(() => this.move({ do: 'wake' }), wait);
-    } else if (this.shell.session.jobs.length || this.shell.session.strays.length) {
+    } else if (this.shell.session.jobs.length || this.shell.session.strays.length || this.shell.session.machine.services) {
       this.timer = window.setTimeout(() => {
         this.look();
         this.watch();

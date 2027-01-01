@@ -68,6 +68,8 @@ export class Services {
   /** While services go on after a load, their first words were said already. */
   private quiet = false;
   private readonly imagePids = new Set<number>();
+  /** Units that were asked to end and are still at it. */
+  private readonly slow = new Set<string>();
 
   constructor(private readonly machine: Machine) {}
 
@@ -313,7 +315,9 @@ export class Services {
       return;
     }
     const failed = !fine && !(s.stopping && e.signal);
+    const late = s.stopping && this.slow.delete(name); // it took its time, and ended by itself
     Object.assign(s, { active: failed ? 'failed' : 'inactive', sub: failed ? 'failed' : 'dead', since: now });
+    if (late) this.note(name, `Stopped ${u ? this.title(u) : name}.`);
   }
 
   private comeBack(name: string): void {
@@ -365,9 +369,11 @@ export class Services {
     if (!this.processes(name).length) done();
     else {
       // it doesn't listen: systemd is patient for a while, then it isn't
+      this.slow.add(name);
       this.machine.procs.later(this.machine.now() + (u?.patience ?? 90_000), () => {
         const left = this.processes(name);
         if (!left.length || !s.stopping) return;
+        this.slow.delete(name);
         this.note(name, `${name}: State 'stop-sigterm' timed out. Killing.`, 4);
         for (const p of left) {
           this.note(name, `${name}: Killing process ${p.pid} (${p.name}) with signal SIGKILL.`, 5);

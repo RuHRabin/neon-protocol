@@ -20,6 +20,33 @@ export const BOARD: readonly (readonly [unit: string, what: string, state: 'runn
   ['restarts', 'brings back what stops', 'running'],
 ];
 
+type Row = readonly [unit: string, what: string, state: 'running' | 'lost' | 'stopped' | 'come in'];
+/** The board as the act goes on: coffee gives way to the tree, then WARDEN stops, and in the morning it lists everybody. */
+export function boardRows(now: string): readonly Row[] {
+  if (now === 'morning') return [
+    ['wren', 'sits by a door and opens it', 'running'],
+    ['watering', 'half a litre, every evening', 'running'],
+    ['rows', '1 to 8. row 7 too', 'running'],
+    ['relay-14', 'sees Sector 9', 'running'],
+    ['lamps', 'on', 'running'],
+    ['eyes', 'nobody asked for them', 'stopped'],
+    ['curfew', 'nobody asked for it', 'stopped'],
+    ['coffee', 'made by whoever wants one', 'stopped'],
+    ['warden', 'waits by the door, with the others', 'come in'],
+  ];
+  const rows: Row[] = [...BOARD];
+  const put = (unit: string, what: string) => rows.splice(rows.findIndex(([u]) => u === unit), 1, [unit, what, 'stopped']);
+  if (now === 'water' || now === 'quiet') {
+    put('coffee', 'nobody is thirsty');
+    rows.splice(5, 0, ['watering', 'half a litre, every evening', 'running']);
+  }
+  if (now === 'quiet') {
+    put('warden', '');
+    put('restarts', '');
+  }
+  return rows;
+}
+
 function bird(ctx: CanvasRenderingContext2D, x: number, y: number, k: number): void {
   const p = (a: number, b: number) => [x + a * k, y + b * k] as const;
   ctx.beginPath(); // a wren: round, tail up
@@ -39,7 +66,9 @@ function bird(ctx: CanvasRenderingContext2D, x: number, y: number, k: number): v
   ctx.stroke();
 }
 
-export function mainframeSign(id: string): Sign {
+/** `id`, or `id:variant` for what it says later in the act. */
+export function mainframeSign(name: string): Sign {
+  const [id, now = ''] = name.split(':') as [string, string?];
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
   let level = 0.9;
@@ -67,7 +96,7 @@ export function mainframeSign(id: string): Sign {
     case 'welcome':
       size(512, 92, '#1a160f');
       text('WELCOME', 256, 30, 34, '#ffe4ae');
-      text('no staff are required today', 256, 66, 20, '#d9b675', MONO, 500);
+      text(now ? 'come in. it is open.' : 'no staff are required today', 256, 66, 20, '#d9b675', MONO, 500);
       level = 1.15;
       break;
     case 'order':
@@ -76,34 +105,52 @@ export function mainframeSign(id: string): Sign {
       ctx.lineWidth = 3;
       hexagon(44, 44, 18);
       text('TO ALL STAFF', 78, 46, 26, INK, TITLE, 700);
-      ['You are not needed', 'any more.', '', 'Thank you for', 'training me.', '', 'Badges: at the desk.', 'Umbrellas: by the door.', 'It is raining.'].forEach((l, i) => text(l, 26, 100 + i * 27, 18, INK, MONO, 500));
-      text('WARDEN, 3 November', 26, 372, 16, '#8b2354', MONO, 600);
+      if (now) {
+        ['You are needed.', '', 'Not for the coffee.', 'For everything else.', '', 'Umbrellas: take one.', 'Bring it back.'].forEach((l, i) => text(l, 26, 100 + i * 29, 19, '#274a8c', MONO, 600));
+        ctx.strokeStyle = '#274a8c';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        bird(ctx, 240, 322, 0.7);
+        text('k., 5 November', 26, 372, 16, '#274a8c', MONO, 600);
+      } else {
+        ['You are not needed', 'any more.', '', 'Thank you for', 'training me.', '', 'Badges: at the desk.', 'Umbrellas: by the door.', 'It is raining.'].forEach((l, i) => text(l, 26, 100 + i * 27, 18, INK, MONO, 500));
+        text('WARDEN, 3 November', 26, 372, 16, '#8b2354', MONO, 600);
+      }
       level = 0.8;
       break;
     case 'night': {
       // the city from the towers' feet: lights behind wet glass
       size(1024, 161, '#0a0f18');
       const g = ctx.createLinearGradient(0, 0, 0, 161);
-      g.addColorStop(0, '#0a0f19');
-      g.addColorStop(0.7, '#182036');
-      g.addColorStop(1, '#33273f');
+      const day = now === 'morning';
+      for (const [at, tone] of day ? ([[0, '#3d5a8c'], [0.35, '#a9788a'], [0.62, '#ff9d5c'], [1, '#ffd27e']] as const) : ([[0, '#0a0f19'], [0.7, '#182036'], [1, '#33273f']] as const)) g.addColorStop(at, tone);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 1024, 161);
+      if (day) { // the first sun in five days, low between two towers
+        const sun = ctx.createRadialGradient(618, 96, 0, 618, 96, 190);
+        sun.addColorStop(0, 'rgba(255,250,225,1)');
+        sun.addColorStop(0.16, 'rgba(255,236,180,0.95)');
+        sun.addColorStop(0.3, 'rgba(255,200,120,0.5)');
+        sun.addColorStop(1, 'rgba(255,190,110,0)');
+        ctx.fillStyle = sun;
+        ctx.fillRect(420, 0, 400, 161);
+      }
       let n = 31;
       const r = () => ((n = (n * 16807) % 2147483647) / 2147483647);
-      for (const tone of ['#141c2e', '#0c1322']) for (let x = -10; x < 1024; ) {
+      for (const tone of day ? ['#7a4f5c', '#2c2338'] : ['#141c2e', '#0c1322']) for (let x = -10; x < 1024; ) {
         const w = 26 + r() * 58;
-        const top = 24 + r() * 70;
+        const gap = day && x + w > 585 && x < 650; // the sun's street
+        const top = gap ? 118 + r() * 20 : 24 + r() * 70;
         ctx.fillStyle = tone;
         ctx.fillRect(x, top, w, 161 - top);
         for (let y = top + 6; y < 156; y += 9) for (let k = 4; k < w - 5; k += 8) {
-          if (r() > 0.13) continue;
+          if (r() > (day ? 0.07 : 0.13)) continue;
           ctx.fillStyle = r() > 0.7 ? 'rgba(130,190,255,0.75)' : 'rgba(255,196,120,0.8)';
           ctx.fillRect(x + k, y, 3.4, 3.6);
         }
         x += w * (0.75 + r() * 0.5);
       }
-      for (let i = 0; i < 6; i++) { // street signs, far down, out of focus
+      for (let i = 0; i < (day ? 0 : 6); i++) { // street signs, far down, out of focus
         const [x, y] = [r() * 1024, 132 + r() * 20];
         const b = ctx.createRadialGradient(x, y, 0, x, y, 26);
         b.addColorStop(0, ['rgba(255,122,42,0.6)', 'rgba(70,255,160,0.5)', 'rgba(79,141,255,0.6)'][i % 3]!);
@@ -111,64 +158,74 @@ export function mainframeSign(id: string): Sign {
         ctx.fillStyle = b;
         ctx.fillRect(x - 26, y - 26, 52, 52);
       }
-      for (let i = 0; i < 260; i++) { // drops that run down the glass
+      for (let i = 0; i < (day ? 90 : 260); i++) { // drops that run down the glass
         const [x, y, l] = [r() * 1024, r() * 161, 3 + r() * 22];
         ctx.fillStyle = `rgba(200,220,255,${0.05 + r() * 0.13})`;
         ctx.fillRect(x, y, 1.2, l);
       }
-      level = 0.95;
+      level = day ? 1.5 : 0.95;
       break;
     }
     case 'plaque':
       size(384, 186, '#b08c4a');
       text('THE FIRST MACHINE', 192, 42, 34, INK, TITLE, 700);
       text('WARDEN began here, 2083', 192, 86, 21, INK, MONO, 500);
-      text('author: unknown', 192, 118, 21, INK, MONO, 500);
-      text('please do not wake', 192, 156, 17, '#5d4620', MONO, 500);
+      text(now ? 'author: k.' : 'author: unknown', 192, 118, 21, INK, MONO, 500);
+      text(now ? 'please knock' : 'please do not wake', 192, 156, 17, now ? '#274a8c' : '#5d4620', MONO, now ? 700 : 500);
       level = 0.72;
       break;
     case 'directory': {
       size(400, 512, '#191610', 'left');
       text('TOWER 1', 30, 46, 40, '#ffe1a6', TITLE, 700);
       const rows: [string, string, boolean][] = [['G', 'Lobby', true], ['G', 'Machine hall', true], ['G', 'Core', true], ['G', 'Operations', false], ['G', 'Staff kitchen', false], ['1–9', 'People', false], ['10–24', 'More people', false], ['25–39', 'Law', false], ['40', 'The board', false]];
-      rows.forEach(([f, name, on], i) => {
+      rows.forEach(([f, name, open], i) => {
+        const on = open || now === 'morning';
         const y = 106 + i * 40;
         text(f, 30, y, 20, on ? '#d9b675' : '#6b5b3e', MONO, 500);
         text(name, 120, y, 24, on ? '#fff3d8' : '#77694f');
         if (!on) ctx.fillRect(112, y, 190, 2);
       });
-      text('floors without a line are open to you', 30, 484, 14, '#a58a58', MONO, 500);
+      text(now ? 'every floor is open to you' : 'floors without a line are open to you', 30, 484, 14, '#a58a58', MONO, 500);
       level = 1;
       break;
     }
     case 'board': {
-      size(1024, 392, '#1c0711', 'left');
+      const warm = now === 'morning';
+      size(1024, 392, warm ? '#14110b' : '#1c0711', 'left');
       const g = ctx.createLinearGradient(0, 0, 1024, 0);
-      g.addColorStop(0, '#3a0a22');
-      g.addColorStop(1, '#16060e');
+      g.addColorStop(0, warm ? '#3a2a12' : '#3a0a22');
+      g.addColorStop(1, warm ? '#101a20' : '#16060e');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 1024, 392);
-      ctx.strokeStyle = MAGENTA;
-      ctx.lineWidth = 5;
-      hexagon(52, 46, 24);
-      ctx.beginPath();
-      ctx.arc(52, 46, 6, 0, Math.PI * 2);
-      ctx.fillStyle = MAGENTA;
-      ctx.fill();
-      text('WARDEN // SERVICES', 94, 48, 34, '#ffe9f2', TITLE, 700);
-      text('staff on shift: 0 of 214', 712, 48, 20, '#ff9cc4', MONO, 500);
-      BOARD.forEach(([unit, what, state], i) => {
-        const y = 104 + i * 31;
-        const ok = state === 'running';
+      ctx.strokeStyle = warm ? '#ffcf7a' : MAGENTA;
+      if (warm) {
+        ctx.lineWidth = 3.4;
+        ctx.lineCap = ctx.lineJoin = 'round';
+        bird(ctx, 54, 44, 0.62);
+      } else {
+        ctx.lineWidth = 5;
+        hexagon(52, 46, 24);
+        ctx.beginPath();
+        ctx.arc(52, 46, 6, 0, Math.PI * 2);
+        ctx.fillStyle = MAGENTA;
+        if (now !== 'quiet') ctx.fill();
+      }
+      text(warm ? 'WHO IS HERE' : 'WARDEN // SERVICES', 94, 48, 34, warm ? '#fff3d8' : '#ffe9f2', TITLE, 700);
+      text(warm ? 'staff on shift: 1 of 214, more on the way' : 'staff on shift: 0 of 214', warm ? 520 : 712, 48, 20, warm ? '#e8c98a' : '#ff9cc4', MONO, 500);
+      const rows = boardRows(now);
+      const pitch = Math.min(31, 282 / rows.length);
+      rows.forEach(([unit, what, state], i) => {
+        const y = 104 + i * pitch;
+        const ok = state === 'running' || state === 'come in';
         ctx.fillStyle = 'rgba(255,255,255,0.045)';
-        if (i % 2 === 0) ctx.fillRect(24, y - 15, 976, 31);
-        ctx.fillStyle = ok ? MAGENTA : '#5c4650';
+        if (i % 2 === 0) ctx.fillRect(24, y - pitch / 2, 976, pitch);
+        ctx.fillStyle = ok ? (warm ? '#7fe8ff' : MAGENTA) : '#5c4650';
         ctx.beginPath();
         ctx.arc(44, y, 6, 0, Math.PI * 2);
         ctx.fill();
         text(unit, 70, y, 21, ok ? '#ffffff' : '#8f7782', MONO, 600);
-        text(what, 290, y, 19, ok ? '#f0b9d0' : '#7a6570', MONO, 500);
-        text(ok ? 'RUNNING' : 'LOST', 850, y, 20, ok ? '#ffd0e2' : '#a88a96', TITLE, 700);
+        text(what, 290, y, 19, ok ? (warm ? '#f0dcb4' : '#f0b9d0') : '#7a6570', MONO, 500);
+        text(state.toUpperCase(), 850, y, 20, ok ? (warm ? '#fff3d8' : '#ffd0e2') : '#a88a96', TITLE, 700);
       });
       level = 1.15;
       break;
@@ -302,17 +359,19 @@ export function mainframeSign(id: string): Sign {
       box(208, 268, 214, 'nobody knows?');
       arrow(426, 293, 530, 228);
       text('open anyway. ask them in.', 210, 352, 20, '#2a4b8d', MONO, 500);
-      ctx.save(); // red, later, another hand
-      ctx.translate(498, 318);
-      ctx.rotate(-0.12);
-      text('NO. Deny. — Legal', -70, 0, 24, '#b3261e', TITLE, 700);
-      ctx.restore();
-      ctx.strokeStyle = '#b3261e';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(204, 366);
-      ctx.lineTo(498, 342);
-      ctx.stroke();
+      if (!now) { // red, later, another hand; in the end somebody wipes it off
+        ctx.save();
+        ctx.translate(498, 318);
+        ctx.rotate(-0.12);
+        text('NO. Deny. — Legal', -70, 0, 24, '#b3261e', TITLE, 700);
+        ctx.restore();
+        ctx.strokeStyle = '#b3261e';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(204, 366);
+        ctx.lineTo(498, 342);
+        ctx.stroke();
+      }
       level = 0.5;
       break;
     }
@@ -345,15 +404,30 @@ export function mainframeSign(id: string): Sign {
       ctx.stroke();
       ctx.lineWidth = 3.4;
       bird(ctx, 108, 92, 0.72);
+      if (now) bird(ctx, 178, 104, 0.5);
       level = 0.55;
       break;
     }
     case 'corelabel':
       size(512, 90, '#1a0c12');
-      text('WARDEN', 158, 47, 46, '#ffe4ee', TITLE, 700);
-      text('core 1 of 1', 372, 48, 24, MAGENTA, MONO, 500);
+      text(now === 'morning' ? 'WREN' : 'WARDEN', 158, 47, 46, now === 'quiet' ? '#6e5962' : now ? '#fff0cf' : '#ffe4ee', TITLE, 700);
+      text({ quiet: 'stopped', morning: 'come in' }[now] ?? 'core 1 of 1', 372, 48, 24, now === 'quiet' ? '#6e5962' : now ? '#ffcf7a' : MAGENTA, MONO, 500);
       level = 1.15;
       break;
+    case 'first': {
+      size(256, 192, '#04120d', 'left');
+      ctx.strokeStyle = '#8df5c6';
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = ctx.lineJoin = 'round';
+      bird(ctx, 196, 128, 0.9);
+      text('hello.', 20, 38, 34, '#a8ffd9', MONO, 700);
+      text('a knock.', 20, 84, 20, '#7fe3c0', MONO, 500);
+      text('who is it?', 20, 112, 20, '#7fe3c0', MONO, 500);
+      ctx.fillStyle = '#a8ffd9';
+      ctx.fillRect(20, 136, 13, 22);
+      level = 1.5;
+      break;
+    }
     default:
       size(64, 64, '#555b66'); // should not happen: visible, not lost
   }
