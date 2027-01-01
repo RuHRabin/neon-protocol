@@ -63,6 +63,8 @@ export class GameSession {
   /** Achievements earned (app/achievements.ts), and the noticed things that earn one. */
   readonly earned = new Set<string>();
   readonly feats = new Set<string>();
+  /** Rooms the player has been in (the map shows them). */
+  readonly rooms = new Set<string>();
 
   /** The command that is being typed or running, by machine. */
   private readonly typed = new Map<string, string>();
@@ -125,6 +127,7 @@ export class GameSession {
     for (const [k, v] of Object.entries(s.codex?.uses ?? {})) g.uses.set(k, v);
     (s.codex?.read ?? []).forEach((r) => g.read.add(r));
     // a feat and its achievement have the same id
+    for (const r of s.rooms ?? []) g.rooms.add(r);
     for (const a of s.achievements ?? []) {
       g.earned.add(a);
       g.feats.add(a);
@@ -163,6 +166,7 @@ export class GameSession {
       ),
       codex: { uses: Object.fromEntries(this.uses), read: [...this.read] },
       achievements: [...this.earned],
+      rooms: [...this.rooms],
     };
   }
 

@@ -37,6 +37,8 @@ export interface PauseMenuHandlers {
   onCodex?(): void;
   /** The list of what is here. */
   onGoTo?(): void;
+  /** Offline play: how much is here, get the rest, delete it. */
+  offline: { possible: boolean; state(): Promise<{ total: number; missing: number }>; save(onProgress: (done: number, total: number) => void): Promise<void>; remove(): Promise<void> };
   /** Focus moved to another item (menu sound). */
   onMove?(): void;
 }
@@ -73,7 +75,7 @@ export class PauseMenu {
       { class: 'pm-col' },
       btn('Resume', () => handlers.onResume(), true),
       btn('Save & load', () => this.show('saves')),
-      handlers.onGoTo ? btn('Go to…', () => handlers.onGoTo?.()) : null,
+      handlers.onGoTo ? btn('Map and go to', () => handlers.onGoTo?.()) : null,
       handlers.onCodex ? btn('Codex', () => handlers.onCodex?.()) : null,
       btn('Settings', () => this.show('settings')),
       btn('Controls', () => this.show('controls')),
@@ -110,6 +112,7 @@ export class PauseMenu {
       this.range('Music volume', 'music', 0, 1, 0.05, this.s.music, pct),
       this.range('Ambience volume', 'ambience', 0, 1, 0.05, this.s.ambience, pct),
       this.range('Effects volume', 'sfx', 0, 1, 0.05, this.s.sfx, pct),
+      ...this.offlineRows(btn),
       btn('Back', () => this.back()),
     );
     let pendingQ: QualityPresetId = quality;
@@ -124,7 +127,7 @@ export class PauseMenu {
       key('W A S D / arrows', 'move'),
       key('Mouse', 'look around (click the view first)'),
       key('I J K L', 'look around without the mouse'),
-      key('G', 'go to: a list of what is here, and the way to it'),
+      key('G', 'map: where you are, what is here, and the way to it'),
       key('Shift', 'sprint'),
       key('C / Ctrl', 'crouch'),
       key('E', 'use, read, open doors (hold E for heavy doors)'),
@@ -233,6 +236,43 @@ export class PauseMenu {
     for (const [k, el] of Object.entries(this.panels)) el.hidden = k !== tab;
     this.heading.textContent = this.mode === 'title' && tab === 'saves' ? 'Load game' : TITLES[tab];
     if (this.isOpen) (this.panels[tab].querySelector('input, select, button') as HTMLElement | null)?.focus();
+  }
+
+  /** "Offline play": what is saved on this computer, and the buttons to change that. */
+  private offlineRows(btn: (text: string, onClick: () => void) => HTMLButtonElement): HTMLElement[] {
+    const { offline } = this.handlers;
+    const text = h('p', { class: 'pm-note pm-offline', role: 'status' });
+    const head = h('h3', { class: 'pm-h' }, 'Offline play');
+    if (!offline.possible) {
+      text.textContent = 'Not available here: it needs the game’s own website, outside of other pages.';
+      return [head, text];
+    }
+    const mb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1e6))} MB`;
+    let busy = false;
+    const save = btn('', () => {
+      busy = true;
+      save.disabled = true;
+      offline
+        .save((done, total) => (text.textContent = `Saving… ${mb(done)} of ${mb(total)}`))
+        .then(() => '', () => 'That stopped halfway: no connection, or no room on the disk. What is here stays; try again later. ')
+        .then((trouble) => {
+          busy = false;
+          return refresh(trouble);
+        });
+    });
+    const remove = btn('Delete the offline copy', () => void offline.remove().then(() => refresh()));
+    const refresh = async (before = '') => {
+      const { total, missing } = await offline.state();
+      if (busy) return;
+      text.textContent = before + (missing === 0 ? 'The whole game is on this computer, at this quality. It works without a connection.' : missing === total ? 'Places you visit are kept, and work without a connection. You can also get all of them at once.' : `Places you visited work without a connection. ${mb(missing)} are missing for the rest.`);
+      save.textContent = `Save the whole game (${mb(missing)})`;
+      save.disabled = false;
+      save.hidden = missing === 0;
+      remove.hidden = missing === total;
+    };
+    save.hidden = remove.hidden = true;
+    void refresh();
+    return [head, text, save, remove];
   }
 
   /** The title's menu and the pause menu can both be on the page: their labels must not point at each other's controls. */

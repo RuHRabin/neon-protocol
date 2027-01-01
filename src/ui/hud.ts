@@ -72,7 +72,7 @@ export class Hud {
       row('Shift', 'sprint'),
       row('C', 'crouch'),
       row('E', 'use / read'),
-      row('G', 'list and go to'),
+      row('G', 'map and go to'),
       row('F', 'flashlight'),
       row('Esc', 'pause and settings'),
     );

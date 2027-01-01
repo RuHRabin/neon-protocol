@@ -27,6 +27,8 @@ are functions that read and change that data.
 - **Network:** it loads its own files from the folder it is served from, and nothing else. No
   analytics, tracking, accounts, ads or remote fonts. The browser smoke test fails if any request
   leaves the game's folder.
+- **A Content Security Policy** in the page tells the browser to refuse everything else: scripts and styles that aren't in the build, connections to other websites, forms. The build makes it (`tools/build/plugins.ts`), with hashes instead of exceptions.
+- **Offline play:** a service worker (`tools/build/service-worker.js`) keeps the game's own files in the browser's store for this site, and serves nothing else.
 - **Storage:** saves (three slots), settings and "intro seen" are kept in the browser's local
   storage for the game's address. Nothing is uploaded. Export and import are files you choose.
 - **Mouse capture:** only after you click the view; **Esc** always releases it.
@@ -45,9 +47,7 @@ are functions that read and change that data.
 
 ## Known gaps
 
-- **No Content Security Policy** is set yet. The game needs none to be safe as built, but a CSP is
-  planned as hardening for the public release. The small "no link to game files" message in
-  `index.html` uses `innerHTML` with fixed text only.
+- **Other sites can show the game in a frame.** Forbidding that takes a header, which the host (GitHub Pages) can't send.
 - The game has not had an external security review.
 
 ## Reporting a problem

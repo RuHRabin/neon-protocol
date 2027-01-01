@@ -34,6 +34,8 @@ import { transition } from '../ui/transition';
 import { h, wait } from '../ui/dom';
 import { collect } from './achievements';
 import { SIGHTS } from '../content/achievements';
+import { offline } from '../engine/offline';
+import { journey } from './journey';
 import { GoTo } from '../ui/goto';
 import { tabInside } from '../ui/modal';
 import { AchievementNotice } from '../ui/achievement-notice';
@@ -113,6 +115,7 @@ export class App {
   private systemCheck: SystemCheck | null = null;
   private codex: Codex | null = null;
   private goTo: GoTo | null = null;
+  private offlineStarted: Promise<void> | null = null;
   private achievements: AchievementNotice | null = null;
   private codexFrom: 'title' | 'pause' | 'location' = 'title';
   private credits: Credits | null = null;
@@ -458,6 +461,7 @@ export class App {
           this.hooks.screen = 'title';
         },
         onChange: (s) => this.applySettings(s),
+        offline: this.offlineActions(),
         onQuality: (id) => {
           writeSetting('quality', id);
           this.reloadTo({ scene: 'title' });
@@ -523,11 +527,18 @@ export class App {
     this.hooks.screen = 'credits';
   }
 
+  private offlineActions() {
+    const low = this.preset === 'low';
+    return { possible: offline.possible, state: () => offline.state(low), save: (f: (done: number, total: number) => void) => offline.save(low, f), remove: () => offline.remove() };
+  }
+
   // ---------------------------------------------------------------- go to
   /** What is here and where one can walk, as a list (G). */
   private openGoTo(): void {
-    if (!this.explore?.ready || this.fsm.state !== 'location' || this.explore.hooks.readerOpen || this.explore.hooks.benchmark) return;
-    const places = this.explore.places();
+    if (!this.game || !this.explore?.ready || this.fsm.state !== 'location' || this.explore.hooks.readerOpen || this.explore.hooks.benchmark) return;
+    const way = journey(this.game!);
+    const wasHere = ACTS.find((a) => a.id === this.game!.location)!.missions.every((m) => this.game!.done().has(m.id)); // older saves don't say which rooms
+    const places = this.explore.places((room) => wasHere || this.game!.rooms.has(room), way.goal?.place === this.game!.location ? way.goal.terminal : null);
     this.explore.setActive(false);
     this.dimWorld(true);
     this.goTo ??= new GoTo(this.host, {
@@ -541,8 +552,7 @@ export class App {
       },
       onMove: () => this.sound.move(),
     });
-    const a = this.game?.active();
-    this.goTo.open({ ...places, objective: a?.def.objectives[a.p.current]?.text ?? '' });
+    this.goTo.open({ ...places, way });
     this.sound.confirm();
     this.hooks.screen = 'goto';
   }
@@ -834,6 +844,7 @@ export class App {
         if (game.recordRead(item) && LORE.some((l) => 'read' in l.unlock && l.unlock.read === item)) this.explore?.toast('New codex entry', 'info');
         this.celebrate();
       },
+      onRoom: (room) => game.rooms.add(room),
       onLook: (item) => {
         const feat = SIGHTS[item];
         if (feat) this.notice(feat);
@@ -847,6 +858,7 @@ export class App {
       this.flow = new MissionFlow(this.host, game, this.sound, this.reducedMotion, this.flowHost(), this.settings.termFont, (px) => this.keepFontSize(px));
       this.hooks.game!.flow = this.flow.hooks;
     }
+    void (this.offlineStarted ??= offline.start()); // after the first place, so as not to compete with it
     this.flow.init(); // shows the world reactions already earned, and the objective
     this.refreshOpsBoard();
   }
@@ -864,6 +876,11 @@ export class App {
   private async travel(to: LocationId): Promise<void> {
     const from = this.explore;
     const game = this.game;
+    if (from && !navigator.onLine && !(await offline.hasPlace(to, this.preset === 'low'))) {
+      this.sound.error();
+      from.toast('You’re offline, and that place isn’t saved on this computer yet', 'info');
+      return;
+    }
     if (this.travelling || !from || !game || this.fsm.state !== 'location' || game.location === to) return;
     if (this.flow?.debriefDue) {
       this.sound.error();
@@ -1032,7 +1049,7 @@ export class App {
     if (!this.game || this.visit) return;
     const fresh = collect(this.game);
     if (!fresh.length) return;
-    this.achievements ??= new AchievementNotice(this.host, () => !this.sandbox && (!!this.ending || this.travelling || !['location', 'terminal'].includes(this.fsm.state)), () => this.sound.achievement());
+    this.achievements ??= new AchievementNotice(this.host, () => !this.sandbox && (!!this.ending || this.travelling || !!this.goTo?.isOpen || !['location', 'terminal'].includes(this.fsm.state)), () => this.sound.achievement());
     // a save from before there were any: one card for all
     if (fresh.length > 3) this.achievements.show(`${fresh.length} are yours already`, 'For what you’ve done so far. They’re in the codex.');
     else for (const a of fresh) this.achievements.show(a.title, a.text);
@@ -1162,6 +1179,7 @@ export class App {
     this.pauseMenu = new PauseMenu(this.host, this.settings, this.preset, {
       onResume: () => this.closePause(true),
       onChange: (s) => this.applySettings(s),
+        offline: this.offlineActions(),
       onQuality: (id) => this.setQuality(id),
       onBenchmark: () => {
         this.closePause(false);

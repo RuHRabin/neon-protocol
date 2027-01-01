@@ -14,13 +14,14 @@
 - **Phones and tablets are not supported:** the game needs a keyboard. A mouse is optional.
 - **No sound before the first click or key press.** Browsers forbid it.
 - **After walking to another place, the browser may want one click** before the mouse looks around again.
+- **Offline play was tested in Chrome only.** The browser may throw the offline copy away when the disk is full, and does so when the site's data is cleared.
 - **Saves live in this browser.** Clearing site data deletes them; export a copy from the pause menu.
 - **Embedded in another page's sandboxed frame,** the game needs the header `Access-Control-Allow-Origin: *`, and looks around by dragging.
 
 ## Accessibility
 
 - **Nobody has tried it with a real screen reader yet.** Names, roles and announcements were checked with tools. Reports are very welcome.
-- **The 3D world itself is not described.** "Go to" (G) names the things in a room; what the room looks like is not told.
+- **The 3D world itself is not described.** The list on the map (G) names the things in a room; what the room looks like is not told.
 - **Sounds have no captions.** No operation depends on hearing something.
 - **Signs and screens in the 3D world don't grow** with the text size.
 

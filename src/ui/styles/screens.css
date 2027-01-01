@@ -879,8 +879,8 @@
   opacity: 1;
   transform: none;
 }
-/* a briefing or a debrief has the word */
-body:has(:is(.brief, .deb).is-on) .ach-note {
+/* a briefing, a debrief or the map has the word */
+body:has(:is(.brief, .deb, .goto).is-on) .ach-note {
   visibility: hidden;
 }
 /* never over the controls card, nor over ECHO's side of a terminal */
@@ -915,10 +915,123 @@ body:has(.hud:not(.is-hidden) .hud-controls.is-on) .ach-note {
 /* ---- "Go to" ---- */
 .goto__panel {
   display: grid;
-  gap: 14px;
-  width: min(560px, 92vw);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  width: min(1040px, 94vw);
+  height: min(690px, 94vh);
+  max-height: none;
+  padding: 20px 26px;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   overflow: hidden;
+}
+.goto__panel > .np-btn {
+  justify-self: start;
+}
+.goto__line {
+  margin: 0;
+  color: var(--np-text);
+}
+.goto__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  min-height: 0;
+}
+.map {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  border: 1px solid var(--np-line);
+}
+.map__plan {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.map__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--np-line);
+  font-size: calc(11px * var(--np-ui));
+  color: var(--np-text-dim);
+}
+.map__key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--np-green);
+}
+.map__key .is-goal {
+  border: 2px solid var(--np-amber);
+  border-radius: 0;
+  background: none;
+  transform: rotate(45deg);
+}
+.map__key .is-thing {
+  width: 6px;
+  height: 6px;
+  background: var(--np-cyan);
+}
+.map__key .is-shut {
+  height: 5px;
+  border-radius: 0;
+  background: var(--np-amber);
+}
+.way {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.way__stop {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  padding: 10px 10px 0 0;
+  border-top: 2px solid var(--np-line-strong);
+  font-size: calc(12px * var(--np-ui));
+  color: var(--np-text-dim);
+}
+.way__stop.is-done {
+  border-top-color: var(--np-green);
+}
+.way__stop.is-here {
+  border-top: 4px solid var(--np-cyan);
+  padding-top: 8px;
+}
+.way__stop b {
+  font-family: var(--np-font-display);
+  font-weight: 600;
+  color: var(--np-text);
+}
+.way__stop.is-here b {
+  color: var(--np-cyan);
+}
+.way__dots {
+  display: flex;
+  gap: 5px;
+}
+.way__dots i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--np-text-dim);
+  border-radius: 50%;
+}
+.way__dots i.is-on {
+  border-color: var(--np-green);
+  background: var(--np-green);
+}
+@media (max-width: 760px) {
+  .goto__cols {
+    grid-template-columns: 1fr;
+  }
+  .map {
+    display: none; /* the list says it all */
+  }
 }
 .goto__title {
   margin: 0;

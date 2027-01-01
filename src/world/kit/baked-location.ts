@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { QualityPreset } from '../../engine/quality';
+import { fileUrl } from '../../engine/offline';
 import { parseLocationMeta, pickFiles, type LocationMeta } from '../locations/meta';
 
 export interface BakedLocation {
@@ -25,12 +26,12 @@ export async function loadBakedLocation(
   // manifest.json names the files, so a host that can't serve .glb can point at a JSON copy.
   const files = { ...defaults };
   try {
-    const res = await fetch(`${baseUrl}/manifest.json`);
+    const res = await fetch(fileUrl(`${baseUrl}/manifest.json`));
     if (res.ok) Object.assign(files, pickFiles(await res.json()));
   } catch {
     /* no manifest: use the defaults */
   }
-  const metaRes = await fetch(`${baseUrl}/${files.meta}`);
+  const metaRes = await fetch(fileUrl(`${baseUrl}/${files.meta}`));
   if (!metaRes.ok) throw new Error(`could not load ${files.meta} (${metaRes.status})`);
   const meta = parseLocationMeta(await metaRes.json(), files.meta);
 
@@ -44,9 +45,9 @@ export async function loadBakedLocation(
   let loaded = 0;
   const step = () => onProgress?.(0.6 + (0.4 * ++loaded) / entries.length);
   const [gltf, ...maps] = await Promise.all([
-    new GLTFLoader().loadAsync(`${baseUrl}/${files.scene}`, (e) => e.total && onProgress?.((e.loaded / e.total) * 0.6)),
+    new GLTFLoader().loadAsync(fileUrl(`${baseUrl}/${files.scene}`), (e) => e.total && onProgress?.((e.loaded / e.total) * 0.6)),
     ...entries.map(([, , f]) =>
-      loader.loadAsync(`${baseUrl}/${low ? f.low : f.high}`).then((t) => {
+      loader.loadAsync(fileUrl(`${baseUrl}/${low ? f.low : f.high}`)).then((t) => {
         step();
         return t;
       }),

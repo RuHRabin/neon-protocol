@@ -69,7 +69,7 @@ export const WORLD_ACTIONS: Readonly<Record<string, string>> = {
 };
 
 /** Where each machine's terminal stands, for "go there" lines. */
-const PLACE: Readonly<Record<string, string>> = {
+export const PLACE: Readonly<Record<string, string>> = {
   'null-ops': 'the ops console in the Hideout', 's9-store-03': 'the storage server in the server hall', 's9-noc-01': 'the workstation in the operations room',
   's9-gate-01': 'the desk in the checkpoint', 's9-watch-01': 'the desk in the watch room',
   's9-kiosk': 'the city kiosk in Cable Street', 's9-radio': 'the computer in the radio shop', 's9-exchange': 'the console in the telephone exchange',

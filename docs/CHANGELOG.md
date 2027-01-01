@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.25
+
+- A map (G): the way through the five acts, the floor plan of the place you're in, and the list of what is there. A click on a room takes you there.
+- Offline play: places you've visited work without a connection, and a button in the settings saves the whole game.
+- A Content Security Policy: the page can only run its own scripts and only reach its own files.
+
 ## 0.0.24
 
 - The whole game can be played without a mouse: I J K L look around, G lists what is here and takes you there, F2 in a terminal goes to ECHO's hints.
