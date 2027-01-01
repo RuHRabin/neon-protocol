@@ -59,7 +59,7 @@ export class Hud {
 
     this.note = h('div', { class: 'hud-note', role: 'status', 'aria-live': 'polite' });
     this.zoneName = h('div', { class: 'hud-zone__name' });
-    this.zone = h('div', { class: 'hud-zone', 'aria-hidden': 'true' }, h('div', { class: 'hud-zone__over' }, place), this.zoneName);
+    this.zone = h('div', { class: 'hud-zone', role: 'status' }, h('div', { class: 'hud-zone__over' }, place), this.zoneName);
     this.hint = h('div', { class: 'hud-hint' });
 
     const row = (k: string, v: string) => h('div', { class: 'hud-controls__row' }, h('span', { class: 'hud-key hud-key--wide' }, k), h('span', {}, v));
@@ -72,12 +72,13 @@ export class Hud {
       row('Shift', 'sprint'),
       row('C', 'crouch'),
       row('E', 'use / read'),
+      row('G', 'list and go to'),
       row('F', 'flashlight'),
       row('Esc', 'pause and settings'),
     );
 
     this.readerTitle = h('h2', { class: 'hud-reader__title' });
-    this.readerBody = h('div', { class: 'hud-reader__body' });
+    this.readerBody = h('div', { class: 'hud-reader__body', 'aria-live': 'polite' });
     this.reader = h(
       'section',
       { class: 'hud-reader np-panel', role: 'dialog', 'aria-modal': 'false', 'aria-label': 'Reading' },
@@ -92,7 +93,7 @@ export class Hud {
     this.objective = h('div', { class: 'hud-objective', role: 'status', 'aria-live': 'polite' }, h('div', { class: 'hud-objective__head' }, h('span', { class: 'hud-diamond', 'aria-hidden': 'true' }), this.objTitle, this.objCount), this.objText);
     this.toastEl = h('div', { class: 'hud-toast', role: 'status', 'aria-live': 'polite' });
 
-    this.root = h('div', { class: 'hud' }, this.crosshair, this.prompt, this.note, this.zone, this.hint, this.controls, this.reader, this.objective, this.toastEl);
+    this.root = h('div', { class: 'hud', role: 'region', 'aria-label': 'Around you' }, this.crosshair, this.prompt, this.note, this.zone, this.hint, this.controls, this.reader, this.objective, this.toastEl);
     host.append(this.root);
   }
 

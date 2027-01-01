@@ -53,6 +53,7 @@ export class Debrief {
       h('div', { class: 'deb__world' }, h('div', { class: 'deb__h' }, opts.where ?? 'In the Hideout'), h('p', {}, def.debrief.consequence)),
       h('div', { class: 'deb__actions' }, cont),
     );
+    this.root.setAttribute('aria-description', [...def.debrief.lines, `${gained} XP.`, def.debrief.consequence].join(' '));
     host.append(this.backdrop, this.root);
     requestAnimationFrame(() => {
       this.root.classList.add('is-on');

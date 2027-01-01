@@ -8,7 +8,7 @@
  * there, Back closes the menu, and the slots offer loading but not saving.
  */
 import { h } from './dom';
-import { LIMITS, type MotionSetting, type Settings } from '../engine/settings';
+import { LIMITS, UI_SCALES, type MotionSetting, type Settings } from '../engine/settings';
 import type { QualityPresetId } from '../engine/quality';
 import type { SlotSummary } from '../game/save';
 import { menuNav } from './menu-nav';
@@ -35,6 +35,8 @@ export interface PauseMenuHandlers {
   onNewGame(): void;
   /** The codex. */
   onCodex?(): void;
+  /** The list of what is here. */
+  onGoTo?(): void;
   /** Focus moved to another item (menu sound). */
   onMove?(): void;
 }
@@ -71,6 +73,7 @@ export class PauseMenu {
       { class: 'pm-col' },
       btn('Resume', () => handlers.onResume(), true),
       btn('Save & load', () => this.show('saves')),
+      handlers.onGoTo ? btn('Go to…', () => handlers.onGoTo?.()) : null,
       handlers.onCodex ? btn('Codex', () => handlers.onCodex?.()) : null,
       btn('Settings', () => this.show('settings')),
       btn('Controls', () => this.show('controls')),
@@ -93,6 +96,12 @@ export class PauseMenu {
       h('h3', { class: 'pm-h' }, 'Controls'),
       this.range('Mouse sensitivity', 'sensitivity', LIMITS.sensitivity[0], LIMITS.sensitivity[1], 0.05, this.s.sensitivity, (v) => `${v.toFixed(2)}×`),
       this.check('Invert mouse Y', 'invertY', this.s.invertY),
+      this.select('Arrow keys', 'arrows', [['walk', 'Walk'], ['look', 'Look around']], this.s.arrows, (v) => this.set('arrows', v as Settings['arrows'])),
+      this.check('Hold E for heavy doors (off: press once)', 'holdDoors', this.s.holdDoors),
+      h('h3', { class: 'pm-h' }, 'Reading'),
+      this.select('Text size', 'uiScale', UI_SCALES.map((v) => [String(v), pct(v)]), String(this.s.uiScale), (v) => this.set('uiScale', Number(v))),
+      this.range('Terminal text size', 'termFont', LIMITS.termFont[0], LIMITS.termFont[1], 1, this.s.termFont, (v) => `${v}px`),
+      this.check('High contrast', 'contrast', this.s.contrast),
       h('h3', { class: 'pm-h' }, 'Comfort'),
       this.check('Head-bob while walking', 'headBob', this.s.headBob),
       this.select('Motion effects', 'motion', [['system', 'Follow system setting'], ['reduced', 'Reduced'], ['full', 'Full']], this.s.motion, (v) => this.set('motion', v as MotionSetting)),
@@ -101,8 +110,6 @@ export class PauseMenu {
       this.range('Music volume', 'music', 0, 1, 0.05, this.s.music, pct),
       this.range('Ambience volume', 'ambience', 0, 1, 0.05, this.s.ambience, pct),
       this.range('Effects volume', 'sfx', 0, 1, 0.05, this.s.sfx, pct),
-      h('h3', { class: 'pm-h' }, 'Terminal'),
-      this.range('Terminal text size', 'termFont', LIMITS.termFont[0], LIMITS.termFont[1], 1, this.s.termFont, (v) => `${v}px`),
       btn('Back', () => this.back()),
     );
     let pendingQ: QualityPresetId = quality;
@@ -116,10 +123,13 @@ export class PauseMenu {
       { class: 'pm-col' },
       key('W A S D / arrows', 'move'),
       key('Mouse', 'look around (click the view first)'),
+      key('I J K L', 'look around without the mouse'),
+      key('G', 'go to: a list of what is here, and the way to it'),
       key('Shift', 'sprint'),
       key('C / Ctrl', 'crouch'),
       key('E', 'use, read, open doors (hold E for heavy doors)'),
       key('F', 'flashlight on / off'),
+      key('F2', 'in a terminal: to ECHO’s hints and examples, and back'),
       key('Esc', 'pause, close a note, leave the terminal'),
       key('F3', 'performance numbers'),
       key('M', 'mute'),
@@ -225,13 +235,18 @@ export class PauseMenu {
     if (this.isOpen) (this.panels[tab].querySelector('input, select, button') as HTMLElement | null)?.focus();
   }
 
+  /** The title's menu and the pause menu can both be on the page: their labels must not point at each other's controls. */
+  private idOf(k: string): string {
+    return `${this.mode === 'title' ? 'tm' : 'pm'}-${k}`;
+  }
+
   private set<K extends keyof Settings>(k: K, v: Settings[K]): void {
     this.s[k] = v;
     this.handlers.onChange({ ...this.s });
   }
 
   private range(label: string, k: 'fov' | 'sensitivity' | 'master' | 'music' | 'ambience' | 'sfx' | 'termFont', min: number, max: number, step: number, value: number, fmt: (v: number) => string): HTMLElement {
-    const id = `pm-${k}`;
+    const id = this.idOf(k);
     const out = h('output', { class: 'pm-value', for: id }, fmt(value));
     const input = h('input', { id, type: 'range', min: String(min), max: String(max), step: String(step), value: String(value) });
     input.addEventListener('input', () => {
@@ -242,8 +257,8 @@ export class PauseMenu {
     return h('label', { class: 'pm-row', for: id }, h('span', {}, label), input, out);
   }
 
-  private check(label: string, k: 'invertY' | 'headBob', value: boolean): HTMLElement {
-    const id = `pm-${k}`;
+  private check(label: string, k: 'invertY' | 'headBob' | 'contrast' | 'holdDoors', value: boolean): HTMLElement {
+    const id = this.idOf(k);
     const input = h('input', { id, type: 'checkbox' });
     input.checked = value;
     input.addEventListener('change', () => this.set(k, input.checked));
@@ -251,7 +266,7 @@ export class PauseMenu {
   }
 
   private select(label: string, k: string, options: [string, string][], value: string, onChange: (v: string) => void): HTMLElement {
-    const id = `pm-${k}`;
+    const id = this.idOf(k);
     const sel = h('select', { id }, ...options.map(([v, t]) => h('option', { value: v }, t)));
     sel.value = value;
     sel.addEventListener('change', () => onChange(sel.value));

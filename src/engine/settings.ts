@@ -16,6 +16,14 @@ export interface Settings {
   headBob: boolean;
   /** 'system' follows the operating system's reduce-motion setting. */
   motion: MotionSetting;
+  /** Size of all interface text except the terminal's, 1 = normal. */
+  uiScale: number;
+  /** Brighter text on solid panels. */
+  contrast: boolean;
+  /** What the arrow keys do: walk like WASD, or look around. */
+  arrows: 'walk' | 'look';
+  /** Heavy doors open while E is held (true), or after one press. */
+  holdDoors: boolean;
   /** 0..1 volumes. */
   master: number;
   music: number;
@@ -32,6 +40,10 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   fov: 72,
   headBob: true,
   motion: 'system',
+  uiScale: 1,
+  contrast: false,
+  arrows: 'walk',
+  holdDoors: true,
   master: 0.8,
   music: 0.6,
   ambience: 0.8,
@@ -42,8 +54,10 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
 export const LIMITS = {
   sensitivity: [0.2, 3],
   fov: [60, 95],
-  termFont: [12, 22],
+  termFont: [12, 28],
 } as const;
+
+export const UI_SCALES = [1, 1.15, 1.3, 1.5] as const;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const num = (v: unknown, d: number, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) ? clamp(v, lo, hi) : d);
@@ -58,6 +72,10 @@ export function parseSettings(raw: unknown): Settings {
     fov: Math.round(num(o.fov, d.fov, ...LIMITS.fov)),
     headBob: bool(o.headBob, d.headBob),
     motion: o.motion === 'reduced' || o.motion === 'full' || o.motion === 'system' ? o.motion : d.motion,
+    uiScale: UI_SCALES.find((v) => v === o.uiScale) ?? d.uiScale,
+    contrast: bool(o.contrast, d.contrast),
+    arrows: o.arrows === 'look' ? 'look' : 'walk',
+    holdDoors: bool(o.holdDoors, d.holdDoors),
     master: num(o.master, d.master, 0, 1),
     music: num(o.music, d.music, 0, 1),
     ambience: num(o.ambience, d.ambience, 0, 1),

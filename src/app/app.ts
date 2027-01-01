@@ -34,6 +34,8 @@ import { transition } from '../ui/transition';
 import { h, wait } from '../ui/dom';
 import { collect } from './achievements';
 import { SIGHTS } from '../content/achievements';
+import { GoTo } from '../ui/goto';
+import { tabInside } from '../ui/modal';
 import { AchievementNotice } from '../ui/achievement-notice';
 import { buildCodexData, LORE } from './codex-data';
 import { LOCATIONS, PASSAGES } from './locations';
@@ -110,6 +112,7 @@ export class App {
   private titleMenu: PauseMenu | null = null;
   private systemCheck: SystemCheck | null = null;
   private codex: Codex | null = null;
+  private goTo: GoTo | null = null;
   private achievements: AchievementNotice | null = null;
   private codexFrom: 'title' | 'pause' | 'location' = 'title';
   private credits: Credits | null = null;
@@ -148,6 +151,7 @@ export class App {
   private lastFrame = 0;
   private running = false;
   private systemReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  private systemContrast = window.matchMedia?.('(prefers-contrast: more)').matches ?? false;
   private reducedMotion = wantsReducedMotion(this.settings, this.systemReduced);
   /** ?freeze=<seconds> pins the backdrop to one moment, for comparable screenshots. */
   private freezeAt = Number(new URLSearchParams(location.search).get('freeze') ?? NaN);
@@ -167,7 +171,8 @@ export class App {
 
     this.audio.setVolumes(this.settings);
     this.sound.setMuted(readSetting('muted') === '1');
-    document.documentElement.classList.toggle('np-reduced', this.reducedMotion);
+    this.applyLook();
+    window.addEventListener('keydown', tabInside);
     this.preset = this.pickInitialPreset();
 
     // Canvas textures use the game fonts, so wait for them (max 1.5 s).
@@ -440,42 +445,41 @@ export class App {
 
   /** Settings and Load game from the title: the pause menu's pages, in title mode. */
   private openTitleMenu(tab: 'settings' | 'saves'): void {
-    if (!this.titleMenu) {
-      this.titleMenu = new PauseMenu(
-        this.host,
-        this.settings,
-        this.preset,
-        {
-          onResume: () => {
-            this.titleMenu?.close();
-            this.sound.back();
-            this.title?.focus();
-            this.hooks.screen = 'title';
-          },
-          onChange: (s) => this.applySettings(s),
-          onQuality: (id) => {
-            writeSetting('quality', id);
-            this.reloadTo({ scene: 'title' });
-          },
-          onBenchmark: () => undefined,
-          onQuit: () => undefined,
-          slots: () => {
-            const sums = summaries(this.saves, (id) => ALL_MISSIONS.find((m) => m.id === id)?.title ?? id);
-            return SLOTS.map((slot, i) => ({ slot, summary: sums[i] ?? null, current: false }));
-          },
-          onSaveTo: () => undefined,
-          onLoad: (slot) => {
-            writeSetting('save:last', String(slot));
-            this.reloadIntoHideout();
-          },
-          onExport: (slot) => this.exportSlot(slot as Slot),
-          onImport: (file) => this.importSave(file),
-          onNewGame: () => undefined,
-          onMove: () => this.sound.move(),
+    this.titleMenu?.dispose(); // like the pause menu: made anew each time
+    this.titleMenu = new PauseMenu(
+      this.host,
+      this.settings,
+      this.preset,
+      {
+        onResume: () => {
+          this.titleMenu?.close();
+          this.sound.back();
+          this.title?.focus();
+          this.hooks.screen = 'title';
         },
-        'title',
-      );
-    }
+        onChange: (s) => this.applySettings(s),
+        onQuality: (id) => {
+          writeSetting('quality', id);
+          this.reloadTo({ scene: 'title' });
+        },
+        onBenchmark: () => undefined,
+        onQuit: () => undefined,
+        slots: () => {
+          const sums = summaries(this.saves, (id) => ALL_MISSIONS.find((m) => m.id === id)?.title ?? id);
+          return SLOTS.map((slot, i) => ({ slot, summary: sums[i] ?? null, current: false }));
+        },
+        onSaveTo: () => undefined,
+        onLoad: (slot) => {
+          writeSetting('save:last', String(slot));
+          this.reloadIntoHideout();
+        },
+        onExport: (slot) => this.exportSlot(slot as Slot),
+        onImport: (file) => this.importSave(file),
+        onNewGame: () => undefined,
+        onMove: () => this.sound.move(),
+      },
+      'title',
+    );
     this.sound.confirm();
     this.titleMenu.openAt(tab);
     this.hooks.screen = tab === 'saves' ? 'load' : 'settings';
@@ -517,6 +521,38 @@ export class App {
     this.sound.confirm();
     this.credits.open();
     this.hooks.screen = 'credits';
+  }
+
+  // ---------------------------------------------------------------- go to
+  /** What is here and where one can walk, as a list (G). */
+  private openGoTo(): void {
+    if (!this.explore?.ready || this.fsm.state !== 'location' || this.explore.hooks.readerOpen || this.explore.hooks.benchmark) return;
+    const places = this.explore.places();
+    this.explore.setActive(false);
+    this.dimWorld(true);
+    this.goTo ??= new GoTo(this.host, {
+      onPick: (id) => {
+        this.closeGoTo();
+        this.explore?.goTo(id);
+      },
+      onClose: () => {
+        this.sound.back();
+        this.closeGoTo();
+      },
+      onMove: () => this.sound.move(),
+    });
+    const a = this.game?.active();
+    this.goTo.open({ ...places, objective: a?.def.objectives[a.p.current]?.text ?? '' });
+    this.sound.confirm();
+    this.hooks.screen = 'goto';
+  }
+
+  private closeGoTo(): void {
+    if (!this.goTo?.isOpen) return;
+    this.goTo.close();
+    this.dimWorld(false);
+    this.explore?.setActive(true);
+    this.hooks.screen = null;
   }
 
   // ---------------------------------------------------------------- codex
@@ -657,7 +693,8 @@ export class App {
   /** Esc when the focus is outside the open screen (a click on the backdrop): close it anyway. */
   private closeTopModal(): void {
     if (this.sandbox || this.actScreen || (this.ending && !this.credits?.isOpen) || this.fsm.state === 'intro') return; // they handle Esc themselves
-    if (this.codex?.isOpen) this.closeCodex();
+    if (this.goTo?.isOpen) this.closeGoTo();
+    else if (this.codex?.isOpen) this.closeCodex();
     else if (this.credits?.isOpen) {
       this.credits.close();
       this.sound.back();
@@ -673,7 +710,7 @@ export class App {
 
   /** A codex, sandbox, credits, system check, act-complete screen or the intro has the keyboard. */
   private modalOpen(): boolean {
-    return !!(this.codex?.isOpen || this.sandbox || this.credits?.isOpen || this.systemCheck?.isOpen || this.actScreen || this.ending || this.fsm.state === 'intro');
+    return !!(this.goTo?.isOpen || this.codex?.isOpen || this.sandbox || this.credits?.isOpen || this.systemCheck?.isOpen || this.actScreen || this.ending || this.fsm.state === 'intro');
   }
 
   /** Redraws the ops floor's operations board from the game. */
@@ -1121,54 +1158,57 @@ export class App {
     if (!this.explore || this.fsm.state !== 'location') return;
     this.fsm.go('paused');
     this.explore.setActive(false);
-    if (!this.pauseMenu) {
-      this.pauseMenu = new PauseMenu(this.host, this.settings, this.preset, {
-        onResume: () => this.closePause(true),
-        onChange: (s) => this.applySettings(s),
-        onQuality: (id) => this.setQuality(id),
-        onBenchmark: () => {
-          this.closePause(false);
-          this.explore?.startBenchmark(Number(new URLSearchParams(location.search).get('bench')) || 30);
-        },
-        slots: () => {
-          const sums = summaries(this.saves, (id) => this.game?.def(id)?.title ?? id);
-          return SLOTS.map((slot, i) => ({ slot, summary: sums[i] ?? null, current: slot === this.slot }));
-        },
-        onSaveTo: (slot) => {
-          if (this.visit) return this.pauseMenu?.renderSlots('This is a visit: nothing here is saved. Start the game normally to play and save.');
-          this.slot = slot as Slot;
-          const ok = this.autosave('manual');
-          this.pauseMenu?.renderSlots(ok ? `Saved to slot ${slot}. The game now saves there.` : 'Could not save: this browser is blocking storage.');
-        },
-        onLoad: (slot) => {
-          writeSetting('save:last', String(slot));
-          this.reloadIntoHideout();
-        },
-        onExport: (slot) => this.exportSlot(slot as Slot),
-        onImport: (file) => this.importSave(file),
-        onNewGame: () => {
-          this.autosave('manual');
-          this.reloadIntoHideout({ new: '1', intro: '1' });
-        },
-        onQuit: () => {
-          if (this.visit) return this.reloadTo({ scene: 'title' }); // back to the player's own game
-          this.autosave('title');
-          this.pauseMenu?.close();
-          this.dimWorld(false);
-          this.hooks.paused = false;
-          this.fsm.go('title');
-          void transition(this.host, this.reducedMotion, () => {
-            this.explore?.setTitleView(true);
-            this.showTitle();
-          });
-        },
-        onCodex: () => {
-          this.pauseMenu?.close();
-          this.openCodex('commands', 'pause');
-        },
-        onMove: () => this.sound.move(),
-      });
-    }
+    this.pauseMenu?.dispose(); // made anew each time: the settings may have been changed elsewhere (title, terminal)
+    this.pauseMenu = new PauseMenu(this.host, this.settings, this.preset, {
+      onResume: () => this.closePause(true),
+      onChange: (s) => this.applySettings(s),
+      onQuality: (id) => this.setQuality(id),
+      onBenchmark: () => {
+        this.closePause(false);
+        this.explore?.startBenchmark(Number(new URLSearchParams(location.search).get('bench')) || 30);
+      },
+      slots: () => {
+        const sums = summaries(this.saves, (id) => this.game?.def(id)?.title ?? id);
+        return SLOTS.map((slot, i) => ({ slot, summary: sums[i] ?? null, current: slot === this.slot }));
+      },
+      onGoTo: () => {
+        this.closePause(false);
+        this.openGoTo();
+      },
+      onSaveTo: (slot) => {
+        if (this.visit) return this.pauseMenu?.renderSlots('This is a visit: nothing here is saved. Start the game normally to play and save.');
+        this.slot = slot as Slot;
+        const ok = this.autosave('manual');
+        this.pauseMenu?.renderSlots(ok ? `Saved to slot ${slot}. The game now saves there.` : 'Could not save: this browser is blocking storage.');
+      },
+      onLoad: (slot) => {
+        writeSetting('save:last', String(slot));
+        this.reloadIntoHideout();
+      },
+      onExport: (slot) => this.exportSlot(slot as Slot),
+      onImport: (file) => this.importSave(file),
+      onNewGame: () => {
+        this.autosave('manual');
+        this.reloadIntoHideout({ new: '1', intro: '1' });
+      },
+      onQuit: () => {
+        if (this.visit) return this.reloadTo({ scene: 'title' }); // back to the player's own game
+        this.autosave('title');
+        this.pauseMenu?.close();
+        this.dimWorld(false);
+        this.hooks.paused = false;
+        this.fsm.go('title');
+        void transition(this.host, this.reducedMotion, () => {
+          this.explore?.setTitleView(true);
+          this.showTitle();
+        });
+      },
+      onCodex: () => {
+        this.pauseMenu?.close();
+        this.openCodex('commands', 'pause');
+      },
+      onMove: () => this.sound.move(),
+    });
     this.pauseMenu.open();
     this.dimWorld(true);
     this.pausedAt = performance.now();
@@ -1191,9 +1231,20 @@ export class App {
     this.handle?.renderer.domElement.classList.toggle('is-dimmed', on);
   }
 
+  /** What the settings change for every screen at once: motion, contrast, text size (styles/base.css, tokens.css). */
+  private applyLook(): void {
+    const root = document.documentElement;
+    const s = this.settings;
+    root.classList.toggle('np-reduced', wantsReducedMotion(s, this.systemReduced));
+    root.classList.toggle('np-full', s.motion === 'full');
+    root.classList.toggle('np-contrast', s.contrast || this.systemContrast);
+    root.style.setProperty('--np-ui', String(s.uiScale));
+  }
+
   private applySettings(s: Settings): void {
     this.settings = s;
     saveSettings(s);
+    this.applyLook();
     this.audio.setVolumes(s);
     this.explore?.applySettings(s);
     this.terminal?.setFontSize(s.termFont);
@@ -1313,6 +1364,9 @@ export class App {
       if (e.key === 'Escape') this.closeTopModal();
     } else if (this.fsm.state === 'dialog' && this.flow?.key(e)) {
       return;
+    } else if (e.code === 'KeyG' && this.fsm.state === 'location' && this.explore && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      this.openGoTo();
     } else if (e.key === 'Escape' && this.explore) {
       if (this.fsm.state === 'location' && !this.explore.handleEscape()) this.openPause();
       else if (this.fsm.state === 'paused' && performance.now() - this.pausedAt > 300) this.pauseMenu?.back();

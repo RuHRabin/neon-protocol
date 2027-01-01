@@ -28,6 +28,8 @@ export class Input {
   private requesting = false;
   private pressedOnce = new Set<string>();
   enabled = false;
+  /** The arrow keys look around instead of walking. */
+  arrowsLook = false;
   /** Called when pointer lock is lost while playing (the player pressed Esc). */
   onLockLost: (() => void) | null = null;
 
@@ -72,7 +74,7 @@ export class Input {
     if (this.enabled) {
       for (const code of this.down) {
         const m = MOVE[code];
-        if (m) {
+        if (m && !(this.arrowsLook && code.startsWith('Arrow'))) {
           forward += m[0];
           right += m[1];
         }
@@ -84,6 +86,12 @@ export class Input {
       sprint: this.enabled && (this.down.has('ShiftLeft') || this.down.has('ShiftRight')),
       crouch: this.enabled && (this.down.has('KeyC') || this.down.has('ControlLeft')),
     };
+  }
+
+  /** Looking around with keys: I J K L always, the arrows if the player wants that. −1..1 each. */
+  keyLook(): { right: number; down: number } {
+    const on = (key: string, arrow: string) => (this.isDown(key) || (this.arrowsLook && this.isDown(arrow)) ? 1 : 0);
+    return { right: on('KeyL', 'ArrowRight') - on('KeyJ', 'ArrowLeft'), down: on('KeyK', 'ArrowDown') - on('KeyI', 'ArrowUp') };
   }
 
   isDown(code: string): boolean {

@@ -41,6 +41,7 @@ export class ActComplete {
       h('p', { class: 'pm-note' }, act.ending.next),
       buttons,
     );
+    this.root.setAttribute('aria-description', `${act.ending.lead} ${act.ending.next}`);
     menuNav(buttons, actions.onMove);
     this.root.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {

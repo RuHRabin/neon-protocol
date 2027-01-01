@@ -64,6 +64,8 @@ export class Briefing {
         h('div', { class: 'brief__skip' }, 'Space or click: show all text'),
       ),
     );
+    // the text types itself: a screen reader gets it whole
+    this.root.setAttribute('aria-description', [...def.briefing.lines, 'Objectives:', ...def.objectives.map((o) => `${o.text}.`)].join(' '));
     this.root.addEventListener('click', (e) => {
       if (!(e.target as HTMLElement).closest('button')) this.finish();
     });

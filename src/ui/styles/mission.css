@@ -38,7 +38,7 @@
 .brief {
   width: min(860px, 94vw);
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: calc(190px * var(--np-ui)) 1fr;
   gap: 28px;
   max-height: 96vh;
   overflow: auto;
@@ -80,13 +80,13 @@
   text-align: center;
   font-family: var(--np-font-display);
   font-weight: 700;
-  font-size: 20px;
+  font-size: calc(20px * var(--np-ui));
   letter-spacing: 0.32em;
   color: var(--np-cyan);
 }
 .brief__chan {
   text-align: center;
-  font-size: 10px;
+  font-size: calc(10px * var(--np-ui));
   letter-spacing: 0.12em;
   color: var(--np-text-dim);
 }
@@ -96,7 +96,7 @@
   justify-content: center;
   gap: 6px;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
   font-weight: 700;
   letter-spacing: 0.18em;
   color: var(--np-cyan);
@@ -117,7 +117,7 @@
 }
 .brief__act,
 .deb__act {
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--np-amber);
@@ -127,7 +127,7 @@
   margin: 4px 0 14px;
   font-family: var(--np-font-display);
   font-weight: 700;
-  font-size: 34px;
+  font-size: calc(34px * var(--np-ui));
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -136,7 +136,7 @@
 }
 .brief__line {
   margin: 0 0 9px;
-  font-size: 15px;
+  font-size: calc(15px * var(--np-ui));
   line-height: 1.6;
 }
 .brief__line.is-typing::after {
@@ -146,7 +146,7 @@
 .brief__objhead,
 .deb__h {
   margin-top: 12px;
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--np-text-dim);
@@ -184,14 +184,15 @@
 .deb__actions {
   position: sticky;
   bottom: -22px;
-  padding: 6px 0;
+  margin-left: -24px; /* over the list's numbers */
+  padding: 6px 0 6px 24px;
   background: rgb(8, 11, 18);
   opacity: 1;
 }
 .brief:not(.is-done) .brief__actions button { opacity: 0.4; }
 .brief__skip {
   margin-top: 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
   color: var(--np-text-faint);
 }
 .brief.is-done .brief__skip { visibility: hidden; }
@@ -208,13 +209,13 @@
   padding: 3px 10px;
   border: 1px solid var(--np-green);
   color: var(--np-green);
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
   letter-spacing: 0.24em;
   text-transform: uppercase;
 }
 .deb__from p {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: calc(15px * var(--np-ui));
   line-height: 1.6;
 }
 .deb__from {
@@ -234,18 +235,18 @@
   justify-content: space-between;
   padding: 5px 0;
   border-bottom: 1px solid var(--np-line);
-  font-size: 14px;
+  font-size: calc(14px * var(--np-ui));
 }
 .deb__row b {
   color: var(--np-cyan);
 }
 .deb__row--total b {
   color: #fff;
-  font-size: 16px;
+  font-size: calc(16px * var(--np-ui));
 }
 .deb__rank {
   margin-top: 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
   color: var(--np-amber);
 }
 .deb__bar {
@@ -264,7 +265,7 @@
   grid-template-columns: 176px 1fr;
   gap: 10px;
   padding: 5px 0;
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
   border-bottom: 1px solid var(--np-line);
 }
 .deb__cmd code {
@@ -277,7 +278,7 @@
 
 /* ---- terminal with ECHO's side panel ---- */
 .term--aside {
-  grid-template-columns: 1fr minmax(280px, 330px);
+  grid-template-columns: 1fr minmax(280px, calc(330px * var(--np-ui)));
   grid-template-rows: auto 1fr;
 }
 .term--aside .term__bar {
@@ -297,7 +298,7 @@
   padding: 16px 16px 20px;
   border-left: 1px solid var(--np-line);
   background: rgba(8, 12, 19, 0.92);
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
   line-height: 1.5;
 }
 .echo__body {
@@ -336,7 +337,7 @@
 }
 .echo__act {
   line-height: 1.2;
-  font-size: 10px;
+  font-size: calc(10px * var(--np-ui));
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--np-amber);
@@ -344,7 +345,7 @@
 .echo__title {
   font-family: var(--np-font-display);
   font-weight: 700;
-  font-size: 18px;
+  font-size: calc(18px * var(--np-ui));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 1.2;
@@ -410,7 +411,7 @@
   background: rgba(0, 0, 0, 0.3);
   color: var(--np-text-dim);
   font: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   text-align: left;
   cursor: pointer;
 }
@@ -446,7 +447,7 @@
   bottom: -20px;
   background-color: #07121a;
   justify-content: center;
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
 }
 .echo__idle p {
   margin: 0 0 8px;
@@ -507,7 +508,7 @@
   gap: 9px;
   font-family: var(--np-font-display);
   font-weight: 600;
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--np-amber);
@@ -519,7 +520,7 @@
 }
 .hud-objective__text {
   margin-top: 5px;
-  font-size: 14px;
+  font-size: calc(14px * var(--np-ui));
   line-height: 1.45;
 }
 .hud-toast {
@@ -530,7 +531,7 @@
   padding: 7px 14px;
   border: 1px solid var(--np-line-strong);
   background: rgba(6, 8, 13, 0.82);
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   letter-spacing: 0.08em;
   opacity: 0;
   transition: opacity var(--np-med), transform var(--np-med);
@@ -560,11 +561,11 @@
   font-family: var(--np-font-display);
   font-weight: 600;
   letter-spacing: 0.1em;
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
 }
 .pm-slot__desc {
   margin: 3px 0 8px;
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   color: var(--np-text-dim);
 }
 .pm-slot__btns {
@@ -573,33 +574,33 @@
 }
 .pm-slot__btns .np-btn {
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
 }
 
 /* laptop screens: a 768-pixel display with the browser's bars leaves about 620 to 720 */
 @media (max-height: 780px) {
   .brief {
     width: min(960px, 94vw);
-    grid-template-columns: 160px 1fr;
+    grid-template-columns: calc(160px * var(--np-ui)) 1fr;
     gap: 24px;
     padding: 18px 24px 14px;
   }
   .brief__actions,
   .deb__actions { bottom: -14px; }
   .brief .tx-wave { height: 64px; }
-  .brief__title { margin: 2px 0 8px; font-size: 28px; }
+  .brief__title { margin: 2px 0 8px; font-size: calc(28px * var(--np-ui)); }
   .brief__lines { min-height: 120px; }
-  .brief__line { margin-bottom: 7px; font-size: 14px; line-height: 1.5; }
+  .brief__line { margin-bottom: 7px; font-size: calc(14px * var(--np-ui)); line-height: 1.5; }
   .brief__objhead { margin-top: 8px; }
-  .brief__objs { margin: 4px 0 8px; font-size: 14px; }
+  .brief__objs { margin: 4px 0 8px; font-size: calc(14px * var(--np-ui)); }
   .brief__obj { margin: 2px 0; }
   .brief__skip { margin-top: 4px; }
   .deb { width: min(900px, 94vw); padding: 16px 24px 14px; }
-  .deb__title { margin: 2px 0 8px; font-size: 28px; }
+  .deb__title { margin: 2px 0 8px; font-size: calc(28px * var(--np-ui)); }
   .deb__grid { margin: 4px 0; }
   .deb__row, .deb__cmd { padding: 3px 0; }
-  .deb__world p { margin: 4px 0 8px; font-size: 14px; }
-  .deb__from p { margin-bottom: 6px; font-size: 14px; line-height: 1.5; }
+  .deb__world p { margin: 4px 0 8px; font-size: calc(14px * var(--np-ui)); }
+  .deb__from p { margin-bottom: 6px; font-size: calc(14px * var(--np-ui)); line-height: 1.5; }
 }
 @media (max-width: 760px) {
   .brief { grid-template-columns: 1fr; }

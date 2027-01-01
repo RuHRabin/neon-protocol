@@ -95,12 +95,12 @@ export class Codex {
     const close = h('button', { class: 'np-btn', type: 'button' }, 'Close  [Esc]');
     close.addEventListener('click', () => actions.onClose());
     this.list = h('div', { class: 'cdx__list', role: 'listbox', 'aria-label': 'Entries' });
-    this.detail = h('article', { class: 'cdx__detail', 'aria-live': 'polite' });
-    this.record = h('div', { class: 'cdx__record' });
+    this.detail = h('article', { class: 'cdx__detail', tabindex: '0', 'aria-live': 'polite' });
+    this.record = h('div', { class: 'cdx__record', tabindex: '0', role: 'tabpanel', 'aria-label': 'Page' });
     this.root = h(
       'section',
       { class: 'cdx np-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Codex' },
-      h('header', { class: 'cdx__head' }, h('h2', { class: 'cdx__title' }, 'Codex'), h('nav', { class: 'cdx__tabs', role: 'tablist' }, ...TABS.map((t) => this.tabs[t]), sandbox), close),
+      h('header', { class: 'cdx__head' }, h('h2', { class: 'cdx__title' }, 'Codex'), h('div', { class: 'cdx__tabs' }, h('div', { class: 'cdx__tablist', role: 'tablist', 'aria-label': 'Pages' }, ...TABS.map((t) => this.tabs[t])), sandbox), close),
       h('div', { class: 'cdx__body' }, this.list, this.detail, this.record),
     );
     menuNav(this.list, () => actions.onMove());

@@ -39,6 +39,8 @@ export const PLAYER = {
   brake: 18,
   /** Radians per pixel at sensitivity 1. */
   look: 0.0022,
+  /** Radians per second with the keys. */
+  turnKeys: 1.7,
   maxPitch: Math.PI / 2 - 0.05,
   /** How fast the eye follows a change in floor height (stairs), per second. */
   stepFollow: 14,
@@ -79,6 +81,13 @@ export class PlayerController {
     this.pitch -= input.dy * k * (this.options.invertY ? -1 : 1);
     this.pitch = Math.max(-PLAYER.maxPitch, Math.min(PLAYER.maxPitch, this.pitch));
     // keep yaw in (−π, π] so it never grows without bound
+    this.yaw = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw));
+  }
+
+  /** Looking around with keys (−1..1 each): the same speed for everybody, whatever the mouse is set to. */
+  turn(dt: number, right: number, down: number): void {
+    this.yaw -= right * PLAYER.turnKeys * dt;
+    this.pitch = Math.max(-PLAYER.maxPitch, Math.min(PLAYER.maxPitch, this.pitch - down * PLAYER.turnKeys * 0.6 * dt));
     this.yaw = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw));
   }
 
