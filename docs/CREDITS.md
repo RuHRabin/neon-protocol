@@ -25,6 +25,7 @@ Licence texts ship in every build under `licenses/`.
 - All Hideout, Data Center and Security Facility geometry and lighting (`tools/blender/hideout.py`, `datacenter.py`, `security.py`):
   modelled and baked by script. The Data Center's signs and screens are drawn in code.
 - The Network District's geometry, light, signs, rain, sound and music (`tools/blender/network.py`, `src/world/locations/network/`): the same way.
+- The Mainframe's geometry, light, signs, sound and music (`tools/blender/mainframe.py`, `src/world/locations/mainframe/`): the same way.
 - All surface textures (`src/world/kit/surface-textures.ts`): drawn in code.
 - Favicon (`public/icons/favicon.ico`).
 

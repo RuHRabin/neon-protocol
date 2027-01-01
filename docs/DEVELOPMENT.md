@@ -52,6 +52,7 @@ console), `?scene=title`, `?scene=terminal`, `?quality=low`, **F3** for live num
 | `npm run bake:hideout` | rebuild and rebake the Hideout (about 38 min on 2 CPU cores) |
 | `npm run bake:datacenter` | rebuild and rebake the Data Center (384 samples; about 29 min on 2 CPU cores) |
 | `npm run bake:network` | rebuild and rebake the Network District (384 samples, with its second light; about 33 min on 2 CPU cores) |
+| `npm run bake:mainframe` | rebuild and rebake the Mainframe (384 samples; about 75 min on 2 CPU cores shared with other work) |
 | `npm run bake:security` | rebuild and rebake the Security Facility (384 samples; about 40 min on 2 CPU cores) |
 | `npm run audio:review` | render every sound offline to WAV and measure it (`tests/audio-output/`) |
 | `npm run review:reactions` | before/after screenshots of the world reactions (`tests/review-output/`) |

@@ -3,7 +3,7 @@
 ## Performance
 
 - **There is no benchmark from a wide range of computers yet.** The Low preset is made for 4 GB of memory and integrated graphics. The busiest moment
-  of any place takes at most 143 draw calls and about 33,200 triangles on Medium.
+  of any place takes at most 143 draw calls and about 34,900 triangles on Medium.
 - **Low has no antialiasing** and renders at 75 %: thin edges shimmer a little.
 - **Changing the quality reloads the place.** Your position and open doors are kept.
 - **Walking to another place loads it again** (a few MB). Only one is kept in memory.
@@ -26,7 +26,8 @@
 - **Characters appear as emblems and text.** There is no voice acting.
 - **No jumping.** Collision is a floor plan.
 
-- **Reflections on the wet road are drawn, not computed:** streaks under signs and lamps, and nothing else.
+- **Reflections are drawn, not computed:** streaks under signs and lamps on the wet road; lamps, walls and cabinets in the Mainframe's floor. You have no reflection.
+- **The Mainframe has no operations yet,** and the door to its core stays shut.
 
 ## The terminal
 
@@ -35,7 +36,7 @@
   [COMMANDS](COMMANDS.md).
 - **`rm` doesn't ask about write-protected files by itself,** only with `-i`.
 - **No aliases, arrays, `!!`, `trap` or `printf`,** and no `sed`, `awk`, `head`, `tail`, `wc`, `sort` or `date` yet.
-- **Processes and services are simulated** and so far only in the codex sandbox. Memory and load are plausible numbers.
+- **Processes and services are simulated.** They are on the Mainframe's machines and in the codex sandbox. Memory and load are plausible numbers.
 - **The browser keeps Ctrl+W, Ctrl+T and Ctrl+N** for itself: in `nano`, search is F6.
 - **Leaving a terminal ends what runs in it.** Background jobs go on until the page is closed, and are not saved.
 - **sudo never asks for a password and gives no root shell.** Setuid is shown but has no effect.

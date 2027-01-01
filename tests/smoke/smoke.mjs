@@ -2550,7 +2550,7 @@ try {
     await page.waitForTimeout(300);
     await use('nd_kiosk_terminal');
     await typing();
-    check('M8c: ECHO says that the last act is still being built', /last act, up in the towers, is still being built/.test(await echo()));
+    check('M8c: ECHO says that the way up is open, and what you will do there still being built', /way up to the towers is open.*still being built/.test(await echo()));
     await type('ping -c 1 lamps');
     check('M8c: and from the kiosk, the lamps answer', /1 received/.test(await term()));
     await leave();
@@ -2588,6 +2588,197 @@ try {
     await page.click('.pm .np-btn >> text=Run benchmark');
     const bench = await page.evaluate(() => new Promise((r) => window.addEventListener('neon:benchmark', (e) => r(e.detail), { once: true })));
     check('M8c medium: with every reaction on, the busiest frame stays within 150 draw calls and 40,000 triangles', errors.length === 0 && bench.peakCalls > 0 && bench.peakCalls <= 150 && bench.peakTriangles < 40000, `${bench.peakCalls} draw calls, ${bench.peakTriangles} triangles`);
+    await ctx.close();
+  }
+
+  // ---------------------------------------------------------------- M9b: the NEXUS Mainframe
+  if (existsSync(join(OUT, 'act4-save.json'))) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    const mf = JSON.parse(readFileSync(join(ROOT, 'public/models/mainframe/mainframe-meta.json'), 'utf8'));
+    const nd = JSON.parse(readFileSync(join(ROOT, 'public/models/network/network-meta.json'), 'utf8'));
+    const pos = (id, m = mf) => m.interactables.find((i) => i.id === id).pos;
+    const G = () => page.evaluate(() => window.__NEON__);
+    const ready = (where) => page.waitForFunction((w) => window.__NEON__?.explore?.zone && window.__NEON__.explore.location === w && window.__NEON_DEBUG__?.teleport && window.__NEON__.game?.flow && !window.__NEON__.travel?.busy, where, { timeout: 120000 });
+    const lookAt = async (x, z, [tx, ty, tz]) => {
+      await page.evaluate((a) => window.__NEON_DEBUG__.teleport(...a), [x, z, Math.atan2(-(tx - x), -(tz - z)), Math.atan2(ty - 1.62, Math.hypot(tx - x, tz - z))]);
+      await page.waitForTimeout(350);
+    };
+    const walk = async (ms) => {
+      await page.keyboard.down('w');
+      await page.waitForTimeout(ms);
+      await page.keyboard.up('w');
+      await page.waitForTimeout(150);
+    };
+    const shot = (n) => page.screenshot({ path: join(OUT, n) });
+    const type = async (...lines) => {
+      for (const line of lines) {
+        await page.keyboard.type(line, { delay: 2 });
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(200);
+      }
+    };
+    const output = async () => (await page.textContent('.term.is-open .term__output')) ?? '';
+    const use = async (id, dx, dz) => {
+      const p = pos(id);
+      await lookAt(p[0] + dx, p[2] + dz, p);
+      await page.keyboard.press('e');
+      await page.waitForSelector('.term.is-open .echo', { timeout: 5000 });
+      await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 5000 });
+    };
+    const leave = async () => {
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => window.__NEON__?.state === 'location', null, { timeout: 3000 });
+    };
+    const door = async (id, dx, dz, ms) => {
+      const p = pos(id);
+      await lookAt(p[0] + dx, p[2] + dz, p);
+      await page.keyboard.press('e');
+      await page.waitForTimeout(1100);
+      if (ms) await walk(ms);
+    };
+    await page.addInitScript((s) => {
+      if (localStorage.getItem('neon-protocol:save:last')) return;
+      localStorage.setItem('neon-protocol:save:1', s);
+      localStorage.setItem('neon-protocol:save:last', '1');
+    }, readFileSync(join(OUT, 'act4-save.json'), 'utf8'));
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug`);
+    await ready('network');
+    const way = pos('nd_barrier', nd);
+    await lookAt(way[0] - 2.2, way[2] + 0.5, [6.9, 1.5, way[2]]);
+    await shot('150-the-way-up.png');
+    await lookAt(way[0] - 1, way[2], way);
+    check('M9b: at the junction, the barrier is a way up now', /Go up to the towers/.test((await page.textContent('body')) ?? ''));
+    await page.keyboard.press('e');
+    await ready('mainframe');
+    await page.waitForTimeout(900);
+    const arr = await G();
+    check('M9b: it leads to the Mainframe, and the game is saved', arr.explore.zone === 'mf_gate' && arr.game.lastSave?.reason === 'arrived' && arr.explore.drawn.join() === 'mf_gate', JSON.stringify({ zone: arr.explore.zone, drawn: arr.explore.drawn }));
+    await door('door_mf_gate', 0, 1.2, 2600);
+    const out = (await G()).explore;
+    check('M9b: the gate opens and the player walks into the lobby', out.zone === 'mf_lobby' && out.drawn.includes('mf_ops') && !out.drawn.includes('mf_hall') && !out.drawn.includes('mf_room07'), `${out.zone}: ${out.drawn.join()}`);
+    check('M9b: its own sound runs: hard steps, the building\'s note, what was left on', out.audio?.zone === 'mf_lobby' && out.audio.lastSurface === 'polished' && out.audio.loops >= 12, JSON.stringify({ zone: out.audio?.zone, surface: out.audio?.lastSurface, loops: out.audio?.loops }));
+    await lookAt(1.1, -6.2, [-0.35, 2.75, -18]);
+    await shot('151-mf-lobby.png');
+
+    // ---- the front desk: processes and a script
+    await use('mf_front_terminal', 0.3, -0.95);
+    await type('ps aux', 'pkill egg-timer', 'pgrep egg-timer; echo "left: $?"', './rounds.sh');
+    await page.waitForFunction(() => /there is no Room 07/.test(document.querySelector('.term.is-open .term__output')?.textContent ?? ''), null, { timeout: 8000 });
+    const f = await output();
+    check('M9b: at the front desk ps lists everybody\'s processes, pkill ends one, and a script walks the building', (await G()).game.flow.host === 'nx-front' && /1131 .*egg-timer/.test(f) && /left: 1/.test(f) && /core: shut/.test(f), f.slice(-300));
+    await shot('152-mf-front-terminal.png');
+    await leave();
+
+    // ---- operations: services
+    await door('door_mf_ops', 1.1, 0, 1700);
+    check('M9b: operations can be entered', (await G()).explore.zone === 'mf_ops', JSON.stringify((await G()).explore.pos));
+    await lookAt(-10.4, -11.8, [-19.3, 1.9, -13.1]);
+    await shot('153-mf-operations.png');
+    await use('mf_ops_terminal', 0.45, 0);
+    await type('systemctl --failed', 'journalctl -u reports', 'mkdir /srv/ops/reports', 'sudo systemctl start reports', 'systemctl is-active reports coffee');
+    const o = await output();
+    check('M9b: the failed service says why, and runs once its folder is back', /today\.txt: No such file or directory/.test(o) && /active\s*active/.test(o), o.slice(-300));
+    await shot('154-mf-ops-terminal.png');
+    await type('clear', 'top');
+    await page.waitForTimeout(900);
+    const busy = (await page.textContent('.term.is-open')) ?? '';
+    check('M9b: top shows what the machine is doing, and q leaves it', /load average/.test(busy), busy.slice(0, 120));
+    await page.keyboard.press('q');
+    await page.waitForTimeout(250);
+    await leave();
+
+    // ---- kitchen, and the door that is not on the plan
+    await lookAt(11.2, -7.6, [13.8, 1.2, -8.3]);
+    await shot('155-mf-kitchen.png');
+    await door('door_mf_07', 0, 1.05, 1500);
+    const r7 = (await G()).explore;
+    check('M9b: behind the kitchen is Room 07', r7.zone === 'mf_room07', JSON.stringify(r7.pos));
+    await lookAt(9.6, -17.2, [13.6, 1.3, -15]);
+    await shot('156-mf-room-07.png');
+    await use('mf_07_terminal', 0, 0.75);
+    await type('cd wren', './wren.sh', 'Mira');
+    const w = await output();
+    check('M9b: her first program answers a knock', (await G()).game.flow.host === 'nx-07' && /a knock. who is it\?/.test(w) && /come in anyway/.test(w), w.slice(-200));
+    await type('nano residents.txt');
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('Mira', { delay: 5 });
+    await page.keyboard.press('Control+o');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Control+x');
+    await page.waitForTimeout(300);
+    await type('./wren.sh', 'mira');
+    check('M9b: and knows a name that was added in nano', /hello mira\. come in\./.test(await output()), (await output()).slice(-200));
+    await shot('157-mf-room-07-terminal.png');
+    await leave();
+
+    // ---- the hall and the core
+    await door('door_mf_hall', 0, 1.1, 2600);
+    const h = (await G()).explore;
+    check('M9b: the machine hall can be entered, and the core is seen through its glass', h.zone === 'mf_hall' && h.drawn.includes('mf_core'), `${h.zone}: ${h.drawn.join()}`);
+    await lookAt(0, -20.8, [0, 2.3, -43]);
+    await shot('158-mf-hall.png');
+    await lookAt(0.9, -35.6, [0, 3.2, -43.2]);
+    await shot('159-mf-core.png');
+    const shut = pos('mf_coredoor');
+    await lookAt(shut[0], shut[2] + 1, shut);
+    await page.keyboard.press('e');
+    await walk(1200);
+    check('M9b: the core\'s door stays shut', (await G()).explore.zone === 'mf_hall', JSON.stringify((await G()).explore.pos));
+    await use('mf_core_terminal', -0.1, 0.95);
+    await type('systemctl list-unit-files', 'systemctl stop warden', 'systemctl is-active warden');
+    const c = await output();
+    check('M9b: at the core everything can be read and nothing stopped', /lamps\.service\s+disabled/.test(c) && /authentication required/.test(c) && /\bactive\b/.test(c), c.slice(-300));
+    await shot('160-mf-core-terminal.png');
+    await leave();
+
+    // ---- something to read, the codex, a reload, and back down
+    const note = pos('mf_whiteboard');
+    await lookAt(note[0] - 1.5, note[2], note);
+    await page.keyboard.press('e');
+    await page.waitForTimeout(400);
+    check('M9b: what was read is in the codex', /Ask them in/.test((await page.textContent('body')) ?? ''));
+    await page.keyboard.press('e');
+    await page.waitForTimeout(300);
+    await page.reload();
+    await ready('mainframe');
+    const rl = await G();
+    check('M9b: after a reload you are still here, doors as you left them', rl.explore.zone === 'mf_room07' && ['door_mf_gate', 'door_mf_ops', 'door_mf_07', 'door_mf_hall'].every((d) => rl.explore.doors[d] === 1), JSON.stringify(rl.explore.doors));
+    await use('mf_ops_terminal', 0.45, 0);
+    await type('systemctl is-active reports');
+    check('M9b: and the service you started still runs', /^.*reports\s*active/s.test(await output()), (await output()).slice(-120));
+    await leave();
+    const bytes = await page.evaluate(() => (localStorage.getItem(`neon-protocol:save:${localStorage.getItem('neon-protocol:save:last')}`) ?? '').length);
+    check('M9b: a save with every machine used stays within 400 KB', bytes > 0 && bytes < 400 * 1024, `${bytes} characters`);
+    await lookAt(0, -1.25, pos('mf_exit'));
+    await page.keyboard.press('e');
+    await ready('network');
+    await page.waitForTimeout(500);
+    const back = await G();
+    check('M9b: the way out leads back to the junction', back.explore.zone === 'nd_junction' && back.explore.nd.lamps === 'done', JSON.stringify(back.explore.pos));
+    check('M9b: the Mainframe was taken off the graphics card', back.travel.left.textures <= 3 && back.travel.left.geometries <= 3, JSON.stringify(back.travel.left));
+    check('M9b: no console errors', errors.length === 0, errors.join(' | '));
+    await ctx.close();
+  }
+  for (const quality of ['low', 'medium', 'high']) {
+    const { ctx, page, errors } = await open({ width: 1280, height: 720 }, `${BASE}?scene=mainframe&quality=${quality}&debug&bench=6`);
+    await page.waitForFunction(() => window.__NEON__?.explore?.zone && window.__NEON_DEBUG__, null, { timeout: 120000 });
+    await page.evaluate(() => window.__NEON_DEBUG__.teleport(1.1, -6.2, 0.12, 0.1));
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: join(OUT, `161-mf-lobby-${quality}.png`) });
+    check(`M9b ${quality}: a visit straight to the Mainframe loads without errors`, errors.length === 0 && (await hooks(page)).travel.visit === true, errors.join(' | '));
+    if (quality !== 'high') {
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+      await page.click('.pm .np-btn >> text=Run benchmark');
+      const bench = await page.evaluate(() => new Promise((r) => window.addEventListener('neon:benchmark', (e) => r(e.detail), { once: true })));
+      check(`M9b ${quality}: the busiest frame of the whole route, every door open, stays within 150 draw calls and 40,000 triangles`, bench.peakCalls > 0 && bench.peakCalls <= 150 && bench.peakTriangles < 40000, `${bench.peakCalls} draw calls, ${bench.peakTriangles} triangles`);
+      check(`M9b ${quality}: the benchmark names the place`, /NEXUS Mainframe, full route/.test(bench.report));
+    }
     await ctx.close();
   }
 

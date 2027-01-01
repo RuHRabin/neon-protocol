@@ -6,7 +6,7 @@
 
 [![Publish](https://github.com/RuHRabin/neon-protocol/actions/workflows/deploy.yml/badge.svg)](https://github.com/RuHRabin/neon-protocol/actions/workflows/deploy.yml)
 
-**A free, open-source game for learning the Linux command line.** Practise `ls`, `cd`, `cat`, `find`, `grep`, `cp`, `mv`, `rm`, `chmod`, `chown`, `sudo`, `ping`, `ssh` and `scp`
+**A free, open-source game for learning the Linux command line.** Practise `ls`, `cd`, `cat`, `find`, `grep`, `cp`, `mv`, `rm`, `chmod`, `chown`, `sudo`, `ping`, `ssh`, `scp`, `ps` and `systemctl`
 in a safe, simulated terminal, inside a first-person 3D story. It runs in the browser: nothing to install, no account.
 
 | | |
@@ -14,6 +14,7 @@ in a safe, simulated terminal, inside a first-person 3D story. It runs in the br
 | ![Linux terminal in the game, with ls and cat, an objective and a hint](public/media/neon-protocol-linux-terminal.webp) | ![Server racks in the abandoned data center](public/media/neon-protocol-data-center.webp) |
 | ![Security checkpoint under red alarm lamps](public/media/neon-protocol-security-facility.webp) | ![A mission solved with grep and a pipe in the bash-style shell](public/media/neon-protocol-grep-mission.webp) |
 | ![A street of neon signs in the rain](public/media/neon-protocol-network-district.webp) | ![A mission: asking every machine in the street whether it is there, with ping](public/media/neon-protocol-ping-mission.webp) |
+| ![A white and gold lobby with a polished black floor, and nobody in it](public/media/neon-protocol-mainframe.webp) | ![systemctl and journalctl in the game: why a service failed, and how it runs again](public/media/neon-protocol-systemctl-journalctl.webp) |
 
 ## The story
 
@@ -21,14 +22,14 @@ in a safe, simulated terminal, inside a first-person 3D story. It runs in the br
 locked the district down. You are the newest operator of Null Sector, an unregistered crew hiding
 under the city, and the only way back up is through the terminal.
 
-You walk a first-person, fully lit underground hideout, the dead data center beyond it, NEXUS's own security facility and a street in the rain, and every mission is a real problem on a
+You walk a first-person, fully lit underground hideout, the dead data center beyond it, NEXUS's own security facility, a street in the rain and the tower where it all began, and every mission is a real problem on a
 simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
 the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
 
-> **Status: v0.0.20.** Four of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
+> **Status: v0.0.21.** Four of five acts are complete and playable: the **Underground Hideout**, the **Abandoned
 > Data Center**, the **NEXUS Security Facility** and the **Network District**, twenty operations from `pwd` to `ssh`. The last act,
-> the **NEXUS Mainframe**, is being built: its commands are finished and can be
-> tried in the codex sandbox. See [the roadmap](docs/ROADMAP.md).
+> the **NEXUS Mainframe**, is being built: you can walk through it and use its machines, its operations
+> come next. See [the roadmap](docs/ROADMAP.md).
 
 ---
 
@@ -77,6 +78,7 @@ mission? The game has three hints for every step, and there is a full
 | `?scene=datacenter` | visit the Data Center without finishing the first act: nothing you do there is saved, and your saves aren't touched |
 | `?scene=security` | the same for the Security Facility |
 | `?scene=network` | the same for the Network District |
+| `?scene=mainframe` | the same for the Mainframe |
 | `?scene=terminal` | only the terminal: no 3D, works without WebGL (a practice machine, not saved) |
 | `?scene=opsfloor` | a fixed view of the ops floor (**1/2/3** views, **B** benchmark, **T** terminal) |
 | `?quality=low\|medium\|high` | force a quality preset |
@@ -104,6 +106,10 @@ and people's rights to find your way around.
 **The Network District (Act 4)**: up in the open air for the first time. A street of neon signs, a noodle stall, a radio repair
 shop, a telephone exchange and Junction 8, all in the rain. Three machines to sit down at and more behind them: go from one to the next with `ssh`,
 send files with `scp`. At the end of the act, somebody switches the street lamps back on: you.
+
+**The NEXUS Mainframe (Act 5, no operations yet)**: a white and gold tower with nobody in it. A lobby with a black mirror of a floor, the operations
+room with its half-eaten birthday cake, a coffee machine that still makes coffee for 214 people, a hall of cabinets, WARDEN's core behind glass, and a room
+that isn't on any plan. Four machines to look into, with processes, services and scripts.
 
 **Twenty operations**, from "where am I?" to a machine that hears you and can't find the way back:
 
@@ -233,7 +239,7 @@ npm run check       # type check, lint, unit tests, production build, browser sm
 How the code is organised, how to add a mission or a command, and how a release is checked:
 the [Developer guide](docs/DEVELOPMENT.md).
 
-**Tests:** 2276 unit tests and 357 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+**Tests:** 2311 unit tests and 385 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
 
 ---
 

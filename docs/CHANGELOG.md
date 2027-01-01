@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.21
+
+- The NEXUS Mainframe: a tower with nobody in it. Seven rooms, one of them not on the plan. When the fourth act is won, the way up is behind the barrier at Junction 8; `?scene=mainframe` visits it. Its operations are not there yet.
+- Four machines with processes, services and scripts to look into: `ps`, `top`, `systemctl`, `journalctl`, `nano`. A `WELCOME.txt` on each says what to try.
+- A polished floor that mirrors the lamps, on every quality setting.
+- The codex lists the last act's commands once you have used one of its machines.
+- `systemctl status` shows the last messages of services that were already running.
+
 ## 0.0.20
 
 - The last act's commands, to try in the codex sandbox: `ps`, `top`, `pgrep`, `pkill`, `kill`, `systemctl`, `journalctl`, `nano` and `sleep`. The sandbox has scripts to change, a service that

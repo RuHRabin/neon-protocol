@@ -142,7 +142,7 @@ export function describeNetwork(id: string, v: WorldView): InteractionView | nul
       if (over) return { ...base, text: 'Its lamp has stopped blinking. The parcel is gone, and there’s a receipt under the strap: “J8, the door with the bird. Received. Thank you. It’s a spoon.”' };
       return base;
     case 'nd_barrier':
-      if (over) return { ...base, text: 'The east lane is still closed. Behind the shutter the road goes up to the towers, where the other one is. Soon.' };
+      if (over) return { label: 'East lane', verb: 'Go up to the towers', kind: 'action' };
       return base;
     case 'nd_shutters':
       if (over) return { ...base, title: 'TAPED TO THE SHUTTER', text: 'Open again tomorrow.\n\n(Underneath, in the other hand:) Told you.' };

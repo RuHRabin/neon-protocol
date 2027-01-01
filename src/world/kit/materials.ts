@@ -41,7 +41,9 @@ export function staticMaterial(name: string, lightMap: THREE.Texture, preset: Qu
 /** Unlit glowing materials. Values follow the emissive scale in ART_BIBLE section 3. */
 export function emissiveMaterial(name: string): THREE.MeshBasicMaterial {
   const c = new THREE.Color();
-  if (name.includes('bulb')) c.set('#ffd9a0').multiplyScalar(3.2);
+  if (name.includes('ivory')) c.set('#fff0d2').multiplyScalar(1.4); // the Mainframe's lamps
+  else if (name.includes('gold')) c.set('#ffc062').multiplyScalar(1.5);
+  else if (name.includes('bulb')) c.set('#ffd9a0').multiplyScalar(3.2);
   else if (name.includes('amber')) c.set(PALETTE.amber).multiplyScalar(3);
   else if (name.includes('magenta')) c.set(PALETTE.magenta).multiplyScalar(1.4);
   else if (name.includes('thread')) c.set(PALETTE.amber).multiplyScalar(1.1);

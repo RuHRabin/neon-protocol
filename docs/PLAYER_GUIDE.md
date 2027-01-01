@@ -35,7 +35,7 @@ then the title screen appears.
 
 ## 2. The title screen
 
-The menu sits over a live view of the place your last save is in: the Hideout, the Data Center, the Security Facility or the Network District.
+The menu sits over a live view of the place your last save is in: the Hideout, the Data Center, the Security Facility, the Network District or the Mainframe.
 
 | Item | |
 | --- | --- |
@@ -110,6 +110,19 @@ kiosk; Kestrel, and in the end somebody else, tells you which machine is next. W
 - `scp FILE radio:` sends a file. Walk over and look: it is really there.
 - You can walk to a machine or reach it through the wires. Operations don't mind which.
 - An open `ssh` isn't kept in a save. What you did on the other machines is.
+
+### The NEXUS Mainframe
+
+When the street lamps are on, the shutter behind the barrier at Junction 8 is up: press **E** at the barrier. It leads up into **Tower 1**, where WARDEN runs: a lobby, the operations room, the staff kitchen,
+a hall of machines and, behind glass, the core. There is one more room, and it isn't on the plan.
+
+**The last act's operations aren't there yet.** Until they are, walk around, read, and use its four machines: a `WELCOME.txt` (or `README`) on each of them says what to try.
+
+- `ps aux` shows everything that runs; `top` the busiest first (**q** leaves).
+- `systemctl status coffee` asks after one service; `systemctl --failed` shows what isn't well, and `journalctl -u NAME` why.
+- `cat rounds.sh` shows a script, `./rounds.sh` runs it. `nano FILE` opens an editor: **Ctrl+O** and **Enter** saves, **Ctrl+X** leaves.
+
+`?scene=mainframe` is a visit that skips the acts before it and saves nothing.
 
 ## 4. Operations: how a mission works
 
@@ -204,7 +217,7 @@ Open it from the title, the pause menu (**Esc → Codex**) or the operations boa
 | Page | |
 | --- | --- |
 | **Commands** | every command you've met: what it does, examples from its manual, the operation that taught it, and your **mastery**: Novice after 1 successful use, Practised after 5, Mastered after 15. Only lines that ran without an error count. |
-| **Lore** | the story so far: entries unlock as you finish operations and read things in the three places |
+| **Lore** | the story so far: entries unlock as you finish operations and read things in the places you visit |
 | **Record** | rank, XP, time played, the operations and your hints, commands and lore found |
 | **Sandbox** | a practice copy of the ops terminal. Try anything; nothing in it is saved or affects your game. It also has every later act's commands early (type `help`), a folder `practice` with scripts and ideas (`cat practice/README.txt`), and a small practice network for `ip`, `ping`, `ssh` and `scp`: `cat /etc/hosts` names its machines, `ssh board` is a good start, and `exit` brings you back. **Esc** returns to the codex. |
 
@@ -243,6 +256,6 @@ keyboard.
 ## 10. Nothing here can harm your computer
 
 The terminal is **simulated**. It runs inside the game page, on pretend machines
-(`null-ops` in the Hideout; `s9-store-03` and `s9-noc-01` in the Data Center; `s9-gate-01` and `s9-watch-01` in the Security Facility; `s9-kiosk`, `s9-radio`, `s9-exchange` and the machines behind them in the Network District). Commands you type there can't touch your real files, run programs on your computer, or
+(`null-ops` in the Hideout; `s9-store-03` and `s9-noc-01` in the Data Center; `s9-gate-01` and `s9-watch-01` in the Security Facility; `s9-kiosk`, `s9-radio`, `s9-exchange` and the machines behind them in the Network District; `nx-front`, `nx-ops`, `nx-07` and `nx-core` in the Mainframe). Commands you type there can't touch your real files, run programs on your computer, or
 go on the internet. Experiment freely: the worst that can happen is a messy pretend folder. (The
 codex's Sandbox is a clean copy for exactly that.)

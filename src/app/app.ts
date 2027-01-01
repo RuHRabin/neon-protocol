@@ -33,6 +33,7 @@ import { buildCodexData, LORE } from './codex-data';
 import { LOCATIONS, PASSAGES } from './locations';
 import { describeDataCenter } from '../content/datacenter/interactables';
 import { describeNetwork } from '../content/network/interactables';
+import { describeMainframe } from '../content/mainframe/interactables';
 import { describeSecurity } from '../content/security/interactables';
 import { releaseSurfaceTextures } from '../world/kit/surface-textures';
 import type { LocationId } from '../world/locations/location';
@@ -208,8 +209,8 @@ export class App {
     // ?scene=opsfloor opens the style frame (art review, screenshots).
     const params = new URLSearchParams(location.search);
     const scene = params.get('scene');
-    if (scene === 'opsfloor' || scene === 'hideout' || scene === 'datacenter' || scene === 'security' || scene === 'network') {
-      this.visit = scene === 'datacenter' || scene === 'security' || scene === 'network' ? scene : null;
+    if (scene === 'opsfloor' || scene === 'hideout' || scene === 'datacenter' || scene === 'security' || scene === 'network' || scene === 'mainframe') {
+      this.visit = scene === 'datacenter' || scene === 'security' || scene === 'network' || scene === 'mainframe' ? scene : null;
       this.fsm.go('title');
       this.startTime = performance.now();
       this.hooks.ready = true;
@@ -741,7 +742,7 @@ export class App {
     const explore = new ExploreController(LOCATIONS[id], this.host, this.handle!.renderer, PRESETS[this.preset], this.gpu, this.settings, this.systemReduced, this.sound, this.audio, {
       onTerminal: (item) => this.flow?.useConsole(item),
       onPause: () => this.openPause(),
-      describe: (item) => ({ hideout: describeInteractable, datacenter: describeDataCenter, security: describeSecurity, network: describeNetwork })[id](item, this.worldView(game)),
+      describe: (item) => ({ hideout: describeInteractable, datacenter: describeDataCenter, security: describeSecurity, network: describeNetwork, mainframe: describeMainframe })[id](item, this.worldView(game)),
       onAction: (item) => {
         const to = PASSAGES[item];
         if (to) void this.travel(to);
@@ -840,20 +841,25 @@ export class App {
   }
 
   // ---------------------------------------------------------------- game and saves
-  /** ?scene=datacenter, security or network: the acts before it finished, standing there. Never saved. */
+  /** ?scene=datacenter, security, network or mainframe: the acts before it finished, standing there. Never saved. */
   private openVisit(): GameSession {
     const game = GameSession.fresh();
     game.finishAct(0);
     for (const f of ['breaker-c-reset', 'hatch-opened']) game.world.add(f);
-    if (this.visit === 'security' || this.visit === 'network') {
+    const visit = this.visit ?? 'datacenter';
+    if (visit !== 'datacenter') {
       game.finishAct(1);
       for (const f of ['tape-taken', 'valve-closed', 'relay-taken']) game.world.add(f);
     }
-    if (this.visit === 'network') {
+    if (visit === 'network' || visit === 'mainframe') {
       game.finishAct(2);
       game.world.add('ring-taken');
     }
-    game.location = this.visit ?? 'datacenter';
+    if (visit === 'mainframe') {
+      game.finishAct(3);
+      game.world.add('swan-unfolded');
+    }
+    game.location = visit;
     this.game = game;
     this.freshWorld = false;
     this.hooks.game = { slot: 0, xp: 0, missions: {}, lastSave: null, loadNote: 'Visiting: nothing here is saved' };

@@ -6,6 +6,7 @@ import type { MachineImage } from '../sim/image';
 import { DC_ECHO, DC_TERMINALS, dcBanner } from './datacenter/machines';
 import type { NetSpec } from '../sim/network/network';
 import { ND_ECHO, ND_IMAGES, ND_NET, ND_TERMINALS, ndBanner } from './network/machines';
+import { MF_ECHO, MF_TERMINALS, mfBanner } from './mainframe/machines';
 import { SF_ECHO, SF_TERMINALS, sfBanner } from './security/machines';
 
 export interface StationInfo {
@@ -22,7 +23,7 @@ const from = (terminals: Readonly<Record<string, { image: MachineImage; title: s
   Object.entries(terminals).map(([id, t]) => [id, { ...t, banner, echo: echo[t.image.hostname] ?? [] }]);
 
 /** Terminal (interactable id) → machine. */
-export const STATION_TERMINALS: Readonly<Record<string, StationInfo>> = Object.fromEntries([...from(DC_TERMINALS, dcBanner, DC_ECHO), ...from(SF_TERMINALS, sfBanner, SF_ECHO), ...from(ND_TERMINALS, ndBanner, ND_ECHO)]);
+export const STATION_TERMINALS: Readonly<Record<string, StationInfo>> = Object.fromEntries([...from(DC_TERMINALS, dcBanner, DC_ECHO), ...from(SF_TERMINALS, sfBanner, SF_ECHO), ...from(ND_TERMINALS, ndBanner, ND_ECHO), ...from(MF_TERMINALS, mfBanner, MF_ECHO)]);
 
 /** Host name → machine, those without a terminal of their own included (they are reached with ssh, or not at all). */
 export const STATIONS: Readonly<Record<string, StationInfo>> = Object.fromEntries(

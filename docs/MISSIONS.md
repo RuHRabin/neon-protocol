@@ -4,6 +4,7 @@
 >. The Data Center: all five (v0.0.13). [Jump to it](#data-center-act).
 > The Security Facility: all five (v0.0.16). [Jump to it](#security-facility-act).
 > The Network District: all five (v0.0.19). [Jump to it](#network-district-act).
+> The Mainframe: none yet; the place and its machines are there (v0.0.21).
 
 ## Hideout act
 
