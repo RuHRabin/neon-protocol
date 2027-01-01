@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.24
+
+- The whole game can be played without a mouse: I J K L look around, G lists what is here and takes you there, F2 in a terminal goes to ECHO's hints.
+- Settings for text size (up to 150 %), high contrast, what the arrow keys do, and heavy doors with one press.
+- Quiet text is brighter and easier to read. Tab stays inside the page that is open. Screen readers get names and whole texts.
+- Settings changed on the title screen and in the pause menu no longer overwrite each other.
+
 ## 0.0.23
 
 - Twenty-five achievements, with a page of their own in the codex. Saves from before get what they have already earned.

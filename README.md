@@ -26,8 +26,8 @@ You walk a first-person, fully lit underground hideout, the dead data center bey
 simulated Linux machine: find a file, read a log, build a folder tree, recover a code. Solve it and
 the world answers: the power comes back room by room, a blast hatch opens, a stolen relay changes sides.
 
-> **Status: v0.0.23.** The story can be played from beginning to end: five acts, twenty-five operations, from `pwd` to `systemctl`,
-> and an ending, with twenty-five achievements on the way. Still to come before a 1.0: another look at accessibility, and offline play.
+> **Status: v0.0.24.** The story can be played from beginning to end: five acts, twenty-five operations, from `pwd` to `systemctl`,
+> and an ending, with twenty-five achievements on the way, with or without a mouse. Still to come before a 1.0: offline play and a last full test.
 > See [the roadmap](docs/ROADMAP.md).
 
 ---
@@ -169,17 +169,19 @@ texture and screen is drawn in code. Third-party parts are three.js and two open
 | Key | Action |
 | --- | --- |
 | **Click** the view | capture the mouse to look around (if the browser blocks it: hold the left button and drag) |
-| **W A S D** / arrows | move |
+| **I J K L** | look around without the mouse |
+| **G** | go to: a list of what is in the room and where you can walk, and the way there |
+| **W A S D** / arrows | move (the arrows can look around instead: settings) |
 | **Shift** | sprint |
 | **C** / Ctrl | crouch |
-| **E** | use, read, open a door, throw a breaker; **hold E** to force a heavy door |
+| **E** | use, read, open a door, throw a breaker; **hold E** to force a heavy door (or press once: settings) |
 | **F** | flashlight on / off |
 | **Esc** | pause menu (save & load, codex, settings, benchmark, quit to title); closes notes; leaves the terminal |
 | **F3** | performance overlay |
 | **M** | mute |
 
 **In the terminal:** **Enter** run · **↑/↓** history · **Tab** complete (twice lists choices) ·
-**Ctrl+C** stop what runs, or cancel the line · **Ctrl+L** clear · **Ctrl+U** delete to the start · **Ctrl+D** end of input, or log out like `exit` · **Esc** leave.
+**Ctrl+C** stop what runs, or cancel the line · **Ctrl+L** clear · **Ctrl+U** delete to the start · **Ctrl+D** end of input, or log out like `exit` · **F2** to ECHO's hints and back · **Esc** leave.
 
 **In menus:** **↑/↓** choose · **Enter** select · **Esc** back.
 
@@ -242,7 +244,7 @@ npm run check       # type check, lint, unit tests, production build, browser sm
 How the code is organised, how to add a mission or a command, and how a release is checked:
 the [Developer guide](docs/DEVELOPMENT.md).
 
-**Tests:** 2387 unit tests and 440 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
+**Tests:** 2407 unit tests and 455 browser checks. How the site is published: [Publishing](docs/DEPLOY.md).
 
 ---
 

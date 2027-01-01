@@ -225,6 +225,9 @@ hideout.glb ─► Hideout (world)        hideout-meta.json ─► parseHideoutM
 - **Screens over the world** (codex, sandbox, credits, system check, act complete, intro) handle
   their own keys and stop them reaching the game; the App's `modalOpen()` keeps game keys out
   while one is open, and Esc closes the top one even if the focus slipped outside it.
+- **Dialogs** have `role="dialog"` and `aria-modal="true"`: `ui/modal.ts` finds the open one and keeps Tab inside. The look that settings change for every screen is on the root element (`App.applyLook()`): `--np-ui`
+  (text size), `np-contrast`, `np-reduced`, `np-full`.
+- **"Go to"** asks `ExploreController.places()`: `game/reach.ts` floods the floor with the player's own collision (shut doors are walls), then looks for a spot from which the crosshair would pick the thing.
 - **Codex data is pure** (`app/codex-data.ts`, `game/codex.ts`, `content/hideout/lore.ts`): command
   uses (successful lines only, counted in `GameSession.run`), things read (`onRead`), and the
   missions give everything it shows; it is saved in the save's optional `codex` part.

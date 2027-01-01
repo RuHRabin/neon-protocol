@@ -247,17 +247,34 @@ Open it from the title, the pause menu (**Esc → Codex**) or the operations boa
 | Quality | Low, Medium, High (applying reloads; you keep your place) |
 | Field of view | 60–95° (default 72°) |
 | Mouse sensitivity | 0.2–3× · Invert mouse Y |
+| Arrow keys | walk, or look around |
+| Hold E for heavy doors | on, or off: one press is enough |
+| Text size | 100, 115, 130 or 150 %, for everything but the terminal |
+| High contrast | brighter text on solid panels (your system's setting counts too) |
 | Head-bob while walking | on / off |
 | Motion effects | follow the system setting / reduced / full |
 | Volumes | master, music, ambience, effects |
-| Terminal text size | 12–22 px (also **A−/A+** in the terminal) |
+| Terminal text size | 12–28 px (also **A−/A+** in the terminal) |
 
 **Reduced motion** (or your system's "reduce motion" setting) turns the glitch wipes into short
 fades and switches off the typing animations, head and camera sway, light flicker, the intro's
 static and drifting dust, without removing anything from the game.
 
-All dialogue is text, typed at your pace; there is no voice acting. Every control works from the
-keyboard.
+All dialogue is text, typed at your pace; there is no voice acting, and no operation depends on hearing something.
+
+### Without a mouse
+
+Everything works from the keyboard:
+
+- **I J K L** look around (up, left, down, right). In the settings the arrow keys can do that as well.
+- **G** opens **Go to**: what you can use in this room, its doors, and the rooms you can walk to. Choose with **↑/↓** and **Enter**: you stand in front of it, and **E** uses it. Rooms behind a shut door appear once you've opened it.
+  It is also in the pause menu.
+- **F2** in a terminal goes to ECHO's panel: **Tab** through its examples and the hint, **Enter** to use one, **F2** or **Esc** back to the prompt.
+
+### With a screen reader
+
+Menus, briefings, notes and the terminal's output have names and are read out, and **Go to** takes the place of finding the way. It was built by the rules and checked with tools, and has not been tried with a real screen reader yet.
+If something doesn't work for you, please tell us.
 
 ## 10. Nothing here can harm your computer
 

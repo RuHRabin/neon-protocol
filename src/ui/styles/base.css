@@ -11,7 +11,7 @@ body {
   background: var(--np-void);
   color: var(--np-text);
   font-family: var(--np-font-mono);
-  font-size: 15px;
+  font-size: calc(15px * var(--np-ui));
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   user-select: none;
@@ -79,7 +79,7 @@ button {
   color: var(--np-text);
   font-family: var(--np-font-display);
   font-weight: 600;
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
@@ -110,7 +110,7 @@ button {
   top: 12px;
   left: 12px;
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   line-height: 1.5;
   color: var(--np-green);
   background: rgba(0, 0, 0, 0.6);
@@ -120,10 +120,30 @@ button {
   z-index: 50;
 }
 
+/* High contrast: nothing shines through, and the focus can't be missed. */
+.np-contrast :is(.np-panel, .pm-panel, .cdx, .hud-reader, .hud-note, .hud-hint, .hud-toast, .hud-objective, .hud-controls, .echo, .ach-note, .hud-prompt__text) {
+  background: #05070b;
+  border-color: var(--np-line-strong);
+}
+.np-contrast :focus-visible {
+  outline: 3px solid #fff;
+}
+.np-contrast .np-screenfx {
+  display: none;
+}
+
+/* the game's own setting; the system's wish is below */
+.np-reduced *,
+.np-reduced *::before,
+.np-reduced *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not(.np-full) *,
+  :root:not(.np-full) *::before,
+  :root:not(.np-full) *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;

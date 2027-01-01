@@ -34,6 +34,8 @@ import { CollisionWorld } from '../game/collision';
 import { PlayerController, PLAYER } from '../game/player';
 import { Door } from '../game/doors';
 import { pickTarget } from '../game/interact';
+import { standFor, walkable, type Spot, type Stand } from '../game/reach';
+import type { Place } from '../ui/goto';
 import { Hud } from '../ui/hud';
 import { h } from '../ui/dom';
 import type { InteractableText } from '../content/hideout/interactables';
@@ -136,6 +138,9 @@ export class ExploreController {
   private soundscape: LocationSoundscape | null = null;
   private lastSteps = 0;
   private straining = false;
+  /** Heavy doors want E held; otherwise one press is enough, and `pulling` is the door it was for. */
+  private holdDoors = true;
+  private pulling: string | null = null;
   /** The heavy door shudders while E is held (0..1). */
   private shudder = 0;
   private wasMoving = false;
@@ -163,7 +168,7 @@ export class ExploreController {
     private readonly preset: QualityPreset,
     private readonly gpu: GpuInfo | null,
     settings: Settings,
-    private readonly systemReduced: boolean,
+    systemReduced: boolean,
     private readonly sound: UiSound,
     private readonly audio: AudioEngine,
     private readonly handlers: ExploreHandlers,
@@ -177,6 +182,8 @@ export class ExploreController {
     this.player = new PlayerController({ sensitivity: settings.sensitivity, invertY: settings.invertY, headBob: settings.headBob });
     this.playerFov = settings.fov;
     this.input = new Input(renderer.domElement);
+    this.input.arrowsLook = settings.arrows === 'look';
+    this.holdDoors = settings.holdDoors;
     this.input.onLockLost = () => {
       if (this.active && !this.bench) this.handlers.onPause();
     };
@@ -314,6 +321,69 @@ export class ExploreController {
     this.applyCamera();
   }
 
+  /** What can be picked with the crosshair from a place in `zone`: the things of that room, and doors from both sides. */
+  private usable(zone: string | null): InteractableMeta[] {
+    return this.interactables.filter((i) => {
+      // Only things in the room the player is in (walls aren't ray-tested).
+      if (i.kind !== 'door') return i.zone === zone && this.view(i.id) !== null;
+      const d = this.doors.get(i.id);
+      return !(d && d.mode === 'hold' && d.target === 1); // a forced door stays open: nothing to do
+    });
+  }
+
+  private stands = new Map<string, Stand>();
+
+  /** What can be walked to from here, for the "Go to" list. Remembers where to stand for each. */
+  places(): { room: string; here: Place[]; doors: Place[]; rooms: Place[] } {
+    const zones = this.world.meta.zones;
+    const at = (s: { x: number; z: number }) => zoneAt(zones, s.x, s.z)?.id ?? null;
+    const name = (id: string | null) => (id ? (this.kit.zoneLabels[id] ?? zones.find((z) => z.id === id)?.label ?? id) : this.kit.name);
+    const zone = at(this.player);
+    const spots = walkable(this.collision, this.player.x, this.player.z);
+    const zoneOf = new Map(spots.map((s) => [s, at(s)]));
+    const pickable = new Map<string | null, InteractableMeta[]>();
+    const others = (s: Spot) => {
+      const z = zoneOf.get(s) ?? null;
+      if (!pickable.has(z)) pickable.set(z, this.usable(z));
+      return pickable.get(z)!;
+    };
+    this.stands.clear();
+    const here: Place[] = [];
+    const doors: Place[] = [];
+    const inRoom = spots.filter((s) => zoneOf.get(s) === zone);
+    for (const i of this.usable(zone)) {
+      const text = this.view(i.id);
+      const stand = text && standFor(i, inRoom, this.collision, others);
+      if (!stand) continue;
+      this.stands.set(i.id, stand);
+      const d = i.kind === 'door' ? this.doors.get(i.id) : undefined;
+      const note = d ? (d.target === 1 ? 'open' : 'shut') : text.verb;
+      (i.kind === 'door' ? doors : here).push({ id: i.id, label: text.label, note });
+    }
+    const rooms: Place[] = [];
+    for (const z of zones) {
+      if (z.id === zone) continue;
+      const cx = (z.min[0] + z.max[0]) / 2;
+      const cz = (z.min[1] + z.max[1]) / 2;
+      let best: Spot | null = null;
+      for (const s of spots) if (zoneOf.get(s) === z.id && (!best || Math.hypot(s.x - cx, s.z - cz) < Math.hypot(best.x - cx, best.z - cz))) best = s;
+      if (!best) continue;
+      const id = `room:${z.id}`;
+      // look the way one would have come in: away from where the player is now
+      this.stands.set(id, { x: best.x, z: best.z, yaw: Math.atan2(-(best.x - this.player.x), -(best.z - this.player.z)), pitch: 0, far: best.far });
+      rooms.push({ id, label: name(z.id), note: `${Math.max(1, Math.round(best.far))} m` });
+    }
+    return { room: name(zone), here, doors, rooms };
+  }
+
+  /** Puts the player where the list said. */
+  goTo(id: string): void {
+    const s = this.stands.get(id);
+    if (!s) return;
+    this.standAt(s.x, s.z, s.yaw, s.pitch);
+    this.controlsUntil = Math.min(this.controlsUntil, this.elapsed + 5);
+  }
+
   /** On while the player is walking around; off while paused or in the terminal. */
   setActive(on: boolean): void {
     this.active = on;
@@ -352,12 +422,13 @@ export class ExploreController {
 
   applySettings(s: Settings): void {
     this.player.options = { sensitivity: s.sensitivity, invertY: s.invertY, headBob: s.headBob };
+    this.input.arrowsLook = s.arrows === 'look';
+    this.holdDoors = s.holdDoors;
     this.playerFov = s.fov;
     if (!this.titleView) {
       this.camera.fov = s.fov;
       this.camera.updateProjectionMatrix();
     }
-    document.documentElement.classList.toggle('np-reduced', wantsReducedMotion(s, this.systemReduced));
     // The world's drifting dust and screen motion are set at load; they follow on the next load.
   }
 
@@ -753,6 +824,8 @@ export class ExploreController {
     if (!readerOpen && this.input.pressed('KeyF')) this.setFlashlight(!this.flashOn);
     if (!readerOpen) {
       this.player.look(this.input.takeLook());
+      const keys = this.input.keyLook();
+      if (keys.right || keys.down) this.player.turn(dt, keys.right, keys.down);
       this.player.step(dt, this.input.move(), this.collision);
     } else {
       this.input.takeLook();
@@ -846,15 +919,10 @@ export class ExploreController {
       return;
     }
     const [ex, ey, ez] = this.player.eye(this.reduced);
-    const candidates = this.interactables.filter((i) => {
-      // Only things in the room the player is in (walls aren't ray-tested); doors from both sides.
-      if (i.kind !== 'door') return i.zone === this.zone && this.view(i.id) !== null;
-      const d = this.doors.get(i.id);
-      return !(d && d.mode === 'hold' && d.target === 1); // a forced door stays open: nothing to do
-    });
-    this.target = pickTarget([ex, ey, ez], this.player.forward(), candidates);
+    this.target = pickTarget([ex, ey, ez], this.player.forward(), this.usable(this.zone));
     const item = this.target ? this.interactables.find((i) => i.id === this.target) : undefined;
     const text = this.target ? (this.view(this.target) ?? undefined) : undefined;
+    if (this.pulling && this.pulling !== this.target) this.pulling = null; // walked or looked away
     if (!item || !text) {
       this.hud.setPrompt(null);
       for (const d of this.doors.values()) d.holdStep(dt, false);
@@ -870,7 +938,8 @@ export class ExploreController {
       const door = this.doors.get(item.id);
       if (!door) return;
       if (door.mode === 'hold') {
-        const holding = this.input.isDown('KeyE');
+        if (ePressed && !this.holdDoors) this.pulling = door.id;
+        const holding = this.input.isDown('KeyE') || this.pulling === door.id;
         const gaveWay = door.holdStep(dt, holding);
         if (gaveWay) {
           this.straining = false;
@@ -1010,7 +1079,7 @@ export class ExploreController {
     }
     const mode = this.input.mode;
     let hint = '';
-    if (mode === 'none') hint = 'Click the view to look around with the mouse';
+    if (mode === 'none') hint = 'Click the view to look around with the mouse, or use I J K L';
     else if (mode === 'drag' && this.elapsed < this.hintUntil) hint = 'Mouse capture is blocked here — hold the left button and drag to look';
     this.hud.setHint(hint);
   }

@@ -3222,6 +3222,187 @@ try {
     await ctx.close();
   }
 
+  // ---------------------------------------------------------------- M10b: accessibility. No mouse is used in this section.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e) => errors.push(e.message));
+    const G = () => page.evaluate(() => window.__NEON__);
+    const ready = () => page.waitForFunction(() => window.__NEON__?.explore?.zone && window.__NEON_DEBUG__?.teleport && window.__NEON__.game?.flow && !window.__NEON__.travel?.busy, null, { timeout: 120000 });
+    const shot = (n) => page.screenshot({ path: join(OUT, n) });
+    const press = async (...keys) => {
+      for (const k of keys) await page.keyboard.press(k);
+      await page.waitForTimeout(200);
+    };
+    const hold = async (key, ms) => {
+      await page.keyboard.down(key);
+      await page.waitForTimeout(ms);
+      await page.keyboard.up(key);
+      await page.waitForTimeout(150);
+    };
+    /** Tab and Shift+Tab, many times: does the focus ever leave `root`? */
+    const stays = async (root) => {
+      for (const key of ['Tab', 'Shift+Tab']) {
+        for (let i = 0; i < 40; i++) {
+          await page.keyboard.press(key);
+          if (!(await page.evaluate((r) => !!document.activeElement?.closest(r), root))) return false;
+        }
+      }
+      return true;
+    };
+    /** Opens a menu's button with the keyboard alone. */
+    const choose = async (scope, text) => {
+      for (let i = 0; i < 40; i++) {
+        if (await page.evaluate(([s, t]) => !!document.activeElement?.closest(s) && document.activeElement.textContent.trim().startsWith(t), [scope, text])) break;
+        await page.keyboard.press('Tab');
+      }
+      await press('Enter');
+    };
+    /** What "Go to" offers now. */
+    const list = async () => {
+      await press('g');
+      await page.waitForSelector('.goto.is-on', { timeout: 5000 });
+      return page.$$eval('.goto__item', (els) => els.map((e) => ({ id: e.dataset.id, text: e.textContent })));
+    };
+    const go = async (id) => {
+      const ids = (await list()).map((x) => x.id);
+      for (let i = 0; i < ids.indexOf(id); i++) await page.keyboard.press('ArrowDown');
+      await press('Enter');
+      await page.waitForTimeout(250);
+    };
+    await page.addInitScript((s) => {
+      if (localStorage.getItem('neon-protocol:save:last')) return;
+      localStorage.setItem('neon-protocol:save:1', s);
+      localStorage.setItem('neon-protocol:save:last', '1');
+    }, readFileSync(join(ROOT, 'tests/unit/fixtures/save-m9b.json'), 'utf8'));
+    await page.goto(`${BASE}?quality=low&debug`);
+    await page.waitForSelector('.boot__prompt.is-ready', { timeout: 30000 });
+    await press('Enter');
+    await page.waitForFunction(() => window.__NEON__?.screen === 'title', null, { timeout: 90000 });
+    const kept = [];
+    for (const [name, root] of [['System check', '.diag'], ['Credits', '.credits'], ['Codex', '.cdx'], ['Settings', '.pm']]) {
+      await choose('.title', name);
+      kept.push([name, await stays(root)]);
+      await press('Escape');
+    }
+    check('M10b: Tab never leaves an open page of the title screen', kept.every((k) => k[1]), JSON.stringify(kept));
+    await choose('.title', 'Continue');
+    await ready();
+    await page.waitForTimeout(600);
+
+    const before = (await G()).explore;
+    await hold('j', 500);
+    const left = (await G()).explore;
+    await hold('k', 300);
+    const down = (await G()).explore;
+    check('M10b: J turns left and K looks down, without the mouse', Math.sin(left.yaw - before.yaw) > 0.2 && down.pitch < before.pitch - 0.05, `${before.yaw} ${left.yaw} ${down.pitch}`);
+
+    const first = await list();
+    await shot('210-go-to.png');
+    check('M10b: G lists what is in the room, with what E does', first.some((x) => x.id === 'mf_front_terminal') && first.some((x) => /Bell.*Ring/.test(x.text)), JSON.stringify(first.map((x) => x.text)).slice(0, 200));
+    check('M10b: a room behind a shut door isn\'t on the list', !first.some((x) => x.id === 'room:mf_ops') && first.some((x) => x.id === 'door_mf_ops'), JSON.stringify(first.map((x) => x.id)));
+    check('M10b: Tab stays in the list', await stays('.goto'));
+    await press('Escape');
+    check('M10b: Esc closes the list and the player walks again', (await G()).screen === null && (await G()).state === 'location');
+    await go('door_mf_ops');
+    const atDoor = (await G()).explore.target;
+    await press('e');
+    await page.waitForFunction(() => window.__NEON__.explore.doors.door_mf_ops === 1, null, { timeout: 8000 });
+    const open = await list();
+    await press('Escape');
+    check('M10b: the door is opened with E like always, and then the room is offered', atDoor === 'door_mf_ops' && open.some((x) => x.id === 'room:mf_ops'), `${atDoor} ${JSON.stringify(open.map((x) => x.id))}`);
+    await go('room:mf_ops');
+    check('M10b: and one is there', (await G()).explore.zone === 'mf_ops', (await G()).explore.zone);
+    await go('room:mf_lobby');
+
+    await go('mf_front_terminal');
+    await press('e');
+    await page.waitForSelector('.brief.is-on', { timeout: 5000 });
+    const said = await page.getAttribute('.brief', 'aria-description');
+    await press('Space');
+    const inBrief = await stays('.brief');
+    await choose('.brief', 'Accept');
+    await page.waitForFunction(() => document.activeElement?.classList.contains('term__input'), null, { timeout: 5000 });
+    check('M10b: a briefing is taken and accepted with the keyboard, and is described as a whole', inBrief && /lobby/.test(said) && /Objectives:/.test(said), String(said).slice(0, 80));
+    await press('F2');
+    const inPanel = await page.evaluate(() => !!document.activeElement?.closest('.echo'));
+    await choose('.echo', 'Hint');
+    const hint = (await page.textContent('.echo__hints').catch(() => '')) ?? '';
+    await press('F2');
+    await press('F2');
+    const back = await page.evaluate(() => document.activeElement?.classList.contains('term__input'));
+    check('M10b: F2 goes to ECHO\'s panel, a hint is taken there, and F2 goes back to the prompt', inPanel && /Hint 1/.test(hint) && back, `${inPanel} ${hint.slice(0, 50)} ${back}`);
+    await press('Escape');
+
+    // text size, contrast, arrows: set with the keyboard, kept after a reload (the title's menu was open before: its controls are still there)
+    await press('Escape');
+    await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+    await choose('.pm.is-on', 'Settings');
+    await page.focus('#pm-uiScale');
+    await press('End');
+    await page.focus('#pm-arrows');
+    await press('End');
+    await page.focus('#pm-contrast');
+    await press('Space');
+    await page.focus('#pm-holdDoors');
+    await press('Space');
+    const size = () => page.evaluate(() => [parseFloat(getComputedStyle(document.querySelector('.pm-row, .hud-hint')).fontSize), document.documentElement.classList.contains('np-contrast')]);
+    const big = await size();
+    await shot('211-settings-large.png');
+    await press('Escape', 'Escape');
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug`);
+    await ready();
+    await page.waitForTimeout(700);
+    const still = await size();
+    check('M10b: 150 % text and high contrast apply at once, and stay after a reload', big[0] === 19.5 && big[1] && still[0] === 19.5 && still[1], JSON.stringify([big, still]));
+    const y0 = (await G()).explore;
+    await hold('ArrowRight', 400);
+    const y1 = (await G()).explore;
+    check('M10b: the arrow keys look around when that is chosen', Math.sin(y0.yaw - y1.yaw) > 0.15 && Math.hypot(y1.pos[0] - y0.pos[0], y1.pos[2] - y0.pos[2]) < 0.05, `${y0.yaw} ${y1.yaw}`);
+    await page.waitForTimeout(5200);
+    await shot('212-walking-large.png');
+    const fits = [];
+    for (const [w, h] of [[1280, 720], [1024, 600]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await press('Escape');
+      await page.waitForSelector('.pm.is-on', { timeout: 3000 });
+      await choose('.pm.is-on', 'Codex');
+      await page.waitForSelector('.cdx.is-on', { timeout: 3000 });
+      for (let i = 0; i < 4; i++) {
+        fits.push(await page.evaluate(() => { const c = document.querySelector('.cdx').getBoundingClientRect(); return [...document.querySelectorAll('.cdx__head button, .cdx__body > *')].every((e) => { const b = e.getBoundingClientRect(); return !b.width || (b.left >= c.left - 1 && b.right <= c.right + 1); }); }));
+        await page.focus('.cdx__tab.is-on');
+        await press('ArrowRight');
+      }
+      await press('Escape');
+      await press('Escape');
+    }
+    check('M10b: the codex fits at 150 % text, also at 1024×600', fits.every(Boolean), fits.join());
+    await page.setViewportSize({ width: 1280, height: 720 });
+    check('M10b: no console errors', errors.length === 0, errors.join(' | '));
+
+    // one press for a heavy door
+    await page.goto(`${BASE}?scene=hideout&quality=low&debug&new`);
+    await ready();
+    await page.waitForTimeout(600);
+    if ((await G()).explore.zone !== 'ops') {
+      const ways = (await list()).map((x) => x.id);
+      await press('Escape');
+      if (!ways.includes('room:ops')) { // down the stairs first
+        await go(ways.find((x) => x.startsWith('door_')));
+        await press('e');
+        await page.waitForTimeout(2500);
+      }
+      await go('room:ops');
+    }
+    await go('door_gen');
+    await press('e');
+    const opened = await page.waitForFunction(() => window.__NEON__.explore.doors.door_gen === 1, null, { timeout: 12000 }).then(() => true, () => false);
+    check('M10b: a heavy door opens after one press if the player wants that', opened, JSON.stringify((await G()).explore.doors));
+    await ctx.close();
+  }
+
   // ---------------------------------------------------------------- 5. opened from disk (file://)
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });

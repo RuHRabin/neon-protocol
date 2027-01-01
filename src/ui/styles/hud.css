@@ -79,13 +79,13 @@
 .hud-prompt__verb {
   font-family: var(--np-font-display);
   font-weight: 600;
-  font-size: 15px;
+  font-size: calc(15px * var(--np-ui));
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #fff;
 }
 .hud-prompt__label {
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   color: var(--np-text-dim);
 }
 
@@ -100,11 +100,11 @@
   color: var(--np-cyan);
   font-family: var(--np-font-display);
   font-weight: 700;
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
 }
 .hud-key--wide {
   min-width: 74px;
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
   letter-spacing: 0.06em;
 }
 
@@ -118,7 +118,7 @@
   padding: 10px 16px;
   background: rgba(6, 8, 13, 0.78);
   border-left: 2px solid var(--np-amber);
-  font-size: 14px;
+  font-size: calc(14px * var(--np-ui));
   line-height: 1.5;
   opacity: 0;
   transition: opacity var(--np-med);
@@ -144,7 +144,7 @@
   100% { opacity: 0; }
 }
 .hud-zone__over {
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--np-cyan);
@@ -152,7 +152,7 @@
 .hud-zone__name {
   font-family: var(--np-font-display);
   font-weight: 600;
-  font-size: 26px;
+  font-size: calc(26px * var(--np-ui));
   letter-spacing: 0.06em;
 }
 
@@ -165,7 +165,7 @@
   padding: 8px 14px;
   border: 1px solid var(--np-line-strong);
   background: rgba(6, 8, 13, 0.7);
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
   letter-spacing: 0.04em;
   opacity: 0;
   transition: opacity var(--np-med);
@@ -182,7 +182,7 @@
   display: grid;
   gap: 8px;
   padding: 16px 18px;
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
   opacity: 0;
   transform: translateX(8px);
   transition: opacity var(--np-med), transform var(--np-med);
@@ -196,7 +196,7 @@
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   color: var(--np-cyan);
   margin-bottom: 4px;
 }
@@ -231,18 +231,18 @@
   margin: 0 0 14px;
   font-family: var(--np-font-display);
   font-weight: 600;
-  font-size: 16px;
+  font-size: calc(16px * var(--np-ui));
   letter-spacing: 0.2em;
   color: var(--np-amber);
 }
 .hud-reader__body p {
   margin: 0 0 12px;
-  font-size: 15px;
+  font-size: calc(15px * var(--np-ui));
   line-height: 1.6;
 }
 .hud-reader__close {
   margin-top: 6px;
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   color: var(--np-text-dim);
 }
 
@@ -261,7 +261,7 @@
   display: grid;
 }
 .pm-panel {
-  width: min(480px, 92vw);
+  width: min(calc(480px * var(--np-ui)), 92vw);
   max-height: 88vh;
   overflow: auto;
   padding: 26px 28px;
@@ -288,7 +288,7 @@
 }
 .pm-h {
   margin: 12px 0 0;
-  font-size: 11px;
+  font-size: calc(11px * var(--np-ui));
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -299,7 +299,7 @@
   grid-template-columns: 1fr 160px 56px;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
 }
 .pm-row--check {
   grid-template-columns: 1fr auto;
@@ -327,7 +327,7 @@
 }
 .pm-note {
   margin: 0;
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   color: var(--np-text-dim);
 }
 .pm-note:empty {
@@ -337,7 +337,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 13px;
+  font-size: calc(13px * var(--np-ui));
 }
 .pm-keyrow .hud-key--wide {
   min-width: 140px;
@@ -379,7 +379,7 @@
   padding: 12px;
   max-height: 50vh;
   overflow: auto;
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   line-height: 1.55;
   white-space: pre-wrap;
   user-select: text;

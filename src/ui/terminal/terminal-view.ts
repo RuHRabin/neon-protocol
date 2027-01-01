@@ -8,6 +8,7 @@
  * terminal then has no prompt, and moves the line on when what it waits for has come.
  */
 import type { Move, RunResult, Shell, Wait } from '../../sim/index';
+import { LIMITS } from '../../engine/settings';
 import { h } from '../dom';
 import { parseAnsi } from './ansi';
 import { ScreenView } from './screen-view';
@@ -80,8 +81,8 @@ export class TerminalView {
     this.screen = h('div', { class: 'term__screen' }, this.output, this.inputLine);
     this.measure = h('span', { class: 'term__measure', 'aria-hidden': 'true' }, 'MMMMMMMMMM');
 
-    const smaller = h('button', { class: 'term__btn', type: 'button', 'aria-label': 'Smaller text' }, 'A−');
-    const larger = h('button', { class: 'term__btn', type: 'button', 'aria-label': 'Larger text' }, 'A+');
+    const smaller = h('button', { class: 'term__btn', type: 'button', title: 'Smaller text' }, 'A−', h('span', { class: 'np-sr-only' }, ' smaller text'));
+    const larger = h('button', { class: 'term__btn', type: 'button', title: 'Larger text' }, 'A+', h('span', { class: 'np-sr-only' }, ' larger text'));
     smaller.addEventListener('click', () => this.setFontSize(this.fontSize - 1));
     larger.addEventListener('click', () => this.setFontSize(this.fontSize + 1));
     this.hints = h('div', { class: 'term__hints' });
@@ -98,7 +99,11 @@ export class TerminalView {
       opts.aside ?? null,
       this.measure,
     );
-    if (opts.aside) this.root.classList.add('term--aside');
+    if (opts.aside) {
+      this.root.classList.add('term--aside');
+      // Tab completes here, so the panel needs a key of its own
+      opts.aside.addEventListener('keydown', (e) => this.onAsideKey(e));
+    }
     parent.append(this.root);
     this.applyFontSize();
 
@@ -175,6 +180,25 @@ export class TerminalView {
 
   // ------------------------------------------------------------------ input
 
+  /** F2: into the side panel, to its hint and its examples. */
+  private enterAside(): void {
+    const buttons = [...(this.opts.aside?.querySelectorAll<HTMLButtonElement>('button') ?? [])].filter((b) => !b.disabled && b.offsetParent !== null);
+    (buttons[0] ?? this.opts.aside)?.focus();
+  }
+
+  /** In the side panel: Tab and the arrows go through its buttons, F2 or Esc goes back to the prompt. */
+  private onAsideKey(e: KeyboardEvent): void {
+    e.stopPropagation();
+    if (e.key === 'F2' || e.key === 'Escape') this.focus();
+    else if (e.key === 'Tab' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const list = [...this.opts.aside!.querySelectorAll<HTMLButtonElement>('button')].filter((b) => !b.disabled && b.offsetParent !== null);
+      const back = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey);
+      const i = list.indexOf(document.activeElement as HTMLButtonElement);
+      list[(i + (back ? list.length - 1 : 1)) % Math.max(1, list.length)]?.focus();
+    } else return;
+    e.preventDefault();
+  }
+
   private onKey(e: KeyboardEvent): void {
     e.stopPropagation(); // game keys (1/2/3, B, Q…) must not fire while typing
     const ctrl = e.ctrlKey || e.metaKey;
@@ -190,6 +214,9 @@ export class TerminalView {
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (!this.busy) this.browseHistory(1);
+    } else if (e.key === 'F2' && this.opts.aside) {
+      e.preventDefault();
+      this.enterAside();
     } else if (e.key === 'Escape' && this.opts.onExit) {
       e.preventDefault();
       this.opts.onExit();
@@ -382,7 +409,7 @@ export class TerminalView {
     const keys: [string, string][] =
       w?.kind === 'screen' ? [[LEAVE_APP[w.app.name] ?? 'Ctrl+C', `leave ${w.app.name}`]]
       : w ? [['Ctrl+C', 'stop'], ...(w.kind === 'line' ? [['Ctrl+D', 'end of input'] as [string, string]] : []), ...leave]
-      : [['Tab', 'complete'], ['↑', 'history'], ['Ctrl+L', 'clear'], ...leave];
+      : [['Tab', 'complete'], ['↑', 'history'], ['Ctrl+L', 'clear'], ...(this.opts.aside ? [['F2', 'ECHO'] as [string, string]] : []), ...leave];
     const text = keys.join('|');
     if (this.hints.dataset.keys === text) return;
     this.hints.dataset.keys = text;
@@ -522,7 +549,7 @@ export class TerminalView {
   // ------------------------------------------------------------------ sizing
 
   setFontSize(px: number): void {
-    this.fontSize = Math.max(12, Math.min(22, px));
+    this.fontSize = Math.max(LIMITS.termFont[0], Math.min(LIMITS.termFont[1], px));
     this.applyFontSize();
     this.opts.onFontSize?.(this.fontSize);
   }

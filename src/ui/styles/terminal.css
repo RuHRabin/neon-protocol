@@ -43,7 +43,7 @@
   padding: 10px 18px;
   border-bottom: 1px solid var(--np-line);
   background: rgba(10, 14, 22, 0.9);
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   z-index: 1;
 }
 .term__title {
@@ -75,7 +75,7 @@
   padding: 0 4px;
   border: 1px solid var(--np-line-strong);
   color: var(--np-text-dim);
-  font: 10px var(--np-font-mono);
+  font: calc(10px * var(--np-ui)) var(--np-font-mono);
 }
 .term__size {
   display: flex;
@@ -87,7 +87,7 @@
   background: none;
   border: 1px solid var(--np-line-strong);
   color: var(--np-text-dim);
-  font-size: 12px;
+  font-size: calc(12px * var(--np-ui));
   cursor: pointer;
 }
 .term__btn:hover {

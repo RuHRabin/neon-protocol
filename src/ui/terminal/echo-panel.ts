@@ -31,7 +31,7 @@ export class EchoPanel {
     this.body = h('div', { class: 'echo__body' });
     this.tipEl = h('div', { class: 'echo__tip', role: 'status', 'aria-live': 'polite' });
     this.toastEl = h('div', { class: 'echo__toast', role: 'status', 'aria-live': 'polite' });
-    this.root = h('aside', { class: 'echo', 'aria-label': 'ECHO: operation and tips' }, this.head, this.toastEl, this.body, this.tipEl);
+    this.root = h('aside', { class: 'echo', tabindex: '-1', 'aria-label': 'ECHO: operation and tips' }, this.head, this.toastEl, this.body, this.tipEl);
   }
 
   private step = '';
